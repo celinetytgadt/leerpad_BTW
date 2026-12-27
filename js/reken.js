@@ -1,0 +1,128 @@
+/* Rekenkern. Alle bedragen zijn gehele eurocenten. Werkt in de browser en in Node (tests). */
+(function (wortel, maak) {
+  const m = maak();
+  if (typeof module === "object" && module.exports) module.exports = m;
+  else wortel.Reken = m;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+  const NBSP = "\u00a0";
+  const rond = (x) => Math.sign(x) * Math.round(Number(Math.abs(x).toFixed(6)));
+
+  const btw = (excl, tarief) => rond((excl * tarief) / 100);
+  const incl = (excl, tarief) => excl + btw(excl, tarief);
+  const excl = (inclusief, tarief) => rond((inclusief * 100) / (100 + tarief));
+
+  /* 2120 -> "€ 21,20", 2000 -> "€ 20", -420 -> "− € 4,20" */
+  function euro(cent, altijdCenten) {
+    const a = Math.abs(cent);
+    const heel = String(Math.floor(a / 100)).replace(/\B(?=(\d{3})+$)/g, ".");
+    const rest = a % 100;
+    const staart = rest || altijdCenten ? "," + String(rest).padStart(2, "0") : "";
+    return (cent < 0 ? "−" + NBSP : "") + "€" + NBSP + heel + staart;
+  }
+
+  /* 106 -> "1,06" (voor factoren) */
+  const getal = (honderdsten) => {
+    const s = (Math.abs(honderdsten) / 100).toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
+    return (honderdsten < 0 ? "−" : "") + s;
+  };
+
+  /* Leest wat een leerling typt. Geeft honderdsten terug, of null als het geen getal is. */
+  function leesBedrag(tekst) {
+    let s = String(tekst == null ? "" : tekst).toLowerCase()
+      .replace(/[−–—]/g, "-").replace(/euro|eur|€|%|\s/g, "");
+    const komma = s.lastIndexOf(","), punt = s.lastIndexOf(".");
+    if (komma >= 0 && punt >= 0) {
+      s = komma > punt ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+    } else if (komma >= 0) {
+      s = s.replace(",", ".");
+    } else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
+      s = s.replace(/\./g, "");
+    }
+    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
+    const n = parseFloat(s) * 100;
+    return Math.abs(n) > 1e11 ? null : rond(n) + 0;
+  }
+
+  /* Som de vier tarieven op: volgorde en schrijfwijze maken niet uit. */
+  function zijnVierTarieven(tekst) {
+    const g = (String(tekst).match(/\d+(?:[.,]\d+)?/g) || []).map((x) => parseFloat(x.replace(",", ".")));
+    return g.length === 4 && [0, 6, 12, 21].every((t) => g.includes(t));
+  }
+
+  /* Typische fouten (deel 8e). Geeft de vraag voor de leerling, of null als de fout niet herkend is. */
+  const fouten = {
+    waarde: (w, { verkoop, aankoop, was }) =>
+      w === verkoop + aankoop ? "Je telde de prijzen op. Zoek je het totaal, of wat er extra bijkwam?"
+      : w === verkoop ? `Dat betaalt de klant. Welk deel daarvan ${was} al waard?` : null,
+
+    totaal: (w, { prijs, tarief, wat }) =>
+      w === prijs + tarief * 100 ? `Je telde ${tarief} euro op. Maar ${tarief}% is ${tarief} euro per 100 euro. Is ${wat || "de prijs"} meer of minder dan ${euro(10000)}?`
+      : w === btw(prijs, tarief) ? "Je hebt de btw juist. Wat betaalt de klant in totaal?"
+      : w === prijs - btw(prijs, tarief) ? "Komt de btw boven op de prijs, of gaat ze eraf?" : null,
+
+    btwbedrag: (w, { tarief }) =>
+      w === tarief * 100 ? `${tarief}% is het tarief. Hoeveel euro is dat hier?` : null,
+
+    terug: (w, { totaal, tarief }) =>
+      w === totaal - btw(totaal, tarief) ? "Van welke prijs is de btw berekend: die met of die zonder btw?"
+      : w === totaal - excl(totaal, tarief) ? "Dat is de btw. Welke prijs blijft er over als je die weghaalt?"
+      : w === totaal + btw(totaal, tarief) ? `Moet de prijs zonder btw hoger of lager zijn dan ${euro(totaal)}?` : null,
+
+    terugbtw: (w, { totaal, tarief }) =>
+      w === btw(totaal, tarief) ? "Van welke prijs is de btw berekend: die met of die zonder btw?" : null,
+
+    doorstorten: (w, { ontvangen, betaald, wie }) =>
+      !betaald ? null
+      : w === ontvangen ? `Dat ontving ${wie}. Betaalde die zelf ook al btw?`
+      : w === ontvangen + betaald ? "Welke btw komt binnen, en welke ging al buiten?" : null,
+  };
+
+  /* Rekent een keten van schakels volledig uit. */
+  function keten(schakels) {
+    let vorige = null;
+    const rijen = schakels.map((s) => {
+      const r = {
+        naam: s.naam, tarief: s.tarief,
+        aExcl: vorige ? vorige.vExcl : 0, aBtw: vorige ? vorige.vBtw : 0, aIncl: vorige ? vorige.vIncl : 0,
+        vExcl: s.verkoop, vBtw: btw(s.verkoop, s.tarief), vIncl: incl(s.verkoop, s.tarief),
+      };
+      r.waarde = r.vExcl - r.aExcl;
+      r.door = r.vBtw - r.aBtw;
+      vorige = r;
+      return r;
+    });
+    const som = (k) => rijen.reduce((t, r) => t + r[k], 0);
+    return { rijen, waarde: som("waarde"), door: som("door"), laatste: vorige };
+  }
+
+  /* De vier momenten in de kassa van één schakel. */
+  function kassa(start, r) {
+    return [
+      { eigen: start, potje: 0 },
+      { eigen: start - r.aExcl, potje: -r.aBtw },
+      { eigen: start - r.aExcl + r.vExcl, potje: r.vBtw - r.aBtw },
+      { eigen: start + r.waarde, potje: 0 },
+    ].map((m) => ({ ...m, samen: m.eigen + m.potje }));
+  }
+
+  /* Rekenmachine: + − × ÷ en haakjes, zonder eval. Geeft een getal of null. */
+  function bereken(tekst) {
+    const t = String(tekst).replace(/\s|€/g, "").replace(/,/g, ".").replace(/[×x]/g, "*").replace(/[÷:]/g, "/").replace(/−/g, "-");
+    let i = 0;
+    const factor = () => {
+      if (t[i] === "-") { i++; return -factor(); }
+      if (t[i] === "(") { i++; const v = som(); if (t[i++] !== ")") throw 0; return procent(v); }
+      const m = /^(\d+\.?\d*|\.\d+)/.exec(t.slice(i));
+      if (!m) throw 0;
+      i += m[0].length;
+      return procent(parseFloat(m[0]));
+    };
+    const procent = (v) => { while (t[i] === "%") { i++; v /= 100; } return v; };
+    const maal = () => { let v = factor(); while (t[i] === "*" || t[i] === "/") { const op = t[i++], w = factor(); v = op === "*" ? v * w : v / w; } return v; };
+    const som = () => { let v = maal(); while (t[i] === "+" || t[i] === "-") { const op = t[i++], w = maal(); v = op === "+" ? v + w : v - w; } return v; };
+    try { const v = som(); return i === t.length && Number.isFinite(v) ? Number(v.toPrecision(12)) : null; } catch { return null; }
+  }
+
+  return { btw, incl, excl, euro, getal, leesBedrag, zijnVierTarieven, fouten, keten, kassa, bereken };
+});
