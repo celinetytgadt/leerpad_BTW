@@ -12,14 +12,15 @@
     frietjes: {
       naam: "Frietjes", tarief: 6, product: "Afhaalfrietjes",
       denk1: "De frituur koopt voor € 20 voorgesneden frieten. Ze verkoopt ze gebakken voor € 50. Waarom wil jij meer betalen dan € 20?",
-      stap1: { verkoop: 5000, aankoop: 2000, was: "waren de voorgesneden frieten", vraag: "Een frituur koopt voorgesneden frieten voor € 20 en verkoopt 10 porties frietjes voor € 50. Bereken de toegevoegde waarde." },
+      doet: "Ze koopt de aardappelen, schilt en snijdt ze en bakt ze in de frituur, zodat jij ze ter plaatse kunt opeten.", som: ["de frietjes", "de frietjes"],
+      stap1: { verkoop: 5000, aankoop: 2000, was: "waren de voorgesneden frieten", vraag: "Een frituur koopt voorgesneden frieten voor € 20 en verkoopt de frietjes voor een totaal van € 50. Bereken de toegevoegde waarde." },
       opzoeken: [["Frieten afhalen", 6, "Frieten of pizza om mee te nemen"], ["Frieten eten in de zaak, met bediening", 12, "Eten op restaurant of in de frituur, met bediening"], ["Cola bij je maaltijd ter plaatse", 21, "Cola of ander drankje bij je maaltijd ter plaatse"], ["Krant", 0, "Krant"]],
       wat2: "Een bestelling frietjes kost",
       stap2: { voorbeeld: 5000, half: 4000, zelf: 3000, extra: [7000, 8000] },
       stap3: { zelf: 6360, extra: 9540 },
       factuur: { verkoper: "Frietfabriek", koper: "Frituur", lijn: "Voorgesneden frieten", excl: 2000, tarief: 6 },
       keten: [{ naam: "Aardappel\u00adboer", tarief: 6, verkoop: 1000 }, { naam: "Frietfabriek", tarief: 6, verkoop: 2000 }, { naam: "Frituur", tarief: 6, verkoop: 5000 }],
-      ketenTitel: "Frietjes: 10 porties",
+      ketenTitel: "Frietjes",
       extra5: { vraag: "Klopt de regel uit het sneakervoorbeeld ook hier? (De regel: tarief maal toegevoegde waarde is het bedrag dat naar de overheid gaat.)", model: "Ja, want elke schakel heeft hetzelfde tarief." },
       onderneming: "de frituur",
       model6: (b) => [`De frituur betaalt ${b.betaald} btw bij de aankoop. Die mag ze aftrekken. Van haar klanten ontvangt ze ${b.ontvangen} btw. Daarvan stort ze ${b.door} door. Haar btw-potje is dan leeg, dus btw is voor haar geen kost en ook geen opbrengst.`,
@@ -29,6 +30,7 @@
     hotel: {
       naam: "Hotel", tarief: 12, product: "Hotelovernachting",
       denk1: "Een hotel huurt voor € 40 lakens, handdoeken en badjassen. Een gast betaalt € 100 voor een nacht. Waarom wil die gast meer betalen dan € 40?",
+      doet: "Ze kopen een gebouw, richten de kamers in en kopen lakens en handdoeken, zodat jij een andere plaats kunt bezoeken.", som: ["het linnen", "de overnachting"],
       stap1: { verkoop: 10000, aankoop: 4000, was: "was het gehuurde linnen", vraag: "Een hotel huurt lakens, handdoeken en badjassen voor € 40 en verkoopt 1 nacht voor € 100. Bereken de toegevoegde waarde." },
       opzoeken: [["Hotelovernachting", 12, "Hotelovernachting"], ["Diner in het hotelrestaurant", 12, "Eten op restaurant of in de frituur, met bediening"], ["Koffer kopen voor je reis", 21, "Koffer"], ["Krant", 0, "Krant"]],
       wat2: "Een overnachting kost",
@@ -47,6 +49,7 @@
     pukkelpop: {
       naam: "Pukkelpop", tarief: 6, product: "Festivalticket",
       denk1: "Een festival huurt een geluidsinstallatie. Dat kost € 20 per bezoeker. Een ticket kost € 100. Waarom wil jij meer betalen dan € 20?",
+      doet: "Ze boeken de artiesten, bouwen een podium en voorzien sanitair en EHBO, zodat jij kunt genieten van je favoriete artiesten.", som: ["de geluidsinstallatie", "het ticket"],
       stap1: { verkoop: 10000, aankoop: 2000, was: "was de gehuurde geluidsinstallatie", vraag: "Een festival huurt een geluidsinstallatie voor € 20 per bezoeker en verkoopt 1 ticket voor € 100. Bereken de toegevoegde waarde." },
       opzoeken: [["Festivalticket", 6, "Ticket voor een concert, festival of bioscoop"], ["Losse festivalcamping", 12, "Camping"], ["Festival-T-shirt", 21, "Kleding"], ["Krant", 0, "Krant"]],
       wat2: "Een festivalticket kost",
@@ -86,7 +89,7 @@
   const woorden = {
     "aftrekken": ["De btw die je betaalde, van de ontvangen btw afhalen", "€ 15 ontvangen, € 6 betaald: je stort € 9 door"],
     "bedrijfskolom": ["Alle ondernemingen na elkaar, van grondstof tot klant", "Aardappelboer, frietfabriek, frituur"],
-    "btw": ["Belasting op de toegevoegde waarde", "€ 21 op een prijs van € 100"],
+    "btw": ["Belasting op de toegevoegde waarde", null],
     "consument": ["Wie iets koopt om het zelf te gebruiken", "Jij, als je frietjes koopt"],
     "doorstorten": ["Geld dat je kreeg, doorgeven aan de overheid", "De winkel geeft de btw door"],
     "drager van de btw": ["Wie de btw echt betaalt en niet terugkrijgt", "De consument"],
@@ -105,10 +108,14 @@
   ];
 
   const doelen = [
-    ["Waarde", "twee voorbeelden geven van toegevoegde waarde en ze berekenen, zodat je snapt waarom iets meer kost dan de grondstoffen."],
-    ["Btw", "de vier tarieven opsommen, het juiste tarief opzoeken en btw berekenen, zodat je elk kasticket kunt narekenen. Ook als je enkel de prijs mét btw kent."],
-    ["Factuur", "de bedragen op een factuur aanduiden, zodat je straks zelf facturen kunt verwerken."],
-    ["Wie betaalt echt?", "berekenen hoeveel btw een onderneming doorstort, en uitleggen voor wie btw een kost is en voor wie niet."],
+    "2 voorbeelden geven van toegevoegde waarde",
+    "de toegevoegde waarde berekenen",
+    "de 4 btw-tarieven benoemen",
+    "de btw-tarieven opzoeken van goederen en diensten",
+    "de btw berekenen",
+    "uitleggen waarom btw geen kost of opbrengst is voor een onderneming",
+    "benoemen wie de btw draagt",
+    "op een factuur de verschillende bedragen uitleggen",
   ];
 
   const tarieven = [

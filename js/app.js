@@ -3,6 +3,10 @@
 const deel = (id) => ONDERDELEN.find((o) => o.id === id);
 const naamVan = (o) => (o.nr ? `Stap ${o.nr}: ` : "") + o.titel;
 const HOOFDPAD = ONDERDELEN.filter((o) => o.les < 4);
+const GEDICHT = [
+  ["AI vult dit leerpad in één, twee, drie.", "Maar wie wordt er slim van? Niet jij, maar die!", "Straks krijg je facturen, een hele stapel,", "en zit je met je mond vol tanden aan tafel."],
+  ["Dus denk zelf na en maak gerust een fout.", "Dat kost je niets, ook geen btw, onthoud!", "Je eigen hoofd is een topmachine:", "het werkt zonder wifi en zonder benzine."],
+];
 const App = {
   hoofd: null, hulpUit: false,
   open: (o) => KIJK || S().klaar[o.id] || (o.id === "week" ? !!S().klaar.quiz : HOOFDPAD.slice(0, HOOFDPAD.indexOf(o)).every((x) => S().klaar[x.id])),
@@ -34,7 +38,7 @@ const App = {
   start() {
     const bezig = Werk.heeftWerk();
     leeg(App.hoofd, h("h1", {}, "Leerpad btw"),
-      kaart({ klas: "uitleg" }, p("In dit leerpad telt jouw denkwerk. Fouten maken mag en kost je niets. Je hebt dit straks nodig bij de aankoopfacturen. Laat je een chatbot het werk doen, dan merk je het daar.")),
+      kaart({ klas: "welkom" }, tekening("start"), h("div", { class: "gedicht" }, GEDICHT.map((s) => h("p", {}, s.flatMap((r, i) => (i ? [h("br"), r] : [r])))))),
       h("div", { class: "knoppen" }, h("button", { type: "button", class: "knop", onclick: () => (bezig ? App.verder() : App.naar("start")) }, bezig ? "Ga verder" : "Begin"), bezig && h("button", { type: "button", class: "knop tweede", onclick: () => App.ga("pad") }, "Bekijk het pad"), h("button", { type: "button", class: "knop tweede", onclick: App.kiesBestand }, "Open mijn werk")));
   },
 
@@ -110,7 +114,7 @@ const App = {
   balk() {
     const el = document.getElementById("hulpbalk"); el.hidden = false;
     const plan = h("button", { type: "button", onclick: App.stappenplan, disabled: App.hulpUit, title: App.hulpUit ? "Hier werk je even zonder hulp" : null }, "Stappenplan");
-    leeg(el, h("span", { class: "label" }, S().context ? A().label : ""), h("button", { type: "button", class: "leesalles", onclick: (e) => Stem.lees(App.hoofd, e.currentTarget) }, "Lees voor"),
+    leeg(el, h("button", { type: "button", class: "leesalles", onclick: (e) => Stem.lees(App.hoofd, e.currentTarget) }, "Lees voor"),
       h("button", { type: "button", onclick: App.woordenlijst }, "Woordenlijst"), plan, h("button", { type: "button", onclick: App.rekenmachine }, "Rekenmachine"));
     const k = document.getElementById("kijkbalk"); k.hidden = !KIJK;
     if (KIJK) leeg(k, h("span", {}, "Bekijk alles: je kijkt rond als docent. Niets wordt bewaard."), h("label", {}, "Context: ", h("select", { onchange: (e) => { S().context = e.target.value; App.teken(); } }, Object.entries(Inhoud.contexten).map(([id, c]) => h("option", { value: id, selected: id === S().context }, c.naam)))), h("a", { href: "instellingen.html" }, "Stop met rondkijken"));
@@ -125,7 +129,7 @@ const App = {
     document.body.append(d); los ? d.show() : d.showModal();
     return d;
   },
-  woordenlijst: () => App.venster("v-woorden", "Woordenlijst", h("dl", { class: "woorden" }, Object.entries(Inhoud.woorden).map(([w, [u, vb]]) => h("div", {}, h("dt", {}, w), h("dd", {}, u + ". ", h("em", {}, "Bijvoorbeeld: ", rijk(vb), ".")))))),
+  woordenlijst: () => App.venster("v-woorden", "Woordenlijst", h("dl", { class: "woorden" }, Object.entries(Inhoud.woorden).map(([w, [u, vb]]) => h("div", {}, h("dt", {}, w), h("dd", {}, u + ". ", vb && h("em", {}, "Bijvoorbeeld: ", rijk(vb), ".")))))),
   stappenplan() {
     const nu = deel(location.hash.split("/")[2])?.nr, best = nu > 6 ? null : nu;
     App.venster("v-plan", "Stappenplan", Object.keys(Inhoud.plannen).map((n) => h("details", { open: Number(n) === best }, h("summary", {}, `${n}. ${Inhoud.plannen[n].titel}`), lijst(Inhoud.plannen[n].stappen, "ol"))));

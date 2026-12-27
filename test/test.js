@@ -114,7 +114,7 @@ if (fs.existsSync(lp)) {
   // Elke tekst die letterlijk uit het leerpad komt, moet daar ook echt staan.
   const plat = (s) => s.replace(/\u00ad/g, "").replace(/<[^>]+>/g, " ").replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2").replace(/[*>\\]/g, "").replace(/[\s\u00a0]+/g, " ").toLowerCase();
   const bron = plat(fs.readFileSync(lp, "utf8"));
-  const zinnen = [...I.doelen.map((d) => d[1]), ...I.niveaus.map((d) => d[1]), ...I.tarieven.flatMap((t) => t.slice(1)), ...Object.values(I.plannen).flatMap((p) => [p.vraag, ...p.stappen]), ...Object.values(I.woorden).flat(), ...Object.values(I.routes).flatMap((r) => [r.naam, r.wie, r.wat]), ...Object.values(I.contexten).flatMap((x) => [x.denk1, x.extra5.model, ...x.opzoeken.map((o) => o[0])])];
+  const zinnen = [...I.doelen, ...I.niveaus.map((d) => d[1]), ...I.tarieven.flatMap((t) => t.slice(1)), ...Object.values(I.plannen).flatMap((p) => [p.vraag, ...p.stappen]), ...Object.values(I.woorden).flat().filter(Boolean), ...Object.values(I.routes).flatMap((r) => [r.naam, r.wie, r.wat]), ...Object.values(I.contexten).flatMap((x) => [x.denk1, x.doet, x.extra5.model, ...x.opzoeken.map((o) => o[0])])];
   for (const z of zinnen) gelijk("tekst: " + z.slice(0, 50), bron.includes(plat(z)), true);
 } else console.log("(leerpad.md niet gevonden: tekstcontrole overgeslagen)");
 const html = ["index.html", "instellingen.html"].filter((b) => fs.existsSync(path.join(map, b)));

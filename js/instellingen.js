@@ -6,30 +6,27 @@
   const hoofd = document.getElementById("hoofd"), x = structuredClone(Instel.nu), voorbeeld = h("div", { "aria-live": "polite" });
   const veld = (label, waarde, bij, soort = "text", extra) => { const id = "v" + Math.random().toString(36).slice(2); const el = soort === "groot" ? h("textarea", { id, rows: 3, value: waarde, oninput: (e) => bij(e.target.value) }) : h("input", { id, type: soort, value: waarde, oninput: (e) => bij(e.target.value) }); return h("div", { class: "formrij" }, h("label", { for: id }, label), el, extra); };
   const vink = (label, aan, bij) => { const i = h("input", { type: "checkbox", checked: aan, onchange: (e) => bij(e.target.checked) }); return [h("label", { class: "optie", style: "margin-bottom:.9rem" }, i, h("span", {}, label)), i]; };
-  const woorden = {}, lijsten = {};
+  const lijsten = {};
 
   const artikel = (id) => {
     const a = x.artikels[id], melding = h("p", { class: "melding", role: "status" });
     const [vinkje, vakje] = vink("Leerlingen moeten zich aanmelden (Mijn Bibliotheek-profiel)", a.aanmelden, (v) => { a.aanmelden = v; });
     const keur = () => { melding.textContent = !a.link ? "Zonder link ziet de leerling: “Vraag dit artikel aan je leerkracht.”" : Instel.linkOk(a.link) ? "" : "Een link moet met https:// beginnen."; if (Instel.isKrantenarchief(a.link)) { a.aanmelden = true; vakje.checked = true; } };
-    woorden[id] = Object.entries(a.woorden).map(([w, u]) => `${w}: ${u}`).join("\n");
     return h("section", { class: "kaart" }, h("h2", {}, Inhoud.contexten[id].naam),
       veld("Link naar het artikel", a.link, (v) => { a.link = v.trim(); keur(); }, "url", [melding, h("button", { type: "button", class: "knop tweede", onclick: () => { keur(); if (Instel.linkOk(a.link)) window.open(a.link, "_blank", "noopener"); } }, "Test link")]), vinkje,
-      veld("Titel", a.titel, (v) => { a.titel = v; }), veld("Krant of website", a.bron, (v) => { a.bron = v; }), veld("Datum", a.datum, (v) => { a.datum = v; }, "date"),
-      veld("In één zin", a.inEenZin, (v) => { a.inEenZin = v; }, "groot"), veld("Moeilijke woorden, één per lijn (woord: uitleg)", woorden[id], (v) => { woorden[id] = v; }, "groot"), veld("Extra zin onder het artikel (mag leeg blijven)", a.extraZin, (v) => { a.extraZin = v; }, "groot"),
-      veld("Label bij de oefeningen (“We rekenen met …”)", a.label, (v) => { a.label = v; }, "groot"), veld("Wat is er van het plan geworden? (stap 7)", a.afloop, (v) => { a.afloop = v; }, "groot"));
+      veld("Titel", a.titel, (v) => { a.titel = v; }),
+      veld("Extra zin onder het artikel (mag leeg blijven)", a.extraZin, (v) => { a.extraZin = v; }, "groot"),
+      veld("Zin bij de start van de oefeningen in stap 2 (“We rekenen met …”)", a.label, (v) => { a.label = v; }, "groot"), veld("Wat is er van het plan geworden? (stap 7)", a.afloop, (v) => { a.afloop = v; }, "groot"));
   };
   const lees = () => {
     const uit = structuredClone(x);
-    for (const id of Object.keys(woorden)) uit.artikels[id].woorden = Object.fromEntries(woorden[id].split("\n").map((r) => { const i = r.indexOf(":"); return i > 0 ? [r.slice(0, i).trim(), r.slice(i + 1).trim()] : null; }).filter((r) => r && r[1]));
     for (const t of Object.keys(lijsten)) uit.tariefwijzer.tarieven[t] = lijsten[t].split("\n").map((r) => r.trim()).filter(Boolean);
     return uit;
   };
   const problemen = (u) => [...Object.entries(u.artikels).filter(([, a]) => a.link && !Instel.linkOk(a.link)).map(([id]) => `${Inhoud.contexten[id].naam}: de link moet met https:// beginnen.`),
-    ...Object.entries(woorden).flatMap(([id, t]) => t.split("\n").filter((r) => r.trim() && !/^[^:]+:\s*\S/.test(r)).map((r) => `${Inhoud.contexten[id].naam}: “${r.trim()}” heeft geen uitleg na een dubbelpunt en valt weg.`)),
     ...(u.unizoOpdracht.tonen && !Instel.linkOk(u.unizoOpdracht.link) ? ["UNIZO: de link moet met https:// beginnen."] : []), ...Instel.controleerWijzer(u)];
   const toonProblemen = (u) => { const l = problemen(u); return l.length ? h("div", { class: "feedback" }, h("div", { class: "kop" }, icoon("info"), "Kijk dit na"), h("ul", {}, l.map((t) => h("li", {}, t)))) : ""; };
-  const toonVoorbeeld = () => { const u = lees(); leeg(voorbeeld, toonProblemen(u), h("h2", { style: "margin-top:1rem" }, "Zo ziet de leerling het"), h("div", { class: "drie" }, Object.entries(u.artikels).map(([id, a]) => h("section", { class: "kaart" }, h("h2", {}, Inhoud.contexten[id].naam), artikelInhoud(a), h("p", {}, h("strong", {}, "Label: "), a.label), h("p", {}, h("strong", {}, "Stap 7: "), a.afloop))))); voorbeeld.scrollIntoView(); };
+  const toonVoorbeeld = () => { const u = lees(); leeg(voorbeeld, toonProblemen(u), h("h2", { style: "margin-top:1rem" }, "Zo ziet de leerling het"), h("div", { class: "drie" }, Object.entries(u.artikels).map(([id, a]) => h("section", { class: "kaart" }, h("h2", {}, Inhoud.contexten[id].naam), tekening(id), artikelInhoud(a), h("p", {}, h("strong", {}, "Label: "), a.label), h("p", {}, h("strong", {}, "Stap 7: "), a.afloop))))); voorbeeld.scrollIntoView(); };
   const bewaar = () => { const u = lees(); leeg(voorbeeld, toonProblemen(u) || h("p", { class: "melding" }, "Het bestand instellingen.json staat in je map Downloads.")); download("instellingen.json", JSON.stringify(u, null, 2) + "\n"); };
   const [uv] = vink("Toon de extra opzoekopdracht over UNIZO (route Op eigen kracht, stap 2)", x.unizoOpdracht.tonen, (v) => { x.unizoOpdracht.tonen = v; });
 

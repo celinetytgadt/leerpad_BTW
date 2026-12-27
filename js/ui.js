@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "1.0.1";
+const VERSIE = "1.1.0";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -43,7 +43,7 @@ function rijk(tekst) {
 }
 function vakwoord(woord, toon) {
   const [betekenis, voorbeeld] = Inhoud.woorden[woord.toLowerCase()];
-  const uitleg = h("span", { class: "woorduitleg", hidden: true }, h("strong", {}, woord), ": ", betekenis, ". Bijvoorbeeld: ", rijk(voorbeeld), ".");
+  const uitleg = h("span", { class: "woorduitleg", hidden: true }, h("strong", {}, woord), ": ", betekenis, ".", voorbeeld && [" Bijvoorbeeld: ", rijk(voorbeeld), "."]);
   const knop = h("button", { type: "button", class: "vakwoord", "aria-expanded": "false", onclick: () => zet(uitleg.hidden) }, toon);
   const zet = (open) => { uitleg.hidden = !open; knop.setAttribute("aria-expanded", String(open)); };
   knop.addEventListener("keydown", (e) => { if (e.key === "Escape") zet(false); });
@@ -212,22 +212,14 @@ const Instel = {
     }
   },
 };
-const MAANDEN = ["januari", "februari", "maart", "april", "mei", "juni", "juli", "augustus", "september", "oktober", "november", "december"];
-function leesbareDatum(iso) {
-  const m = /^(\d{4})-(\d\d)-(\d\d)/.exec(iso || "");
-  return m && MAANDEN[m[2] - 1] ? `${Number(m[3])} ${MAANDEN[m[2] - 1]} ${m[1]}` : iso || "";
-}
 /* Kaart van een artikel. Ook gebruikt voor het voorbeeld op de instellingenpagina. */
 function artikelInhoud(a) {
   const ok = Instel.linkOk(a.link);
   return [
     h("h3", {}, ok ? h("a", { href: a.link, target: "_blank", rel: "noopener noreferrer" }, a.titel) : a.titel),
-    h("p", { class: "klein" }, a.bron, ", ", leesbareDatum(a.datum)),
     ok ? h("a", { class: "knop tweede", href: a.link, target: "_blank", rel: "noopener noreferrer" }, "Lees het artikel", h("span", { class: "vh" }, " (opent in een nieuw tabblad)"))
       : h("p", {}, h("strong", {}, "Vraag dit artikel aan je leerkracht.")),
-    ok && a.aanmelden && h("p", { class: "klein" }, "Meld je aan met je Mijn Bibliotheek-profiel. Nog geen profiel? Maak er gratis een aan."),
-    h("p", {}, h("strong", {}, "In één zin: "), a.inEenZin),
+    ok && a.aanmelden && h("p", { class: "mini" }, "Meld je aan met je Mijn Bibliotheek-profiel. Nog geen profiel? Maak er gratis een aan."),
     a.extraZin && h("p", { class: "klein" }, a.extraZin),
-    Object.keys(a.woorden).length > 0 && h("dl", { class: "woorden" }, Object.entries(a.woorden).map(([w, u]) => h("div", {}, h("dt", {}, w), h("dd", {}, u)))),
   ];
 }
