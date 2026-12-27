@@ -4,8 +4,9 @@ const deel = (id) => ONDERDELEN.find((o) => o.id === id);
 const naamVan = (o) => (o.nr ? `Stap ${o.nr}: ` : "") + o.titel;
 const HOOFDPAD = ONDERDELEN.filter((o) => o.les < 4);
 const GEDICHT = [
-  ["AI vult dit leerpad in één, twee, drie.", "Maar wie wordt er slim van? Niet jij, maar die!", "Straks krijg je facturen, een hele stapel,", "en zit je met je mond vol tanden aan tafel."],
-  ["Dus denk zelf na en maak gerust een fout.", "Dat kost je niets, ook geen btw, onthoud!", "Je eigen hoofd is een topmachine:", "het werkt zonder wifi en zonder benzine."],
+  ["Welkom! Wat mag het zijn vandaag?", "Een portie btw, met een slimme vraag?"],
+  ["We doen er wat toegevoegde waarde bij", "en vier tarieven, netjes op een rij."],
+  ["Fouten zijn gratis, proef er gerust van.", "Straks ben jij het die een factuur lezen kan!"],
 ];
 const App = {
   hoofd: null, hulpUit: false,
