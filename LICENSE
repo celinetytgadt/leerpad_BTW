@@ -19,3 +19,16 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+---
+
+Exceptions / Uitzonderingen
+
+The MIT License above does not apply to the following files:
+De MIT-licentie hierboven geldt niet voor deze bestanden:
+
+- logo/: the logo of De MET. All rights reserved by De MET. Not to be reused
+  without permission. / Het logo van De MET. Alle rechten voorbehouden aan
+  De MET. Niet hergebruiken zonder toestemming.
+- fonts/: Open Sans, Copyright 2020 The Open Sans Project Authors, licensed
+  under the SIL Open Font License 1.1. See fonts/OFL.txt.
