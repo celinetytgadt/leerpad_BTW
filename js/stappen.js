@@ -178,7 +178,7 @@ const ONDERDELEN = [
     schermCheck(1, G.check1.map((x) => ({ vraag: x.vraag, velden: mk.waarde("", x).velden })), voorbeelden[1])] },
 
   { id: "stap2", nr: 2, les: 1, min: 22, titel: "Btw en de tarieven", schermen: () => [
-    { id: "naam", titel: "De naam", klaar: altijd, maak: () => kaart({ titel: "De naam", klas: "uitleg" }, p("Btw betekent **belasting op de toegevoegde waarde**. Je weet nu wat [[toegevoegde waarde]] is. Btw is de belasting die daarop geheven wordt. Met dat geld betaalt de overheid mee aan bijvoorbeeld scholen, wegen en ziekenhuizen."), p("Hoe dat precies werkt als er meerdere ondernemingen na elkaar komen, ontdek je in stap 5.")) },
+    { id: "naam", titel: "De naam", klaar: altijd, maak: () => [kaart({ titel: "De naam", klas: "uitleg" }, p("Btw betekent **belasting op de toegevoegde waarde**. Je weet nu wat [[toegevoegde waarde]] is. Btw is de belasting die daarop geheven wordt. Met dat geld betaalt de overheid mee aan bijvoorbeeld scholen, wegen en ziekenhuizen."), p("Hoe dat precies werkt als er meerdere ondernemingen na elkaar komen, ontdek je in stap 5.")), filmpje()] },
     { id: "denk", titel: "Denkvraag", klaar: openKlaar("stap2.denk", true), maak: () => kaart({ titel: "Denkvraag" }, open({ id: "stap2.denk", q: "Je koopt een brood en een smartphone. Waarop denk je dat er het meeste procent btw zit? Waarom zou de overheid dat zo kiezen?", model: "De smartphone. Wat iedereen nodig heeft, houdt de overheid liever goedkoop." })) },
     { id: "tarieven", titel: "De vier tarieven", klaar: () => oefAf(`stap2.zoek.${productNaam()}`), maak: () => [kaart({ titel: "De vier tarieven" }, tariefTabel()), achtereen({ maak: () => kaart({ titel: "Zoek het tarief op" }, oefening(opzoekOefening(`stap2.zoek.${productNaam()}`, C().opzoeken))), klaar: () => oefAf(`stap2.zoek.${productNaam()}`) },
       () => kaart({ klas: "uitleg" }, p("**Wat valt je op?** Hetzelfde eten kan een ander tarief krijgen, afhankelijk van waar je het eet.")))] },
@@ -312,6 +312,14 @@ const ONDERDELEN = [
 /* ---------- Grotere schermen ---------- */
 const NIEUWSVRAGEN = ["Wat wordt er duurder, of zou er duurder worden?", "Wie voelt dat in de portemonnee?", "Naar wie gaat het extra geld?"];
 const niveauTabel = () => h("dl", { class: "woorden" }, Inhoud.niveaus.map(([n, t]) => h("div", {}, h("dt", {}, n), h("dd", {}, t))));
+/* Filmpje in Het Archief voor Onderwijs: opent in een nieuw tabblad */
+const filmpje = () => {
+  const naar = { href: "https://onderwijs.hetarchief.be/opdrachten/646a64a3-e8d1-4ba9-93e1-3dcd319b84c9", target: "_blank", rel: "noopener noreferrer" }, nieuw = () => h("span", { class: "vh" }, " (opent in een nieuw tabblad)");
+  return kaart({ titel: "Bekijk het filmpje", klas: "film" },
+    h("a", naar, h("img", { src: "afbeeldingen/filmpje-btw.png", width: 910, height: 504, alt: "Filmpje van VRT: belastingen over de toegevoegde waarde" }), nieuw()),
+    h("p", {}, h("a", { ...naar, class: "knop" }, "Bekijk het filmpje", nieuw())),
+    h("p", { class: "klein" }, "Je kan dit enkel bekijken met je leerID. Die heb je eerder al gekregen, bv. bij de Vlaamse Toetsen. Heb je die toch niet meer? Contacteer dan het secretariaat."));
+};
 /* De som onder elkaar, zoals op papier */
 const waardeSom = (x, [koop, verkoop]) => h("table", { class: "som" }, h("tbody", {},
   h("tr", {}, h("th", { scope: "row" }, `Aankoopprijs van ${koop}`), h("td", {}, euro(x.aankoop))),
