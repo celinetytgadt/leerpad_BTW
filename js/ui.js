@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "1.0.0";
+const VERSIE = "1.0.1";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -63,10 +63,17 @@ function kaart(opties, ...inhoud) {
 /* ---------- Voorlezen ---------- */
 const Stem = {
   stem: null,
+  /* Browsers zeggen niet of een stem een vrouw is: herkennen kan enkel aan de naam. */
+  VROUW: /\b(dena|ellen|colette|fenna|claire|google nederlands)\b|female|vrouw/i,
+  /* Eerst een vrouwenstem (Vlaams, dan Nederlands), anders een andere Nederlandstalige stem. */
+  kies(alle) {
+    const code = (v) => v.lang.replace("_", "-").toLowerCase(), nl = alle.filter((v) => /^nl\b/.test(code(v)));
+    const punten = (v) => (Stem.VROUW.test(v.name) ? 2 : 0) + (code(v) === "nl-be" ? 1 : 0);
+    return nl.sort((a, b) => punten(b) - punten(a))[0] || null;
+  },
   zoek() {
     if (!("speechSynthesis" in window)) return;
-    const alle = speechSynthesis.getVoices(), code = (v) => v.lang.replace("_", "-").toLowerCase();
-    Stem.stem = alle.find((v) => code(v) === "nl-be") || alle.find((v) => code(v) === "nl-nl") || alle.find((v) => code(v).startsWith("nl")) || null;
+    Stem.stem = Stem.kies(speechSynthesis.getVoices());
     document.documentElement.classList.toggle("geen-stem", !Stem.stem);
   },
   stop() { if ("speechSynthesis" in window) speechSynthesis.cancel(); document.querySelectorAll(".leest").forEach((k) => k.classList.remove("leest")); },
