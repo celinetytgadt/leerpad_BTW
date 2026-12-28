@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "1.2.0";
+const VERSIE = "1.3.0";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -62,7 +62,7 @@ function kaart(opties, ...inhoud) {
 
 /* ---------- Voorlezen ---------- */
 const Stem = {
-  stem: null,
+  stem: null, geluid: null,
   /* Browsers zeggen niet of een stem een vrouw is: herkennen kan enkel aan de naam. */
   VROUW: /\b(dena|ellen|colette|fenna|claire|google nederlands)\b|female|vrouw/i,
   /* Eerst een vrouwenstem (Vlaams, dan Nederlands), anders een andere Nederlandstalige stem. */
@@ -76,7 +76,18 @@ const Stem = {
     Stem.stem = Stem.kies(speechSynthesis.getVoices());
     document.documentElement.classList.toggle("geen-stem", !Stem.stem);
   },
-  stop() { if ("speechSynthesis" in window) speechSynthesis.cancel(); document.querySelectorAll(".leest").forEach((k) => k.classList.remove("leest")); },
+  stop() { Stem.geluid?.pause(); Stem.geluid = null; if ("speechSynthesis" in window) speechSynthesis.cancel(); document.querySelectorAll(".leest").forEach((k) => k.classList.remove("leest")); },
+  /* Speelt een geluidsbestand in plaats van de computerstem. */
+  speel(bron, knop, mislukt) {
+    const bezig = knop.classList.contains("leest");
+    Stem.stop();
+    if (bezig) return;
+    const a = Stem.geluid = new Audio(bron);
+    knop.classList.add("leest");
+    a.addEventListener("ended", () => { if (Stem.geluid === a) Stem.stop(); });
+    a.addEventListener("error", () => { if (Stem.geluid === a) { Stem.stop(); mislukt(); } });
+    a.play().catch(() => { /* het error-event vangt dit op */ });
+  },
   lees(el, knop) {
     const bezig = knop.classList.contains("leest");
     Stem.stop();
@@ -169,6 +180,8 @@ const Instel = {
   meldingen: [],
   linkOk: (l) => { try { return /^https:\/\//i.test(l) && !!new URL(l).hostname; } catch { return false; } },
   isKrantenarchief: (l) => { try { return /(^|\.)bibliotheek\.be$/i.test(new URL(l).hostname); } catch { return false; } },
+  /* Een bestand in de map van de app (geluid/frietjes.mp3) of een https-link. */
+  geluidOk: (g) => Instel.linkOk(g) || (/^[\w-][\w\-./ ]*\.(mp3|m4a|ogg|wav)$/i.test(g) && !g.includes("..")),
   /* Vult aan met startwaarden waar iets ontbreekt of fout is. */
   keur(ruw) {
     const uit = structuredClone(STARTWAARDEN), fout = [];
@@ -176,10 +189,15 @@ const Instel = {
     if (!isObj(ruw)) return { uit, fout: ["Het bestand heeft niet de juiste vorm."] };
     for (const id of Object.keys(uit.artikels)) {
       const a = ruw.artikels?.[id], doel = uit.artikels[id], naam = Inhoud.contexten[id].naam;
-      if (!isObj(a)) { fout.push(`${naam}: het artikel ontbreekt.`); continue; }
+      if (!isObj(a)) { fout.push(`${naam}: dit onderwerp ontbreekt.`); continue; }
       for (const k of ["titel", "bron", "datum", "inEenZin", "extraZin", "label", "afloop"]) typeof a[k] === "string" ? (doel[k] = a[k]) : fout.push(`${naam}: “${k}” ontbreekt.`);
       doel.link = typeof a.link === "string" ? a.link.trim() : "";
       if (doel.link && !Instel.linkOk(doel.link)) { fout.push(`${naam}: de link moet met https:// beginnen.`); doel.link = ""; }
+      /* Nieuwe velden sinds 1.3.0. Een ouder bestand heeft ze niet: dan blijft de startwaarde, zonder melding. */
+      for (const k of ["korteTekst", "geluid", "luistertip"]) if (k in a) typeof a[k] === "string" ? (doel[k] = a[k].trim()) : fout.push(`${naam}: “${k}” is geen tekst.`);
+      if (!("luistertip" in a) && doel.link !== STARTWAARDEN.artikels[id].link) doel.luistertip = ""; // de tip hoort bij de oorspronkelijke link
+      if (doel.geluid && !Instel.geluidOk(doel.geluid)) { fout.push(`${naam}: het geluidsbestand klopt niet.`); doel.geluid = ""; }
+      doel.filmpje = a.filmpje === true;
       doel.aanmelden = a.aanmelden === true || Instel.isKrantenarchief(doel.link);
       if (isObj(a.woorden)) doel.woorden = Object.fromEntries(Object.entries(a.woorden).filter(([, v]) => typeof v === "string"));
     }
@@ -192,6 +210,7 @@ const Instel = {
       uit.unizoOpdracht.tonen = ruw.unizoOpdracht.tonen === true;
       uit.unizoOpdracht.link = Instel.linkOk(ruw.unizoOpdracht.link) ? ruw.unizoOpdracht.link : "";
     }
+    if (isObj(ruw.terzake)) uit.terzake.link = Instel.linkOk(ruw.terzake.link) ? ruw.terzake.link : "";
     return { uit, fout };
   },
   /* Oefeningen steunen op de tariefwijzer. Verdwijnt of verhuist zo'n product, dan klopt de oplossing niet meer. */
@@ -212,14 +231,36 @@ const Instel = {
     }
   },
 };
-/* Kaart van een artikel. Ook gebruikt voor het voorbeeld op de instellingenpagina. */
-function artikelInhoud(a) {
-  const ok = Instel.linkOk(a.link);
-  return [
-    h("h3", {}, ok ? h("a", { href: a.link, target: "_blank", rel: "noopener noreferrer" }, a.titel) : a.titel),
-    ok ? h("a", { class: "knop tweede", href: a.link, target: "_blank", rel: "noopener noreferrer" }, "Lees het artikel", h("span", { class: "vh" }, " (opent in een nieuw tabblad)"))
-      : h("p", {}, h("strong", {}, "Vraag dit artikel aan je leerkracht.")),
-    ok && a.aanmelden && h("p", { class: "mini" }, "Meld je aan met je Mijn Bibliotheek-profiel. Nog geen profiel? Maak er gratis een aan."),
-    a.extraZin && h("p", { class: "klein" }, a.extraZin),
-  ];
+/* ---------- Nieuwskaart ---------- */
+const nieuwTabblad = () => h("span", { class: "vh" }, " (opent in een nieuw tabblad)");
+const naarBuiten = (link) => ({ href: link, target: "_blank", rel: "noopener noreferrer" });
+/* Tekst uit de instellingen: zonder opmaak, een nieuwe regel is een nieuwe alinea. */
+const gewoneTekst = (t) => t.split(/\n+/).filter((r) => r.trim()).map((r) => h("p", {}, r.replace(/€ (?=\d)/g, "€\u00a0")));
+/* Tekening met het tarief. Bij elk vlak staan woorden. Rood = btw, blauw = prijs met btw. */
+function nieuwsbeeld(id) {
+  const { tussen, vakken } = Inhoud.contexten[id].beeld;
+  return h("div", { class: "nieuwsbeeld" }, tekening(id), h("div", { class: "tariefvakken" }, vakken.map((v, i) => [
+    i > 0 && h("div", { class: "tussen", "aria-hidden": tussen === "→" ? "true" : null }, tussen),
+    h("div", { class: "vak " + (v.prijs ? "" : "r") + (v.plan ? " plan" : "") }, h("span", {}, v.boven, v.plan && ":"), " ", h("strong", {}, v.prijs ? euro(v.prijs) : v.groot), v.onder && [" ", h("span", {}, v.onder)])])));
+}
+function beluister(a, tekst) {
+  const melding = h("p", { class: "melding", role: "status" }); let geluid = Instel.geluidOk(a.geluid);
+  if (!geluid && !a.korteTekst.trim()) return null;
+  const lees = () => Stem.lees(tekst, knop);
+  const mislukt = () => { geluid = false; if (Stem.stem && a.korteTekst.trim()) lees(); else melding.textContent = "Het geluid werkt nu niet. Lees de korte tekst."; };
+  const knop = h("button", { type: "button", class: "knop tweede beluister", onclick: () => { if (geluid) Stem.speel(a.geluid, knop, mislukt); else lees(); } }, icoon("luid"), h("span", { class: "uit" }, " Beluister de korte tekst"), h("span", { class: "aan" }, " Stop"));
+  return h("section", { class: "geenlees" + (geluid ? "" : " stemnodig") }, h("h3", {}, "Beluister"), knop, melding);
+}
+/* Dezelfde info in meerdere vormen, onder elkaar. Ook gebruikt voor het voorbeeld op de instellingenpagina. */
+function nieuwskaart(id, a) {
+  const ok = Instel.linkOk(a.link), soort = a.filmpje ? "filmpje" : "artikel", tekst = h("div", {}, gewoneTekst(a.korteTekst)), woorden = Object.entries(a.woorden);
+  return kaart({ titel: a.titel, klas: "nieuwskaart" }, nieuwsbeeld(id),
+    a.inEenZin && h("section", {}, h("h3", {}, "In één zin"), h("p", {}, a.inEenZin)),
+    a.korteTekst.trim() && h("section", {}, h("h3", {}, "Lees kort"), tekst),
+    beluister(a, tekst),
+    h("section", {}, h("h3", {}, a.filmpje ? "Filmpje" : "Volledig artikel"),
+      ok ? h("p", {}, h("a", { class: "knop tweede", ...naarBuiten(a.link) }, a.filmpje ? "Bekijk het filmpje" : "Lees het artikel", nieuwTabblad())) : h("p", {}, h("strong", {}, `Vraag dit ${soort} aan je leerkracht.`)),
+      ok && a.aanmelden && h("p", { class: "mini" }, "Meld je aan met je Mijn Bibliotheek-profiel. Nog geen profiel? Maak er gratis een aan."),
+      ok && a.luistertip && h("p", { class: "klein" }, a.luistertip), a.extraZin && h("p", { class: "klein" }, a.extraZin)),
+    woorden.length > 0 && h("details", {}, h("summary", {}, "Moeilijke woorden"), h("dl", { class: "woorden" }, woorden.map(([w, u]) => h("div", {}, h("dt", {}, w), h("dd", {}, u + "."))))));
 }

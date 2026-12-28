@@ -107,7 +107,7 @@ const App = {
         o.id === "quiz" && S().antw["quiz.start"] && h("ul", {}, ["Gevorderd", "In ontwikkeling", "Starter"].map((n) => h("li", {}, `${n}: ${niveauGehaald(n) ? "gehaald" : "nog niet gehaald"}`))), regels);
     };
     const blokken = ONDERDELEN.map(van).filter(Boolean);
-    leeg(App.hoofd, h("h1", {}, "Mijn overzicht"), S().context && kaart({ lees: false }, h("p", {}, "Gekozen artikel: ", h("strong", {}, A().titel)), h("p", {}, "Klaar: ", ONDERDELEN.filter((o) => S().klaar[o.id]).map(naamVan).join(", ") || "nog niets")),
+    leeg(App.hoofd, h("h1", {}, "Mijn overzicht"), S().context && kaart({ lees: false }, h("p", {}, "Gekozen nieuws: ", h("strong", {}, A().titel)), h("p", {}, "Klaar: ", ONDERDELEN.filter((o) => S().klaar[o.id]).map(naamVan).join(", ") || "nog niets")),
       blokken.length ? blokken : p("Hier komen je antwoorden, je routes en hoe zeker je was."), h("div", { class: "knoppen" }, h("button", { type: "button", class: "knop", onclick: () => print() }, "Druk af")));
   },
 

@@ -114,9 +114,38 @@ if (fs.existsSync(lp)) {
   // Elke tekst die letterlijk uit het leerpad komt, moet daar ook echt staan.
   const plat = (s) => s.replace(/\u00ad/g, "").replace(/<[^>]+>/g, " ").replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2").replace(/[*>\\]/g, "").replace(/[\s\u00a0]+/g, " ").toLowerCase();
   const bron = plat(fs.readFileSync(lp, "utf8"));
-  const zinnen = [...I.doelen, ...I.niveaus.map((d) => d[1]), ...I.tarieven.flatMap((t) => t.slice(1)), ...Object.values(I.plannen).flatMap((p) => [p.vraag, ...p.stappen]), ...Object.values(I.woorden).flat().filter(Boolean), ...Object.values(I.routes).flatMap((r) => [r.naam, r.wie, r.wat]), ...Object.values(I.contexten).flatMap((x) => [x.denk1, x.doet, x.extra5.model, ...x.opzoeken.map((o) => o[0])])];
+  const zinnen = [...I.doelen.flatMap((d) => [...d.kan, d.zodat]), ...I.controle, ...I.quizniveaus.flat(), ...Object.values(START.artikels).flatMap((a) => [a.inEenZin, a.korteTekst, a.extraZin, a.luistertip, a.label].filter(Boolean)), START.terzake.link, ...I.niveaus.map((d) => d[1]), ...I.tarieven.flatMap((t) => t.slice(1)), ...Object.values(I.plannen).flatMap((p) => [p.vraag, ...p.stappen]), ...Object.values(I.woorden).flat().filter(Boolean), ...Object.values(I.routes).flatMap((r) => [r.naam, r.wie, r.wat]), ...Object.values(I.contexten).flatMap((x) => [x.denk1, x.doet, x.extra5.model, ...x.opzoeken.map((o) => o[0])])];
   for (const z of zinnen) gelijk("tekst: " + z.slice(0, 50), bron.includes(plat(z)), true);
 } else console.log("(leerpad.md niet gevonden: tekstcontrole overgeslagen)");
+// Beeld op de nieuwskaart: zelfde Pukkelpopprijzen als in opdracht A
+gelijk("beeld Pukkelpop", I.contexten.pukkelpop.beeld.vakken.map((v) => [v.prijs, v.onder]), I.contexten.pukkelpop.opdrachtA.echt.map((e) => [e.incl, `met ${e.tarief}% btw`]));
+gelijk("beeld: woorden bij elk vlak", Object.values(I.contexten).every((x) => x.beeld.vakken.every((v) => v.boven && (v.groot || v.onder))), true);
+
+// Instellingen en werkbestand: ui.js draait hier met een lege pagina
+const niets = { classList: { toggle() {}, add() {} } }, venster = {};
+const U = require("vm").runInNewContext(fs.readFileSync(path.join(map, "js/ui.js"), "utf8") + "\n;({ Instel, Werk })", { Reken: R, Inhoud: I, STARTWAARDEN: START, window: venster, document: { documentElement: niets }, location: { search: "" }, structuredClone, URL });
+const kopie = (x) => JSON.parse(JSON.stringify(x));
+const keur = (x) => kopie(U.Instel.keur(x));
+gelijk("instellingen: huidig bestand", keur(json), { uit: json, fout: [] });
+const oud = kopie(json);
+for (const a of Object.values(oud.artikels)) for (const k of ["filmpje", "korteTekst", "geluid", "luistertip"]) delete a[k];
+delete oud.terzake;
+gelijk("instellingen: ouder bestand blijft werken", keur(oud), { uit: json, fout: [] });
+oud.artikels.hotel.link = "https://example.org/ander-artikel";
+gelijk("instellingen: geen VRT-tip bij een andere link", keur(oud).uit.artikels.hotel.luistertip, "");
+const nieuw = kopie(json);
+Object.assign(nieuw.artikels.frietjes, { korteTekst: "Kort.", geluid: "geluid/frietjes.mp3", filmpje: true, woorden: { a: "b" } }); nieuw.artikels.hotel.geluid = "javascript:alert(1)"; nieuw.artikels.pukkelpop.korteTekst = 5; nieuw.terzake.link = "";
+const na = keur(nieuw);
+gelijk("instellingen: nieuwe velden", ["korteTekst", "geluid", "filmpje", "woorden"].map((k) => na.uit.artikels.frietjes[k]), ["Kort.", "geluid/frietjes.mp3", true, { a: "b" }]);
+gelijk("instellingen: foute velden gemeld", [na.fout.length, na.uit.artikels.hotel.geluid, na.uit.artikels.pukkelpop.korteTekst, na.uit.terzake.link], [2, "", json.artikels.pukkelpop.korteTekst, ""]);
+for (const [g, w] of [["geluid/frietjes.mp3", true], ["https://voorbeeld.be/a.mp3", true], ["", false], ["../a.mp3", false], ["//voorbeeld.be/a.mp3", false], ["geluid/a.exe", false]]) gelijk("geluidsbestand " + g, U.Instel.geluidOk(g), w);
+const werk120 = { formaat: "leerpad-btw", schema: 1, appVersie: "1.2.0", datum: "2026-12-01T10:00:00.000Z", context: "hotel", plek: "stap7", klaar: { start: true, stap1: true }, scherm: { start: 1, stap7: 1 },
+  antw: { nieuws0: { v: "Een nacht", q: "Wat wordt er duurder, of zou er duurder worden?" }, "stap7.b1": { v: "Te veel tarieven", q: "Met welk probleem lacht deze sketch?" }, "stap6.zelf.vink": { v: "0,2", stil: true } },
+  oef: { "stap1.hotel": { v: { w: "60" }, n: 1, s: "juist" } }, toets: { "quiz.1": { v: { v: "0 6 12 21" }, uit: "juist" } }, check: { stap1: { v: {}, versie: 1, uit: "juist" } }, route: { stap1: "kracht" }, reden: { stap1: "zin" }, zeker: { "quiz.1": "zeker" }, herhaal: { les1: "btw" } };
+gelijk("werkbestand 1.2.0 verliest niets", { ...kopie(U.Werk.keur(kopie(werk120))), appVersie: "1.2.0" }, werk120);
+
+// Taal: geen gedachtestreepjes in de teksten voor de leerling
+for (const b of ["js/inhoud.js", "js/stappen.js", "js/ui.js", "js/instellingen.js", "instellingen.json"]) gelijk(b + ": geen gedachtestreepjes", /[\u2013\u2014]/.test(fs.readFileSync(path.join(map, b), "utf8")), false);
 const html = ["index.html", "instellingen.html"].filter((b) => fs.existsSync(path.join(map, b)));
 for (const b of html) {
   const h = fs.readFileSync(path.join(map, b), "utf8");
