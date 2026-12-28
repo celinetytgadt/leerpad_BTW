@@ -12,16 +12,21 @@ function strook(prijs, tarief, { terug = false } = {}) {
       h("div", { class: "vak r" }, vet(`Btw = ${tarief}%`), h("br"), euro(b)),
       h("div", { class: "is" }, "="),
       h("div", { class: "vak" }, vet(`Prijs met btw = ${pct}%`), h("br"), euro(t))),
-    weg(vet("Van zonder naar met btw"), false, `÷ 100, daarna × ${pct}`),
-    terug && weg([vet("Van met naar zonder btw"), ": dezelfde weg, omgekeerd"], true, `÷ ${pct}, daarna × 100`));
+    weg(vet("Van zonder naar met btw"), false, `÷ 100 × ${pct}`),
+    terug && weg([vet("Van met naar zonder btw"), ": dezelfde weg, omgekeerd"], true, `÷ ${pct} × 100`));
 }
 
-const BEGRIP = {
-  excl: ["Bedrag excl. btw", "De prijs van alles wat verkocht is, nog zonder btw"],
-  maatstaf: ["Maatstaf van heffing", "Het bedrag waarop je de btw berekent"],
-  btw: ["Btw-bedrag", "Hoeveel euro btw erbij komt"],
-  incl: ["Bedrag incl. btw", "Wat de koper in totaal betaalt"],
-};
+const BEGRIP = { excl: "Bedrag excl. btw", maatstaf: "Maatstaf van heffing", btw: "Btw-bedrag", incl: "Bedrag incl. btw" };
+const FACTUURPLEK = { excl: "Totaal zonder btw", btw: "Btw", incl: "Te betalen" };
+/* Een berekening, altijd in dezelfde vorm: elke tussenstap op een eigen rij. regels = "1% = € 200 ÷ 100 = € 2".
+   vakken[i] is een invulveld dat in de plaats komt van wat rechts staat. */
+function schema(regels, vakken = []) {
+  return h("div", { class: "schema" }, regels.map((r, i) => {
+    const [, links, teken, rechts] = /^(.+?)( =|:) (.*)$/.exec(r);
+    return h("div", {}, h("span", { class: "links" }, links + teken), " ", vakken[i] || h("span", {}, rijk(rechts)));
+  }));
+}
+
 /* cel(k): inhoud van het bedrag. naast(k): wat er naast de rij staat. k = excl, btw of incl */
 function factuur(f, { cel, naast } = {}) {
   const bedrag = { excl: f.excl, btw: f.fouteBtw ?? Reken.btw(f.excl, f.tarief), incl: f.foutTotaal ?? Reken.incl(f.excl, f.tarief) };
@@ -34,7 +39,7 @@ function factuur(f, { cel, naast } = {}) {
     rij("excl", "g", "Totaal zonder btw"), rij("btw", "r", `Btw ${f.tarief}%`), rij("incl", "", "Te betalen"));
 }
 const factuurMetUitleg = (f) => factuur(f, { naast: (k) => ({
-  excl: ["← ", BEGRIP.excl[0], h("small", {}, "ook: maatstaf van heffing")], btw: ["← ", BEGRIP.btw[0]], incl: ["← ", BEGRIP.incl[0]] })[k] });
+  excl: ["← ", BEGRIP.excl, h("small", {}, "ook: maatstaf van heffing")], btw: ["← ", BEGRIP.btw], incl: ["← ", BEGRIP.incl] })[k] });
 
 const LAAGTITEL = { 1: "1. De prijs zonder btw", 2: "2. De btw erbij", 3: "3. Alles samen: de prijs met btw" };
 /* cel(soort, i) mag een invulveld teruggeven. soort = waarde, btw, door of incl. toonTotaal: balk onderaan tonen. */
@@ -89,9 +94,9 @@ function tariefTabel() {
   return h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Tarief", "Voor", "Voorbeelden"].map((t) => h("th", {}, t)))),
     h("tbody", {}, Inhoud.tarieven.map(([t, voor, vb]) => h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", {}, voor), h("td", {}, vb))))));
 }
-function tariefwijzer() {
+function tariefwijzer(open = false) {
   const w = Instel.nu.tariefwijzer;
-  return h("details", { class: "wijzer" }, h("summary", {}, "Open de tariefwijzer"), h("p", { class: "klein" }, `Stand van zaken: ${w.standVanZaken}.`),
+  return h("details", { class: "wijzer", open }, h("summary", {}, "Open de tariefwijzer"), h("p", { class: "klein" }, `Stand van zaken: ${w.standVanZaken}.`),
     h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Tarief"), h("th", {}, "Producten en diensten"))),
       h("tbody", {}, ["0", "6", "12", "21"].map((t) => h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", {}, w.tarieven[t].join(" · "))))))));
 }

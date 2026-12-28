@@ -9,25 +9,6 @@
   "use strict";
 
   const contexten = {
-    frietjes: {
-      naam: "Frietjes", tarief: 6, product: "Afhaalfrietjes",
-      beeld: { tussen: "→", vakken: [{ boven: "nu", groot: "6% btw" }, { boven: "plan", groot: "12% btw", plan: true }] },
-      denk1: "De frituur koopt voor € 20 voorgesneden frieten. Ze verkoopt ze gebakken voor € 50. Waarom wil jij meer betalen dan € 20?",
-      doet: "De frituur koopt voorgesneden frieten, bakt ze krokant en schept ze in een zakje, zodat jij ze meteen warm kunt meenemen.", som: ["de voorgesneden frieten", "de frietjes"],
-      stap1: { verkoop: 5000, aankoop: 2000, was: "waren de voorgesneden frieten", vraag: "Een frituur koopt voorgesneden frieten voor € 20 en verkoopt de frietjes voor een totaal van € 50. Bereken de toegevoegde waarde." },
-      opzoeken: [["Frieten afhalen", 6, "Frieten of pizza om mee te nemen"], ["Frieten eten in de zaak, met bediening", 12, "Eten op restaurant of in de frituur, met bediening"], ["Cola bij je maaltijd ter plaatse", 21, "Cola of ander drankje bij je maaltijd ter plaatse"], ["Krant", 0, "Krant"]],
-      wat2: "Een bestelling frietjes kost",
-      stap2: { voorbeeld: 5000, half: 4000, zelf: 3000, extra: [7000, 8000] },
-      stap3: { zelf: 6360, extra: 9540 },
-      factuur: { verkoper: "Frietfabriek", koper: "Frituur", lijn: "Voorgesneden frieten", excl: 2000, tarief: 6 },
-      keten: [{ naam: "Aardappel\u00adboer", tarief: 6, verkoop: 1000 }, { naam: "Frietfabriek", tarief: 6, verkoop: 2000 }, { naam: "Frituur", tarief: 6, verkoop: 5000 }],
-      ketenTitel: "Frietjes",
-      extra5: { vraag: "Klopt de regel uit het sneakervoorbeeld ook hier? (De regel: tarief maal toegevoegde waarde is het bedrag dat naar de overheid gaat.)", model: "Ja, want elke schakel heeft hetzelfde tarief." },
-      onderneming: "de frituur",
-      model6: (b) => [`De frituur betaalt ${b.betaald} btw bij de aankoop. Die mag ze aftrekken. Van haar klanten ontvangt ze ${b.ontvangen} btw. Daarvan stort ze ${b.door} door. Haar btw-potje is dan leeg, dus btw is voor haar geen kost en ook geen opbrengst.`,
-        `Jij betaalt ${b.ontvangen} btw en kunt niets aftrekken, want je verkoopt de frietjes niet door. Voor jou is btw wel een kost.`],
-      opdrachtA: { nu: 5300, straks: 5600, zelfdeExcl: 4732, was: 5000 },
-    },
     hotel: {
       naam: "Hotel", tarief: 12, product: "Hotelovernachting",
       beeld: { tussen: "→", vakken: [{ boven: "vroeger", groot: "6% btw" }, { boven: "sinds 1 maart 2026", groot: "12% btw" }] },
@@ -42,6 +23,7 @@
       keten: [{ naam: "Linnen\u00adfabrikant", tarief: 21, verkoop: 2000 }, { naam: "Linnen\u00adverhuurder", tarief: 21, verkoop: 4000 }, { naam: "Hotel", tarief: 12, verkoop: 10000 }],
       ketenTitel: "Hotel: 1 nacht",
       extra5: { vraag: "De laatste schakel stort minder door dan haar tarief maal haar toegevoegde waarde. Hoe komt dat?", model: "Ze betaalde 21% op haar aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
+      vraag21: "Waarom staat er 21% op de factuur van de linnenverhuurder, terwijl de klant van het hotel een ander tarief betaalt?",
       waarom21: "Het tarief hangt af van wat er verkocht wordt. Hier is dat de huur van linnen, geen overnachting.",
       onderneming: "het hotel",
       model6: (b) => [`Het hotel betaalt ${b.betaald} btw bij de aankoop. Die mag het aftrekken. Van zijn klanten ontvangt het ${b.ontvangen} btw. Daarvan stort het ${b.door} door. Het btw-potje is dan leeg, dus btw is voor het hotel geen kost en ook geen opbrengst.`,
@@ -62,6 +44,7 @@
       keten: [{ naam: "Luidspreker\u00adfabrikant", tarief: 21, verkoop: 1000 }, { naam: "Verhuurder geluid", tarief: 21, verkoop: 2000 }, { naam: "Festival\u00adorganisator", tarief: 6, verkoop: 10000 }],
       ketenTitel: "Pukkelpop: 1 ticket",
       extra5: { vraag: "De laatste schakel stort minder door dan haar tarief maal haar toegevoegde waarde. Hoe komt dat?", model: "Ze betaalde 21% op haar aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
+      vraag21: "Waarom staat er 21% op de factuur van de verhuurder van geluidsinstallaties, terwijl de klant van het festival een ander tarief betaalt?",
       waarom21: "Het tarief hangt af van wat er verkocht wordt. Hier is dat de huur van een geluidsinstallatie, geen ticket.",
       onderneming: "de festivalorganisator",
       model6: (b) => [`De festivalorganisator betaalt ${b.betaald} btw bij de aankoop. Die mag ze aftrekken. Van haar klanten ontvangt ze ${b.ontvangen} btw. Daarvan stort ze ${b.door} door. Haar btw-potje is dan leeg, dus btw is voor haar geen kost en ook geen opbrengst.`,
@@ -152,10 +135,10 @@
       { vraag: "Een juwelier koopt zilver voor € 60 en verkoopt ringen voor € 150. Bereken de toegevoegde waarde.", verkoop: 15000, aankoop: 6000, was: "was het zilver" }],
     start2: { vraag: "Hoeveel is 6% van € 200?", prijs: 20000, tarief: 6 },
     regel3: { prijs: 30000, tarief: 21 },
-    sneakers2: { vraag: "Sneakers kosten € 60 excl. 21% btw. Bereken de btw en de prijs incl. btw.", prijs: 6000, tarief: 21, wat: "de prijs van de sneakers" },
     check2: [
       { vraag: "Een boek kost € 20 excl. 6% btw. Hoeveel betaal je?", prijs: 2000, tarief: 6, wat: "het boek" },
       { vraag: "Een rugzak kost € 80 excl. 21% btw. Hoeveel betaal je?", prijs: 8000, tarief: 21, wat: "de rugzak" }],
+    tabel3: { 6: 10600, 12: 22400, 21: 121000 },
     zwembril3: { totaal: 2420, tarief: 21 },
     check3: [
       { vraag: "Een pet kost € 48,40 incl. 21% btw. Wat is de prijs excl. btw?", totaal: 4840, tarief: 21 },

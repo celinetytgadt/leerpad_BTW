@@ -18,8 +18,6 @@
     return h("section", { class: "kaart" }, h("h2", {}, Inhoud.contexten[id].naam),
       veld("Titel", a.titel, (v) => { a.titel = v; }),
       veld("In één zin", a.inEenZin, (v) => { a.inEenZin = v; }, "groot"),
-      veld("Korte tekst (Lees kort)", a.korteTekst, (v) => { a.korteTekst = v; }, "groot"),
-      veld("Geluidsbestand bij de korte tekst (mag leeg blijven)", a.geluid, (v) => { a.geluid = v.trim(); }, "text", h("p", { class: "klein" }, "Zet het bestand op GitHub in de map van de app, bijvoorbeeld als geluid/frietjes.mp3, en vul dat hier in. Een https-link mag ook. Leeg? Dan leest de computerstem de korte tekst voor.")),
       veld("Link naar het volledige artikel of het filmpje", a.link, (v) => { a.link = v.trim(); keur(); }, "url", [melding, h("button", { type: "button", class: "knop tweede", onclick: () => { keur(); if (Instel.linkOk(a.link)) window.open(a.link, "_blank", "noopener"); } }, "Test link")]), vinkje, vink("De link gaat naar een filmpje, niet naar een artikel", a.filmpje, (v) => { a.filmpje = v; keur(); })[0],
       veld("Luistertip bij het artikel (mag leeg blijven)", a.luistertip, (v) => { a.luistertip = v; }),
       veld("Extra zin bij het artikel (mag leeg blijven)", a.extraZin, (v) => { a.extraZin = v; }, "groot"),
@@ -33,7 +31,7 @@
     return uit;
   };
   const problemen = (u) => [...Object.entries(u.artikels).filter(([, a]) => a.link && !Instel.linkOk(a.link)).map(([id]) => `${Inhoud.contexten[id].naam}: de link moet met https:// beginnen.`),
-    ...Object.entries(u.artikels).flatMap(([id, a]) => [a.geluid && !Instel.geluidOk(a.geluid) && "het geluidsbestand moet een naam hebben zoals geluid/frietjes.mp3, of een https-link zijn.", ...Object.entries(a.woorden).map(([w, t]) => !t && `bij het moeilijke woord “${w}” ontbreekt de uitleg. Schrijf: woord: uitleg.`)].filter(Boolean).map((t) => `${Inhoud.contexten[id].naam}: ${t}`)),
+    ...Object.entries(u.artikels).flatMap(([id, a]) => [...Object.entries(a.woorden).map(([w, t]) => !t && `bij het moeilijke woord “${w}” ontbreekt de uitleg. Schrijf: woord: uitleg.`)].filter(Boolean).map((t) => `${Inhoud.contexten[id].naam}: ${t}`)),
     ...(u.terzake.link && !Instel.linkOk(u.terzake.link) ? ["Terzake: de link moet met https:// beginnen."] : []),
     ...(u.unizoOpdracht.tonen && !Instel.linkOk(u.unizoOpdracht.link) ? ["UNIZO: de link moet met https:// beginnen."] : []), ...Instel.controleerWijzer(u)];
   const toonProblemen = (u) => { const l = problemen(u); return l.length ? h("div", { class: "feedback" }, h("div", { class: "kop" }, icoon("info"), "Kijk dit na"), h("ul", {}, l.map((t) => h("li", {}, t)))) : ""; };

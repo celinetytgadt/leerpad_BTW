@@ -1,15 +1,6 @@
 /* Tekeningen in de huisstijlkleuren. Vaste SVG, zonder invoer van buitenaf. */
 "use strict";
 const TEKENING = {
-  frietjes: ["Een zakje frietjes", "0 0 240 150", `
-    <circle cx="120" cy="78" r="66" fill="#e9eaf7"/>
-    <g fill="#fff" stroke="#000791" stroke-width="3" stroke-linejoin="round">
-      <path d="M84 72l-9-42 11-2 10 44z"/><path d="M98 72l-5-54 12 0 4 54z"/><path d="M114 72l1-46 12 1-2 45z"/><path d="M128 72l7-55 12 2-8 53z"/><path d="M143 74l13-41 11 4-14 40z"/><path d="M106 74l-1-30 11 0 1 30zM135 74l0-32 11 0 0 32z"/>
-    </g>
-    <path d="M74 66q46 20 92 0l-14 72q-32 8-64 0z" fill="#ff4435" stroke="#000791" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M96 73l6 68M120 76v67M144 73l-6 68" stroke="#fff" stroke-width="7"/>
-    <path d="M74 66q46 20 92 0l-14 72q-32 8-64 0z" fill="none" stroke="#000791" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M185 40q-6-7 0-14t0-14M199 46q-6-7 0-14t0-14" fill="none" stroke="#000791" stroke-width="3" stroke-linecap="round"/>`],
   hotel: ["Een tent onder de sterren", "0 0 240 150", `
     <circle cx="120" cy="78" r="66" fill="#e9eaf7"/>
     <path d="M164 24a17 17 0 1 0 14 27 15 15 0 0 1-14-27z" fill="#fff" stroke="#000791" stroke-width="3" stroke-linejoin="round"/>

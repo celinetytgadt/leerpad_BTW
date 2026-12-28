@@ -52,7 +52,7 @@ const App = {
         h("span", {}, o.nr && h("b", {}, o.nr + " "), o.titel), h("span", {}, `${o.min} min`), h("span", { class: "stand" }, s === "klaar" ? icoon("juist") : s === "dicht" ? icoon("slot") : "", { klaar: "Klaar", bezig: "Bezig", "nog niet": "Nog niet begonnen", dicht: "Nog niet open" }[s])));
     };
     leeg(App.hoofd, h("h1", {}, "Jouw pad"), p("Werk op je eigen tempo. De minuten zijn een richtlijn. Een onderdeel gaat open als het vorige klaar is. Teruggaan kan altijd."),
-      h("div", { class: "drie" }, [1, 2, 3].map((l) => h("section", { class: "kaart" }, h("h2", {}, "Les " + l), h("ul", { class: "padlijst" }, ONDERDELEN.filter((o) => o.les === l).map(kaartje)),
+      h("div", { class: "drie" }, [1, 2, 3].map((l) => h("section", { class: "kaart" }, h("h2", { class: "leskop" }, "Les " + l, h("span", { class: "vh" }, ", "), h("span", {}, `${ONDERDELEN.reduce((t, o) => t + (o.les === l ? o.min : 0), 0)} min`)), h("ul", { class: "padlijst" }, ONDERDELEN.filter((o) => o.les === l).map(kaartje)),
         S().herhaal["les" + (l - 1)] && h("p", { class: "klein" }, "Je koos om te herhalen: ", h("button", { type: "button", class: "tekstknop", onclick: () => App.ga("herhaal/" + (l - 1)) }, herhaalKeuzes[l - 1].find(([k]) => k === S().herhaal["les" + (l - 1)])?.[1].toLowerCase() || "oefeningen"))))),
       (S().klaar.quiz || KIJK) && h("section", { class: "kaart" }, h("h2", {}, "Een week later"), h("ul", { class: "padlijst" }, kaartje(deel("week")))),
       h("div", { class: "knoppen" }, h("button", { type: "button", class: "knop", onclick: App.verder, disabled: !nu }, nu ? "Ga verder" : "Alles is klaar")));
@@ -72,7 +72,7 @@ const App = {
     inhoud.addEventListener("voortgang", () => { if (!snel) tekenNav(); melding.textContent = ""; });
     const volgende = () => {
       const nu = o.schermen(), j = nu.findIndex((x) => x.id === s.id); // opnieuw opgevraagd: keuzes op dit scherm kunnen de lijst wijzigen
-      if (!KIJK && !S().klaar[o.id] && !nu[j].klaar()) { melding.textContent = s.id === "check" ? "Maak eerst de stapcheck." : s.id === "route" ? "Beantwoord de startvraag en kies je route. Kies je een andere route dan de tip? Vul dan ook aan waarom." : "Werk eerst dit scherm af. Kijk na of je alles hebt ingevuld en vergeleken."; return; }
+      if (!KIJK && !S().klaar[o.id] && !nu[j].klaar()) { melding.textContent = s.id === "check" ? "Beantwoord eerst de vraag." : s.id === "route" ? "Beantwoord de startvraag en kies je route. Kies je een andere route dan de tip? Vul dan ook aan waarom." : "Werk eerst dit scherm af. Kijk na of je alles hebt ingevuld en vergeleken."; return; }
       if (j < nu.length - 1) return App.naar(o.id, nu[j + 1].id);
       if (!KIJK) S().klaar[o.id] = true;
       Werk.bewaar();
@@ -80,7 +80,7 @@ const App = {
       if (k && k.les === o.les) App.naar(k.id, k.schermen()[0].id); else App.ga("pad");
     };
     leeg(App.hoofd, h("div", { class: "boven" }, h("button", { type: "button", class: "tekstknop", onclick: () => App.ga("pad") }, "Naar het pad"),
-        o.nr <= 5 && !snel && !S().klaar[o.id] && s.id !== "check" && h("button", { type: "button", class: "knop tweede", onclick: () => App.naar(o.id, "snel") }, "Ken je dit al? Doe meteen de stapcheck")),
+        o.nr <= 5 && !snel && !S().klaar[o.id] && s.id !== "check" && h("button", { type: "button", class: "knop tweede", onclick: () => App.naar(o.id, "snel") }, "Ken je deze stap al? Test het meteen")),
       h("h1", {}, naamVan(o)), !snel && lijstje.length > 1 && nav, inhoud, melding,
       snel && !S().klaar[o.id] ? h("div", { class: "navigatie" }, h("button", { type: "button", class: "knop tweede", onclick: () => App.naar(o.id, lijstje[0].id) }, "Liever eerst de stap doorlopen"))
         : h("div", { class: "navigatie" }, i > 0 ? h("button", { type: "button", class: "knop tweede", onclick: () => App.naar(o.id, lijstje[i - 1].id) }, "Vorige") : h("span"), h("button", { type: "button", class: "knop", onclick: volgende }, i < lijstje.length - 1 || o.id === "quiz" ? "Volgende" : "Verder")));
@@ -100,10 +100,10 @@ const App = {
       for (const [id, a] of Object.entries(S().antw)) if (!a.stil && voor(id) === o.id && a.v.trim()) regels.push(ruit(a.q || "", a.t || a.v));
       for (const [id, a] of Object.entries(S().oef)) if (voor(id) === o.id && a.t && !uniekeIds.has(id)) regels.push(ruit(a.q || "", a.t + (a.s === "juist" ? " (juist)" : a.s === "getoond" ? " (oplossing bekeken)" : " (nog bezig)")));
       for (const [id, a] of Object.entries(S().toets)) if (!id.startsWith("start.") && voor(id) === o.id && a.t) regels.push(ruit(a.q || "", a.t + (toetsJuist(id) ? " (juist)" : " (nog eens bekijken)") + (a.zeker ? `. Zekerheid: ${ZEKER[a.zeker].toLowerCase()}` : "")));
-      const c = S().check[o.id]; if (c?.t) regels.push(ruit("Stapcheck: " + (c.q || ""), c.t + (c.uit === "juist" ? " (juist)" : " (nog eens bekijken)")));
+      const c = S().check[o.id]; if (c?.t) regels.push(ruit(`${KEN} ${c.q || ""}`, c.t + (c.uit === "juist" ? " (juist)" : " (nog eens bekijken)")));
       const r = S().route[o.id], st = S().toets["start." + o.id], z = S().zeker["check." + o.id];
       if (!regels.length && !S().klaar[o.id]) return null;
-      return kaart({ titel: naamVan(o), lees: false }, h("p", {}, h("strong", {}, S().klaar[o.id] ? "Klaar" : "Bezig"), r && `. Route: ${Inhoud.routes[r].naam}`, S().reden[o.id] && ` (omdat: ${S().reden[o.id]})`, st?.zeker && `. Zekerheid bij de startvraag: ${ZEKER[st.zeker].toLowerCase()}`, z && `. Zekerheid bij de stapcheck: ${ZEKER[z].toLowerCase()}`),
+      return kaart({ titel: naamVan(o), lees: false }, h("p", {}, h("strong", {}, S().klaar[o.id] ? "Klaar" : "Bezig"), r && `. Route: ${Inhoud.routes[r].naam}`, S().reden[o.id] && ` (omdat: ${S().reden[o.id]})`, st?.zeker && `. Zekerheid bij de startvraag: ${ZEKER[st.zeker].toLowerCase()}`, z && `. Zekerheid bij “${KEN}”: ${ZEKER[z].toLowerCase()}`),
         o.id === "quiz" && S().antw["quiz.start"] && h("ul", {}, ["Gevorderd", "In ontwikkeling", "Starter"].map((n) => h("li", {}, `${n}: ${niveauGehaald(n) ? "gehaald" : "nog niet gehaald"}`))), regels);
     };
     const blokken = ONDERDELEN.map(van).filter(Boolean);
@@ -124,11 +124,31 @@ const App = {
     document.getElementById(id)?.remove();
     const vorige = document.activeElement, d = h("dialog", { id, class: los ? "los" : "", "aria-label": titel });
     const sluit = () => { d.close(); };
-    d.append(h("button", { type: "button", class: "knop tweede sluit", onclick: sluit }, "Sluit"), h("h2", {}, titel), ...[inhoud].flat());
-    d.addEventListener("close", () => { d.remove(); if (vorige?.isConnected) vorige.focus(); });
+    const knop = h("button", { type: "button", class: "knop tweede sluit", onclick: sluit }, "Sluit");
+    if (los) d.append(App.greep(d, titel, knop), ...[inhoud].flat());
+    else { const lees = h("div", {}, h("h2", {}, titel), inhoud); d.append(knop, h("div", { class: "metlees" }, leesKnop(() => lees), lees)); }
+    d.addEventListener("close", () => { Stem.stop(); d.remove(); if (vorige?.isConnected) vorige.focus(); });
     d.addEventListener("keydown", (e) => { if (e.key === "Escape") sluit(); });
     document.body.append(d); los ? d.show() : d.showModal();
     return d;
+  },
+  /* Titelbalk van een los venster: slepen, of met "Verplaats" naar de volgende hoek (ook met het toetsenbord). */
+  plek: null,
+  greep(d, titel, sluitknop) {
+    const zet = (x, y) => { const r = d.getBoundingClientRect(), k = document.documentElement, op = (w, max) => Math.max(0, Math.min(w, max)); App.plek = [op(x, k.clientWidth - r.width), op(y, innerHeight - r.height)]; d.style.inset = `${App.plek[1]}px auto auto ${App.plek[0]}px`; };
+    let hoek = 0;
+    const naarHoek = () => { hoek = (hoek + 1) % 4; zet(hoek === 1 || hoek === 2 ? 0 : 1e5, hoek === 0 || hoek === 1 ? 1e5 : 0); };
+    const g = h("div", { class: "greep", title: "Versleep dit venster" }, h("h2", {}, titel), h("button", { type: "button", class: "tekstknop", onclick: naarHoek }, "Verplaats"), sluitknop);
+    g.addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      e.preventDefault(); g.setPointerCapture(e.pointerId);
+      const r = d.getBoundingClientRect(), dx = e.clientX - r.left, dy = e.clientY - r.top, sleep = (m) => zet(m.clientX - dx, m.clientY - dy);
+      const los = () => g.removeEventListener("pointermove", sleep);
+      g.addEventListener("pointermove", sleep); g.addEventListener("pointerup", los, { once: true }); g.addEventListener("pointercancel", los, { once: true });
+    });
+    const binnen = () => { if (d.isConnected) { if (App.plek) zet(...App.plek); } else removeEventListener("resize", binnen); };
+    addEventListener("resize", binnen); setTimeout(binnen);
+    return g;
   },
   woordenlijst: () => App.venster("v-woorden", "Woordenlijst", h("dl", { class: "woorden" }, Object.entries(Inhoud.woorden).map(([w, [u, vb]]) => h("div", {}, h("dt", {}, w), h("dd", {}, u + ". ", vb && h("em", {}, "Bijvoorbeeld: ", rijk(vb), ".")))))),
   stappenplan() {
@@ -136,6 +156,7 @@ const App = {
     App.venster("v-plan", "Stappenplan", Object.keys(Inhoud.plannen).map((n) => h("details", { open: Number(n) === best }, h("summary", {}, `${n}. ${Inhoud.plannen[n].titel}`), lijst(Inhoud.plannen[n].stappen, "ol"))));
   },
   rekenmachine() {
+    const open = document.getElementById("rekeninvoer"); if (open) return open.focus();
     const inp = h("input", { type: "text", id: "rekeninvoer", autocomplete: "off", style: "width:100%", inputmode: "decimal", oninput: () => { uit.textContent = ""; } }), uit = h("div", { class: "rekenuit", role: "status" });
     const reken = () => { const v = Reken.bereken(inp.value); uit.textContent = v === null ? "Dit kan ik niet uitrekenen" : "= " + String(Number(v.toFixed(8))).replace(".", ","); return v; };
     const typ = (t) => { if (uit.textContent.startsWith("= ") && /[+−×÷]/.test(t)) inp.value = uit.textContent.slice(2).replace("-", "−"); else if (uit.textContent) inp.value = ""; uit.textContent = ""; inp.value += t; };
