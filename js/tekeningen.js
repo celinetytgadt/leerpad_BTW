@@ -20,6 +20,16 @@ const TEKENING = {
     <g stroke="#000791" stroke-linecap="round" stroke-linejoin="round"><path d="M115 88l-7 18M124 88l8 18" stroke-width="7"/><path d="M111 68h17l-2 23h-13z" fill="#ff4435" stroke-width="3"/><path d="M127 71l17-15" stroke-width="5"/><path d="M112 71l-9 5 6-15" fill="none" stroke-width="5"/><circle cx="119" cy="57" r="9" fill="#fff" stroke-width="3"/><path d="M110 55q3-12 14-8 6 2 5 8-10-5-19 0z" fill="#000791" stroke-width="1"/><path d="M108 60l-6-3" stroke-width="5"/></g>
     <g fill="#000791" stroke="#fff" stroke-width="1.5"><circle cx="34" cy="138" r="10"/><circle cx="62" cy="142" r="10"/><circle cx="92" cy="138" r="10"/><circle cx="121" cy="143" r="10"/><circle cx="150" cy="138" r="10"/><circle cx="180" cy="142" r="10"/><circle cx="208" cy="138" r="10"/></g>
     <path d="M48 138l-4-19M76 140l5-20M106 138l-4-18M136 140l5-20M166 138l-3-18M194 140l4-20" stroke="#000791" stroke-width="5" stroke-linecap="round"/>`],
+  game: ["Een spelcontroller voor een scherm", "0 0 240 150", `
+    <circle cx="120" cy="76" r="68" fill="#e9eaf7"/>
+    <rect x="52" y="14" width="136" height="80" rx="6" fill="#fff" stroke="#000791" stroke-width="3"/><path d="M104 94v10M136 94v10M92 104h56" stroke="#000791" stroke-width="3" stroke-linecap="round"/>
+    <path d="M60 80h28V66h24v14h34V56h26v24h8v8H60z" fill="#00d183"/><circle cx="100" cy="52" r="7" fill="#ff4435" stroke="#000791" stroke-width="2.5"/><g fill="#000791"><circle cx="126" cy="38" r="3"/><circle cx="142" cy="34" r="3"/><circle cx="158" cy="38" r="3"/></g>
+    <path d="M88 96h64c16 0 24 12 27 30 2 12-12 17-20 7l-9-11H90l-9 11c-8 10-22 5-20-7 3-18 11-30 27-30z" fill="#fff" stroke="#000791" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M92 104v14M85 111h14" stroke="#000791" stroke-width="5" stroke-linecap="round"/><g stroke="#000791" stroke-width="2"><circle cx="143" cy="114" r="4" fill="#00d183"/><circle cx="155" cy="107" r="4" fill="#ff4435"/></g>`],
+  kasticket: ["", "48 10 194 236", `
+    <g stroke="#000791" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M116 206v28h-14M154 206v28h14" fill="none"/><path d="M84 60l10-9 10 9 10-9 10 9 11-9 10 9 10-9 10 9 11-9 10 9v146l-10 8-11-8-10 8-10-8-10 8-11-8-10 8-10-8-10 8-10-8z" fill="#fff"/><path d="M84 140q-24 4-26 30M186 140q34 2 50-26" fill="none"/><path d="M106 52c-18-6-16-32 6-30 6-16 38-16 44 0 22-2 24 24 6 30z" fill="#fff"/></g>
+    <g fill="#000791"><circle cx="118" cy="92" r="6"/><circle cx="152" cy="92" r="6"/></g><path d="M116 108q19 20 38 0" fill="none" stroke="#000791" stroke-width="4" stroke-linecap="round"/>
+    <rect x="98" y="136" width="74" height="13" rx="4" fill="#e3faf1" stroke="#00d183" stroke-width="3"/><rect x="98" y="156" width="74" height="13" rx="4" fill="#ffece9" stroke="#ff4435" stroke-width="3"/><rect x="98" y="176" width="74" height="13" rx="4" fill="#e9eaf7" stroke="#000791" stroke-width="3"/>`],
   start: ["Een vrolijk kasticket met een koksmuts draagt een dienblad met de vier btw-tarieven, naast een factuur en muntjes", "0 0 420 270", `
     <ellipse cx="210" cy="150" rx="198" ry="108" fill="#e9eaf7"/><path d="M22 238h376" stroke="#000791" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
     <g stroke="#000791" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M116 206v28h-14M154 206v28h14" fill="none"/><path d="M84 60l10-9 10 9 10-9 10 9 11-9 10 9 10-9 10 9 11-9 10 9v146l-10 8-11-8-10 8-10-8-10 8-11-8-10 8-10-8-10 8-10-8z" fill="#fff"/><path d="M84 140q-24 4-26 30M186 140q34 2 50-26" fill="none"/><path d="M106 52c-18-6-16-32 6-30 6-16 38-16 44 0 22-2 24 24 6 30z" fill="#fff"/></g>
@@ -29,6 +39,8 @@ const TEKENING = {
 function tekening(naam, klas = "") {
   const [alt, vak, inhoud] = TEKENING[naam], t = document.createElement("template");
   t.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vak}" role="img" class="tekening ${klas}">${inhoud}</svg>`;
-  const el = t.content.firstChild; el.setAttribute("aria-label", alt);
+  const el = t.content.firstChild; if (alt) el.setAttribute("aria-label", alt); else { el.removeAttribute("role"); el.setAttribute("aria-hidden", "true"); }
   return el;
 }
+/* Het kasticket met de koksmuts zegt iets, in een tekstballon. klein = bij een tip in een oefening. */
+const mascotte = (inhoud, klein) => h("div", { class: "mascotte" + (klein ? " kleintje" : "") }, tekening("kasticket"), h("div", { class: "ballon" }, inhoud));

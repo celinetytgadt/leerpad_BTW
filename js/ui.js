@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "1.7.0";
+const VERSIE = "1.8.0";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -21,6 +21,9 @@ const leeg = (el, ...nieuw) => { el.replaceChildren(...nieuw.flat(Infinity).filt
 const ICONEN = {
   juist: "M4 12.5l5 5L20 6.5", opnieuw: "M5 12a7 7 0 1 0 2.5-5.4M5 4v4.5h4.5", info: "M12 11v6M12 7v.5M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z",
   luid: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11", stop: "M7 7h10v10H7z", slot: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  denk: "M9 18h6M10 21h4M8.5 15c-1.8-1.2-3-3-3-5.3a6.5 6.5 0 0 1 13 0c0 2.3-1.2 4.1-3 5.3z", lees: "M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20",
+  oefen: "M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5", test: "M8 4H5.5v17h13V4H16M8.5 2.5h7v3.5h-7zM8.5 13l2.5 2.5 4.5-5",
+  micro: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6", focus: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
   reken: "M5.5 2.5h13v19h-13zM9 6h6v3.5H9zM9 13.5v.1M12 13.5v.1M15 13.5v.1M9 17.5v.1M12 17.5v.1M15 17.5v.1",
 };
 function icoon(naam) {
@@ -78,33 +81,45 @@ const Stem = {
     Stem.stem = Stem.kies(speechSynthesis.getVoices());
     document.documentElement.classList.toggle("geen-stem", !Stem.stem);
   },
-  stop() { if ("speechSynthesis" in window) speechSynthesis.cancel(); document.querySelectorAll(".leest").forEach((k) => k.classList.remove("leest")); },
+  /* De zin die voorgelezen wordt, krijgt een kleur. Kan de browser dat niet, dan leest hij gewoon voor. */
+  kleur(bereik) { if (!window.CSS?.highlights || typeof Highlight === "undefined") return; if (bereik) CSS.highlights.set("leest", new Highlight(bereik)); else CSS.highlights.delete("leest"); },
+  beurt: 0,
+  stop() { Stem.beurt++; if ("speechSynthesis" in window) speechSynthesis.cancel(); Stem.kleur(null); document.querySelectorAll(".leest").forEach((k) => k.classList.remove("leest")); },
   lees(el, knop) {
     const bezig = knop.classList.contains("leest");
     Stem.stop();
     if (bezig || !Stem.stem) return;
     knop.classList.add("leest");
-    const zinnen = Stem.tekst(el).match(/[^.!?\n]+[.!?]*/g) || [];
-    const delen = zinnen.map((z) => z.trim()).filter(Boolean);
-    delen.forEach((z, i) => {
-      const u = new SpeechSynthesisUtterance(z);
+    const delen = Stem.zinnen(el), beurt = Stem.beurt;
+    delen.forEach(({ tekst, bereik }, i) => {
+      const u = new SpeechSynthesisUtterance(tekst);
       u.voice = Stem.stem; u.lang = Stem.stem.lang; u.rate = 0.95;
-      if (i === delen.length - 1) u.onend = () => knop.classList.remove("leest");
+      u.onstart = () => { if (beurt === Stem.beurt) Stem.kleur(bereik); };
+      if (i === delen.length - 1) u.onend = () => { if (beurt === Stem.beurt) { knop.classList.remove("leest"); Stem.kleur(null); } };
       speechSynthesis.speak(u);
     });
   },
-  tekst(el) {
-    const uit = [];
+  /* Knipt een stuk van het scherm in zinnen: [{ tekst om uit te spreken, bereik = waar die zin staat }]. */
+  zinnen(el) {
+    const stukken = [], uit = []; let ruw = "";
+    const plus = (t, n) => { stukken.push({ n, van: ruw.length, tot: ruw.length + t.length }); ruw += t; };
     (function loop(n) {
-      if (n.nodeType === 3) return uit.push(n.textContent);
+      if (n.nodeType === 3) return plus(n.textContent, n);
       if (n.nodeType !== 1 || n.hidden || n.matches(".leesknop, .geenlees, textarea, select, svg, dialog")) return;
       if (n.matches("details:not([open])")) return loop(n.querySelector("summary"));
       const blok = !/^(SPAN|STRONG|EM|BUTTON|B|I)$/.test(n.tagName) || n.matches(".knop");
-      if (blok) uit.push(". ");
-      if (n.tagName === "INPUT") { if (/text/.test(n.type)) uit.push(` ${n.value || "puntje puntje puntje"} `); } else n.childNodes.forEach(loop);
-      if (blok) uit.push(". ");
+      if (blok) plus("\n");
+      if (n.tagName === "INPUT") { if (/text/.test(n.type)) plus(` ${n.value || "puntje puntje puntje"} `); } else n.childNodes.forEach(loop);
+      if (blok) plus("\n");
     })(el);
-    return Stem.uitspraak(uit.join(""));
+    for (const m of ruw.matchAll(/[^\n]+?(?:(?<!\b(?:excl|incl|bv))[.!?]+[”’)]?(?=\s|$)|(?=\n)|$)/g)) {
+      if (!/[\p{L}\p{N}]/u.test(m[0])) continue;
+      const van = m.index + m[0].search(/\S/), tot = m.index + m[0].length, raakt = stukken.filter((s) => s.n && s.van < tot && s.tot > van);
+      let bereik = null;
+      if (raakt.length) { const a = raakt[0], b = raakt.at(-1); bereik = document.createRange(); bereik.setStart(a.n, Math.max(0, van - a.van)); bereik.setEnd(b.n, Math.min(b.tot, tot) - b.van); }
+      uit.push({ tekst: Stem.uitspraak(m[0]).trim(), bereik });
+    }
+    return uit;
   },
   uitspraak: (t) => t.replace(/\u00ad/g, "").replace(/[\s\u00a0]+/g, " ")
     .replace(/(−\s*)?€ ?(\d[\d.]*)(?:,(\d\d))?/g, (_, min, a, b) => (min ? "min " : "") + a.replace(/\./g, "") + " euro" + (b && b !== "00" ? " " + Number(b) : "") + (/\.$/.test(a) ? "." : ""))
@@ -146,6 +161,8 @@ const Werk = {
     }
     /* Dat nieuws bestaat niet meer: enkel de start opnieuw, de rest van het werk blijft staan. */
     if (ruw.context && !s.context) { delete s.klaar.start; delete s.scherm.start; s.plek = "start"; }
+    /* Sinds 1.8.0 is stap 5 gesplitst in 5a en 5b. Wie stap 5 al klaar had, heeft allebei klaar. */
+    if (s.klaar.stap5 && /^1\.[0-7]\./.test(ruw.appVersie)) s.klaar.stap5b = true;
     return s;
   },
   laad() {
@@ -187,6 +204,7 @@ const Instel = {
       /* Nieuwe velden sinds 1.3.0. Een ouder bestand heeft ze niet: dan blijft de startwaarde, zonder melding. */
       if ("luistertip" in a) typeof a.luistertip === "string" ? (doel.luistertip = a.luistertip.trim()) : fout.push(`${naam}: “luistertip” is geen tekst.`);
       if (!("luistertip" in a) && doel.link !== STARTWAARDEN.artikels[id].link) doel.luistertip = ""; // de tip hoort bij de oorspronkelijke link
+      if ("kort" in a) typeof a.kort === "string" ? (doel.kort = a.kort.trim()) : fout.push(`${naam}: “kort” is geen tekst.`); // nieuw sinds 1.8.0
       doel.filmpje = a.filmpje === true;
       doel.aanmelden = a.aanmelden === true || Instel.isKrantenarchief(doel.link);
       if (isObj(a.woorden)) doel.woorden = Object.fromEntries(Object.entries(a.woorden).filter(([, v]) => typeof v === "string"));
@@ -235,11 +253,12 @@ function nieuwsbeeld(id) {
 function nieuwskaart(id, a) {
   const ok = Instel.linkOk(a.link), soort = a.filmpje ? "filmpje" : "artikel", woorden = Object.entries(a.woorden);
   return kaart({ titel: a.titel, klas: "nieuwskaart" }, nieuwsbeeld(id),
-    h("section", {}, h("h3", {}, a.filmpje ? "Bekijk het filmpje" : "Lees of beluister het volledige artikel"),
-      ok ? h("p", {}, h("a", { class: "knop", ...naarBuiten(a.link) }, a.filmpje ? "Naar het filmpje" : "Naar het artikel", nieuwTabblad())) : h("p", {}, h("strong", {}, `Vraag dit ${soort} aan je leerkracht.`)),
+    a.kort && lijst(a.kort.split("\n").filter((r) => r.trim())),
+    h("section", {}, h("h3", {}, a.filmpje ? "Meer weten? Bekijk het filmpje" : "Meer weten? Lees of beluister het volledige artikel"), h("p", { class: "klein" }, "Dat mag, maar het moet niet."),
+      ok ? h("p", {}, h("a", { class: "knop tweede", ...naarBuiten(a.link) }, a.filmpje ? "Naar het filmpje" : "Naar het artikel", nieuwTabblad())) : h("p", {}, h("strong", {}, `Vraag dit ${soort} aan je leerkracht.`)),
       ok && a.aanmelden && h("p", { class: "mini" }, "Meld je aan met je Mijn Bibliotheek-profiel. Nog geen profiel? Maak er gratis een aan."),
       ok && a.luistertip && h("p", { class: "klein" }, a.luistertip), a.extraZin && h("p", { class: "klein" }, a.extraZin)),
-    woorden.length > 0 && h("details", {}, h("summary", {}, "Moeilijke woorden"), h("dl", { class: "woorden" }, woorden.map(([w, u]) => h("div", {}, h("dt", {}, w), h("dd", {}, u + "."))))));
+    woorden.length > 0 && h("details", {}, h("summary", {}, "Moeilijke woorden in het artikel"), h("dl", { class: "woorden" }, woorden.map(([w, u]) => h("div", {}, h("dt", {}, w), h("dd", {}, u + "."))))));
 }
 
 /* ---------- Dicteren ---------- */
@@ -249,9 +268,7 @@ const DICTEER = ["Klik eerst in het tekstvak. Start daarna het dicteren op je to
   "**Chromebook:** druk op de zoektoets + D. Werkt dat niet? Klik rechtsonder op de tijd en ga naar Instellingen, Toegankelijkheid, Toetsenbord en tekstinvoer. Zet daar Dicteren aan.",
   "**Mac:** druk op de microfoontoets (F5). Werkt dat niet? Ga naar Systeeminstellingen, Toetsenbord. Zet daar Dicteren aan.",
   "**iPad of iPhone:** tik op de microfoon op het schermtoetsenbord."];
-/* Een tekstvak met daaronder "Dicteren?" en uitleg die je openklikt. */
+/* Een tekstvak met een kleine microfoon. De uitleg over dicteren staat één keer, onder Hulp. */
 function tekstvak(ta) {
-  const uitleg = h("div", { class: "dicteeruitleg", hidden: true }, DICTEER.map((t) => p(t)));
-  const knop = h("button", { type: "button", class: "dicteer geenlees", "aria-expanded": "false", onclick: () => { uitleg.hidden = !uitleg.hidden; knop.setAttribute("aria-expanded", String(!uitleg.hidden)); } }, "Dicteren?", icoon("info"));
-  return [ta, knop, uitleg];
+  return h("div", { class: "tekstvak" }, ta, h("button", { type: "button", class: "dicteer geenlees", title: "Zo dicteer je je antwoord", "aria-label": "Zo dicteer je je antwoord", onclick: () => App.dicteren() }, icoon("micro")));
 }

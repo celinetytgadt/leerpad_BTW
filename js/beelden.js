@@ -11,6 +11,48 @@ function strook(prijs, tarief, { terug = false } = {}) {
     terug ? rij([`${euro(t)} ÷ ${100 + tarief} × 100 = `, e(prijs)], [`${euro(t)} − ${euro(prijs)} = `, e(b)], e(t))
       : rij(e(prijs), [`${euro(prijs)} × ${tarief} ÷ 100 = `, e(b)], [`${euro(prijs)} + ${euro(b)} = `, e(t)]));
 }
+/* Dezelfde blokken, met een schuiver: verander het tarief en kijk wat er gebeurt. */
+function schuifStrook(prijs, tarief) {
+  const tarieven = [0, 6, 12, 21], doos = h("div", { "aria-live": "polite" }), uit = h("strong", {}), id = "schuif" + Math.random().toString(36).slice(2);
+  const teken = () => { const t = tarieven[inp.value]; uit.textContent = t + "%"; inp.setAttribute("aria-valuetext", t + "%"); const balk = h("div", { class: "verhouding", "aria-hidden": "true" }, h("div", { class: "vak g" }, "100%"), t > 0 && h("div", { class: "vak r", style: `flex-basis:${t}%` }, t + "%")); leeg(doos, balk, strook(prijs, t)); };
+  const inp = h("input", { type: "range", id, min: 0, max: 3, step: 1, oninput: () => teken() }); inp.value = tarieven.indexOf(tarief); teken();
+  return h("div", { "data-mag": "" }, h("label", { for: id, class: "schuif" }, "Verschuif het tarief: ", uit), inp, doos);
+}
+/* Het geld in twee vakken: van de onderneming, en btw voor de overheid. */
+const tweeVakken = (wie, eigen, btw, noot) => h("div", { class: "tweevak" },
+  h("div", { class: "vak g" }, h("span", {}, `Van ${wie}`), h("strong", { class: "groot" }, eigen)),
+  h("div", { class: "vak r" }, h("span", {}, "Btw: voor de overheid"), h("strong", { class: "groot" }, btw), noot && h("small", {}, noot)));
+/* Eén schakel tegelijk: [naam, "klaar" | "nu" | "straks", inhoud] */
+const schakelvakken = (vakken) => h("div", { class: "schakels" }, vakken.map(([naam, stand, inhoud]) => h("div", { class: "schakel " + stand }, h("strong", {}, naam), [inhoud].flat().map((x) => (typeof x === "string" ? h("span", {}, rijk(x)) : x)))));
+/* De btw op reis: bij elke klik schuift een btw-bedrag van de ene naar de andere. tot = na hoeveel stappen het stopt. */
+function btwReis(schakels, tot = 99) {
+  const { rijen } = Reken.keten(schakels), wie = [...schakels.map((s) => s.wie), "jij"], stappen = rijen.flatMap((r, i) => [
+    { van: i + 1, naar: i, bedrag: r.vBtw, zin: `${wie[i + 1] === "jij" ? "Jij betaalt" : hoofd(wie[i + 1]) + " betaalt"} ${euro(r.vBtw)} btw aan ${wie[i]}.` },
+    { van: i, naar: "o", bedrag: r.door, zin: `${hoofd(wie[i])} stort ${i ? `het verschil door: ${euro(r.vBtw)} − ${euro(r.aBtw)} = ${euro(r.door)}` : euro(r.door) + " door"}.` }]).slice(0, tot);
+  const pot = Object.fromEntries([...wie.map((_, i) => [i, 0]), ["o", 0]]), vakken = {}, bedragen = {};
+  const vak = (k, naam, klas) => (vakken[k] = h("div", { class: klas }, h("strong", {}, naam), h("span", {}, "btw: ", bedragen[k] = h("b", {}, euro(0)))));
+  const zin = h("p", { role: "status" }, "Klik op de knop en volg de btw."), veld = h("div", { class: "reisveld" }); let n = 0;
+  const zet = () => { for (const k in pot) bedragen[k].textContent = euro(pot[k]); };
+  const knop = h("button", { type: "button", class: "knop tweede", onclick: () => {
+    if (n >= stappen.length) { n = 0; for (const k in pot) pot[k] = 0; zet(); zin.textContent = "Klik op de knop en volg de btw."; knop.textContent = "Verstuur de btw"; return; }
+    const s = stappen[n++], a = vakken[s.van].getBoundingClientRect(), b = vakken[s.naar].getBoundingClientRect(), v = veld.getBoundingClientRect();
+    pot[s.van] -= s.bedrag; pot[s.naar] += s.bedrag; zet(); zin.textContent = `${n} van ${stappen.length}. ${s.zin}`;
+    if (n >= stappen.length) knop.textContent = "Begin opnieuw";
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const munt = h("span", { class: "munt", "aria-hidden": "true" }, euro(s.bedrag)); veld.append(munt);
+    const punt = (r) => `translate(${r.left - v.left + r.width / 2}px, ${r.top - v.top + r.height / 2}px) translate(-50%, -50%)`;
+    munt.animate([{ transform: punt(a) }, { transform: punt(b) }], { duration: 1100, easing: "ease-in-out", fill: "forwards" }).finished.then(() => munt.remove(), () => munt.remove());
+  } }, "Verstuur de btw");
+  veld.append(h("div", { class: "reis" }, wie.map((w, i) => vak(i, w === "jij" ? "Jij" : schakels[i].naam, "vak w"))), vak("o", "De overheid", "vak r overheid"));
+  return h("div", { "data-mag": "" }, h("h3", {}, "De btw op reis"), veld, zin, h("div", { class: "knoppen" }, knop));
+}
+const hoofd = (t) => t[0].toUpperCase() + t.slice(1);
+/* Een kasticket uit de supermarkt: per tarief het bedrag en de btw. */
+function voorbeeldTicket(regels) {
+  const r = Object.entries(regels).map(([t, e]) => [t, e, Reken.btw(e, Number(t))]);
+  return h("div", { class: "bon" }, h("strong", {}, "SUPERMARKT"), h("table", {}, h("thead", {}, h("tr", {}, ["Tarief", "Excl. btw", "Btw"].map((x) => h("th", {}, x)))), h("tbody", {}, r.map(([t, e, b]) => h("tr", {}, h("td", {}, t + "%"), h("td", {}, euro(e, true)), h("td", {}, euro(b, true)))))),
+    h("p", {}, "Totaal te betalen: ", vet(euro(r.reduce((s, [, e, b]) => s + e + b, 0), true))));
+}
 /* Formules onder elkaar: [naam, in woorden, met getallen] */
 const formule = (rijen) => h("table", { class: "formule" }, h("tbody", {}, rijen.map(([naam, woorden, getallen]) => h("tr", {}, h("th", { scope: "row" }, naam), h("td", {}, woorden && "= " + woorden), h("td", {}, "= ", rijk(getallen))))));
 
@@ -36,6 +78,7 @@ function factuur(f, { cel, naast } = {}) {
     f.lijn && h("div", { class: "lijn" }, h("span", {}, f.lijn), h("span", {}, euro(f.excl, true))),
     rij("excl", "g", "Totaal zonder btw"), rij("btw", "r", `Btw ${f.tarief}%`), rij("incl", "", "Te betalen"));
 }
+const factuurMetBlokken = (f) => [factuurMetUitleg(f), h("p", { class: "klein tussenkop" }, "Dezelfde bedragen in blokken:"), strook(f.excl, f.tarief)];
 const factuurMetUitleg = (f) => factuur(f, { naast: (k) => ({
   excl: ["← ", BEGRIP.excl, h("small", {}, "ook: maatstaf van heffing")], btw: ["← ", BEGRIP.btw], incl: ["← ", BEGRIP.incl] })[k] });
 
