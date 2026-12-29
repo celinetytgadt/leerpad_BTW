@@ -53,9 +53,9 @@ function open({ id, q, hulp, model, modelKnop = "Vergelijk met de uitleg", rijen
   if (criteria) el.append(vinkjes(id, criteria));
   return el;
 }
-function vinkjes(id, items) {
+function vinkjes(id, items, kop = "Kijk zelf na") {
   const k = id + ".vink", lijstje = () => (S().antw[k]?.v || "").split(",").filter(Boolean);
-  const el = h("fieldset", { class: "vinkjes" }, h("legend", {}, "Kijk zelf na"), items.map((t, i) => h("label", {},
+  const el = h("fieldset", { class: "vinkjes" }, h("legend", {}, kop), items.map((t, i) => h("label", {},
     h("input", { type: "checkbox", checked: lijstje().includes(String(i)), onchange: (e) => { const l = new Set(lijstje()); e.target.checked ? l.add(String(i)) : l.delete(String(i)); S().antw[k] = { v: [...l].join(","), stil: true }; meld(el); } }), h("span", {}, rijk(t)))));
   return el;
 }
@@ -73,7 +73,7 @@ function keuze({ id, q, opties: lijstje, juist, goed, fout, onder }) {
 /* ---------- Velden ---------- */
 const Veld = {
   geldig: (f, r) => f.soort === "keuze" ? !!r : f.soort === "plaats" ? !!r && f.begrippen.every((b) => r[b]) : f.soort === "vier" ? /\d/.test(r || "") : Reken.leesBedrag(r) !== null,
-  juist: (f, r) => f.soort === "keuze" ? r === f.antw : f.soort === "plaats" ? f.begrippen.every((b) => r[b] === (b === "maatstaf" ? "excl" : b)) : f.soort === "vier" ? Reken.zijnVierTarieven(r) : Reken.leesBedrag(r) === f.antw,
+  juist: (f, r) => f.soort === "keuze" ? r === f.antw || (!!f.ook && r === f.ook) : f.soort === "plaats" ? f.begrippen.every((b) => r[b] === (b === "maatstaf" ? "excl" : b)) : f.soort === "vier" ? Reken.zijnVierTarieven(r) : Reken.leesBedrag(r) === f.antw,
   leegZin: (f) => f.soort === "keuze" ? "Kies bij elke vraag een antwoord." : f.soort === "plaats" ? "Zet elk begrip op de factuur." : f.soort === "vier" ? "Vul de tarieven in." : f.eenheid && f.eenheid !== "€" ? "Vul een getal in." : "Vul een bedrag in.",
   waarde: (f, r) => f.soort || (f.eenheid && f.eenheid !== "€") ? r + (f.eenheid === "%" ? "%" : "") : euro(Reken.leesBedrag(r)),
   tekst: (f, r) => f.soort === "plaats" ? "begrippen op de factuur gezet" : (f.label ? plat(f.label) + ": " : "") + Veld.waarde(f, r),
@@ -84,11 +84,11 @@ const Veld = {
       const id = uniek("kies");
       return h("div", { class: "veld" }, h("label", { for: id }, f.label), h("select", { id, onchange: (e) => zet(e.target.value) }, h("option", { value: "" }, "Kies"), f.opties.map((o) => h("option", { value: o, selected: v[f.k] === o }, o))), teken);
     }
-    if (f.soort === "keuze") return h("div", {}, opties(f.k, f.label, f.opties.map((o) => [o, o]), v[f.k], zet), teken);
+    if (f.soort === "keuze") return h("div", {}, opties(f.k, f.label, f.opties.map((o) => [o, o]), v[f.k], zet, f.onder), teken);
     const id = uniek("veld"), eenheid = f.eenheid || (f.soort === "vier" ? "" : "€");
     const inp = h("input", { id, type: "text", class: f.soort === "vier" ? "" : "getal", inputmode: f.soort === "vier" ? null : f.min ? "text" : "decimal", autocomplete: "off", value: v[f.k] || "", "aria-label": f.kort ? f.label : null, oninput: () => zet(inp.value) });
     return h(f.kort ? "span" : "div", { class: f.kort ? "kort" : "veld" + (f.kleur ? " kl " + f.kleur : "") }, !f.kort && h("label", { for: id }, f.label),
-      h("span", { class: "met" }, eenheid && eenheid !== "%" && h("span", { "aria-hidden": "true" }, eenheid), inp, eenheid === "%" && h("span", { "aria-hidden": "true" }, "%")), teken);
+      h("span", { class: "met" }, eenheid && eenheid !== "%" && h("span", { "aria-hidden": "true" }, eenheid), inp, eenheid === "%" && h("span", { "aria-hidden": "true" }, "%")), f.soort === "vier" && h("span", { class: "zo" }, "Zet een spatie of een komma tussen de tarieven. Zo schrijf je het: 1% 2% 3% 4%"), teken);
   },
 };
 
@@ -119,6 +119,15 @@ function plaats(f, v, bij, eerder) {
 /* Staat er bij elk veld een antwoord? Werk van een oudere versie heeft soms andere velden. */
 const volledig = (velden, v) => velden.every((f) => Veld.geldig(f, v?.[f.k]));
 const goedMerk = () => h("span", { class: "merk" }, icoon("juist"), "Juist");
+/* Na het nakijken: het juiste antwoord naast een fout antwoord. */
+const antwoordMerk = (v) => (f) => Veld.juist(f, v[f.k]) ? goedMerk() : h("span", { class: "merk" }, icoon("opnieuw"), "Juist antwoord: " + (f.soort ? f.antw : f.eenheid === "%" ? Reken.getal(f.antw) + "%" : euro(f.antw)));
+/* Velden die ingevuld blijven staan, maar niet meer te wijzigen zijn. v = wat de leerling invulde. */
+function vasteVelden(velden, v) {
+  const vol = v || Object.fromEntries(velden.map((f) => [f.k, euro(f.antw).slice(2)]));
+  const el = h("div", { class: "velden onder" }, velden.map((f) => Veld.maak(f, vol, () => {}, null, v && antwoordMerk(v))));
+  el.querySelectorAll("input").forEach((x) => { x.disabled = true; });
+  return el;
+}
 const metGetal = (velden) => velden.some((f) => !f.soort);
 const rekenKnop = () => h("button", { type: "button", class: "rekenknop geenlees", title: "Open de rekenmachine", "aria-label": "Open de rekenmachine", onclick: () => App.rekenmachine() }, icoon("reken"));
 
@@ -131,6 +140,7 @@ function gerichteVraag(velden, v, algemeen) {
 const stappenplan = (n) => h("div", {}, h("strong", {}, "Stappenplan: " + Inhoud.plannen[n].titel.toLowerCase()), lijst(Inhoud.plannen[n].stappen, "ol"));
 
 /* ---------- Oefening met feedbacklus (deel 2c) ---------- */
+/* boven(els): een tabel die boven de vraag staat. tip: verschijnt na een eerste fout. pogingen: na hoeveel fouten de oplossing komt (standaard 3). */
 const oefAf = (id) => { const o = S().oef[id]; return !!o && (o.s === "juist" || (o.s === "getoond" && o.regel != null)); };
 const eersteKeer = (id) => S().oef[id]?.s === "juist" && S().oef[id].n === 1;
 function oefening(o) {
@@ -140,7 +150,7 @@ function oefening(o) {
   function teken(naCheck) {
     const s = S().oef[o.id] || { v: {}, n: 0 }, af = s.s, laatst = s.l;
     /* Werk van vóór 1.4.0 heeft geen tussenstappen: vul ze aan als de oefening al juist was. */
-    if (af === "juist" && laatst) for (const f of o.velden) if (!f.soort && laatst[f.k] === undefined) s.v[f.k] = laatst[f.k] = euro(f.antw).replace(/^€\s/, "");
+    if (af === "juist" && laatst) for (const f of o.velden) if (!f.soort && laatst[f.k] === undefined) s.v[f.k] = laatst[f.k] = euro(f.antw).replace(/^€\s/, ""); else if (f.soort === "keuze" && !f.opties.includes(laatst[f.k])) s.v[f.k] = laatst[f.k] = f.antw;
     const uit = h("div", {}), melding = h("p", { class: "melding", role: "status" });
     const merk = (f) => laatst && (af === "getoond" ? null : Veld.juist(f, laatst[f.k]) ? goedMerk() : h("span", { class: "merk" }, icoon("opnieuw"), "Kijk na"));
     const v = structuredClone(s.v), els = {};
@@ -155,10 +165,10 @@ function oefening(o) {
       if (af === "juist") uit.append(feedback(true, o.goed && p(o.goed)));
       else if (af === "getoond") uit.append(feedback(false, h("p", {}, "Dit is de uitgewerkte oplossing:"), h("ol", { class: "uitwerking" }, o.oplossing.map((r) => h("li", {}, rijk(r)))),
         opties("regel", "Bij welke regel liep het bij jou mis?", o.oplossing.map((r, i) => [String(i), `Regel ${i + 1}`]), s.regel != null ? String(s.regel) : null, (x) => { st().regel = Number(x); meld(el); })));
-      else uit.append(feedback(false, p(gerichteVraag(o.velden, laatst, o.algemeen || Inhoud.plannen[o.plan].vraag)), o.bijFout?.(), s.n === 1 && p("Probeer het nog eens."), s.n >= 2 && o.plan && stappenplan(o.plan)));
+      else uit.append(feedback(false, p(gerichteVraag(o.velden, laatst, o.algemeen || Inhoud.plannen[o.plan].vraag)), o.bijFout?.(), s.n === 1 && o.tip && p(o.tip), s.n === 1 && p("Probeer het nog eens."), s.n >= 2 && o.plan && [o.plannen || o.plan].flat().map(stappenplan)));
     }
-    leeg(el, o.lees && leesKnop(() => el), o.titel && h("h3", {}, o.titel), o.vraag && p(o.vraag), o.beeld?.(),
-      o.opmaak ? o.opmaak(els) : h("div", { class: "velden" }, Object.values(els)), hints && hints.length > 0 && h("div", { class: "knoppen" }, hints),
+    leeg(el, o.boven?.(els), o.lees && leesKnop(() => el), o.titel && h("h3", {}, o.titel), o.vraag && p(o.vraag), o.beeld?.(),
+      o.opmaak ? o.opmaak(els) : !o.boven && h("div", { class: "velden" }, Object.values(els)), hints && hints.length > 0 && h("div", { class: "knoppen" }, hints),
       !af && h("div", { class: "knoppen" }, h("button", { class: "knop" }, "Kijk na"), metGetal(o.velden) && rekenKnop()), melding, uit);
     if (af) el.querySelectorAll(".getal, select, .begrip, .velden input, .kolom input").forEach((x) => { x.disabled = true; });
     if (naCheck) uit.firstChild?.focus();
@@ -169,7 +179,7 @@ function oefening(o) {
       if (mis) { melding.textContent = ""; melding.textContent = Veld.leegZin(mis); els[mis.k].querySelector("input, select, button")?.focus(); return; }
       const x = st();
       x.v = v; x.l = structuredClone(v); x.n++; x.q = plat(o.q || o.vraag || o.titel); x.t = o.velden.map((f) => Veld.tekst(f, v[f.k])).join(" · ");
-      if (o.velden.every((f) => Veld.juist(f, v[f.k]))) x.s = "juist"; else if (x.n >= 3) x.s = "getoond";
+      if (o.velden.every((f) => Veld.juist(f, v[f.k]))) x.s = "juist"; else if (x.n >= (o.pogingen || 3)) x.s = "getoond";
       wis(x); teken(true); meld(el);
     };
   }
@@ -210,15 +220,16 @@ const reeksStuk = (eerste, extra, stap) => ({ maak: () => reeks(eerste, extra, s
 
 /* ---------- Eén poging: startvraag, stapcheck en quizvraag delen dit formulier ---------- */
 /* af: het antwoord is gegeven. Het formulier blijft dan staan zoals de leerling het invulde, maar is niet meer te wijzigen. */
+/* knop: null = zonder knop, want dit formulier wordt samen met andere nagekeken. */
 function poging({ velden, opmaak, v, metZeker, zeker, knop = "Kijk na", op, bijTypen, af, merk }) {
   const el = h("form", { novalidate: true }), els = {}, melding = h("p", { class: "melding", role: "status" }); let z = zeker;
   for (const f of velden) els[f.k] = Veld.maak(f, v, () => bijTypen?.(v), els, merk);
   el.append(opmaak ? opmaak(els) : h("div", { class: "velden" }, Object.values(els)), metZeker ? zekerheid(z, (x) => { z = x; }) : "");
   if (af) { el.classList.add("af"); el.querySelectorAll("input, select, button").forEach((x) => { x.disabled = true; }); }
-  else el.append(h("div", { class: "knoppen" }, h("button", { class: "knop" }, knop), metGetal(velden) ? rekenKnop() : ""), melding);
+  else if (knop || metGetal(velden)) el.append(h("div", { class: "knoppen" }, knop && h("button", { class: "knop" }, knop), metGetal(velden) ? rekenKnop() : ""), melding);
   el.onsubmit = (e) => {
     e.preventDefault();
-    if (af) return;
+    if (af || !knop) return;
     const mis = velden.find((f) => !Veld.geldig(f, v[f.k]));
     melding.textContent = mis ? Veld.leegZin(mis) : metZeker && !z ? "Duid ook aan hoe zeker je bent." : "";
     if (mis) els[mis.k].querySelector("input, select, button")?.focus();
@@ -292,7 +303,7 @@ function stapcheck(nr, versies, snel) {
     }
     const ok = c.uit === "juist", naar = (doel, x) => { S().check[id] = x; Werk.bewaar(); if (doel == null) { teken(); el.querySelector("input, button")?.focus(); } else App.naar(id, doel); };
     /* Fout? Dan staat het juiste bedrag naast het veld, en eronder de uitwerking van deze vraag. */
-    const merk = (f) => Veld.juist(f, c.v[f.k]) ? goedMerk() : h("span", { class: "merk" }, icoon("opnieuw"), "Juist antwoord: " + (f.soort ? f.antw : f.eenheid === "%" ? Reken.getal(f.antw) + "%" : euro(f.antw)));
+    const merk = antwoordMerk(c.v);
     const kop = [o.vraag && p(o.vraag), gegeven({ ...o, metZeker: true, zeker: c.zeker, merk }, c.v, c.t)];
     if (ok && S().klaar[id]) leeg(el, kaart({ titel: KEN }, kop, feedback(true, zekerZin(true, c.zeker), p("**Deze stap is klaar.**"))));
     else if (ok) leeg(el, kaart({ titel: KEN }, kop, feedback(true, p(c.zeker === "twijfel" ? "Je antwoord klopt, maar je twijfelde. Je mag doorgaan, of de stap nog even doorlopen." : "Je antwoord klopt, maar het was een gok. Loop de stap even door. Op het einde krijg je een nieuwe vraag."),
@@ -317,30 +328,58 @@ function stapcheck(nr, versies, snel) {
 /* ---------- Quizvraag: opfrissen, terugblik, eindquiz, een week later ---------- */
 const toetsGedaan = (id) => { const t = S().toets[id]; return !!t?.uit && (t.uit !== "open" || !!t.zelf); };
 const toetsJuist = (id) => { const t = S().toets[id]; return t?.uit === "juist" || (t?.uit === "open" && t.zelf === "juist" && t.keuzeOk !== false); };
-function toetsvraag({ id, nr, vraag, velden = [], opmaak, beeld, terug, model, hulp, bijFout, tweedeKans }) {
+/* Is alles ingevuld? En het resultaat na het nakijken. */
+const toetsVol = ({ id, velden = [], model }) => { const v = S().toets[id]?.v || {}; return velden.every((f) => Veld.geldig(f, v[f.k])) && (!model || !!v.tekst?.trim()); };
+function toetsUit({ velden = [], vraag, model }, v, n) {
+  const ok = velden.every((f) => Veld.juist(f, v[f.k])), q = plat(vraag);
+  return model ? { v, uit: "open", keuzeOk: ok, q, t: [...velden.map((f) => v[f.k]), v.tekst].join(". ") } : { v, uit: ok ? "juist" : "fout", n, q, t: velden.map((f) => Veld.tekst(f, v[f.k])).join(" · ") };
+}
+/* samen: deze vraag wacht op de andere vragen van de groep. Tot dan is er geen knop om na te kijken. */
+function toetsvraag(o) {
+  const { id, nr, vraag, velden = [], opmaak, beeld, terug, model, hulp, bijFout, tweedeKans, samen } = o;
   const el = h("div", { class: "kaart" }), kop = () => [h("p", { class: "klein" }, h("strong", {}, "Vraag " + nr)), rijk(vraag).length && p(vraag), beeld?.()];
   const stapLink = () => terug && h("p", {}, h("button", { type: "button", class: "tekstknop", onclick: () => App.naar("stap" + terug) }, `Terug naar stap ${terug}`), ". Daarna mag je deze vraag opnieuw proberen.");
   const teken = (focus) => {
     const t = S().toets[id] || { v: {} }, v = structuredClone(t.v), af = toetsJuist(id);
+    const klad = () => { if (samen) { S().toets[id] = { v }; Werk.bewaar(); } };
     leeg(el, leesKnop(() => el), kop());
     if (af && !model) el.append(gegeven({ velden, opmaak }, t.v, t.t), feedback(true));
     else if (!model) {
-      el.append(poging({ velden, opmaak, v, op: (ok) => { S().toets[id] = { v, uit: ok ? "juist" : "fout", n: (t.n || 0) + 1, q: plat(vraag), t: velden.map((f) => Veld.tekst(f, v[f.k])).join(" · ") }; teken(true); meld(el); } }));
+      el.append(poging({ velden, opmaak, v, knop: samen ? null : "Kijk na", bijTypen: klad, op: () => { S().toets[id] = toetsUit(o, v, (t.n || 0) + 1); teken(true); meld(el); } }));
       if (t.uit === "fout") el.append(feedback(false, bijFout ? bijFout() : tweedeKans && t.n === 1 ? p("Kijk je antwoord nog eens na. Je mag het nu nog één keer verbeteren.") : stapLink()));
     } else {
-      const tid = uniek("t"), ta = h("textarea", { id: tid, rows: 3, value: v.tekst || "", oninput: () => { v.tekst = ta.value; } });
+      const tid = uniek("t"), ta = h("textarea", { id: tid, rows: 3, value: v.tekst || "", oninput: () => { v.tekst = ta.value; klad(); } });
       const melding = h("p", { class: "melding", role: "status" });
-      const els = {}; velden.forEach((f) => { els[f.k] = Veld.maak(f, v, () => {}, els); });
+      const els = {}; velden.forEach((f) => { els[f.k] = Veld.maak(f, v, klad, els); });
       el.append(h("form", { novalidate: true, onsubmit: (e) => {
         e.preventDefault();
+        if (samen) return;
         const mis = velden.find((f) => !Veld.geldig(f, v[f.k]));
         melding.textContent = mis ? Veld.leegZin(mis) : !v.tekst?.trim() ? "Schrijf eerst zelf een antwoord." : "";
         if (melding.textContent) return;
-        S().toets[id] = { v, uit: "open", keuzeOk: velden.every((f) => Veld.juist(f, v[f.k])), q: plat(vraag), t: [...velden.map((f) => v[f.k]), v.tekst].join(". ") }; teken(true); meld(el);
-      } }, Object.values(els), h("label", { for: tid }, h("strong", {}, "Jouw antwoord")), tekstvak(ta), hulp && starters(hulp), h("div", { class: "knoppen" }, h("button", { class: "knop" }, "Vergelijk met de oplossing")), melding));
+        S().toets[id] = toetsUit(o, v); teken(true); meld(el);
+      } }, Object.values(els), h("label", { for: tid }, h("strong", {}, "Jouw antwoord")), tekstvak(ta), hulp && starters(hulp), !samen && h("div", { class: "knoppen" }, h("button", { class: "knop" }, "Vergelijk met de oplossing")), melding));
       if (t.uit === "open" || KIJK) el.append(h("div", { class: "feedback", tabindex: "-1" }, h("p", {}, h("strong", {}, "Oplossing: "), rijk(model)),
         opties("zelf", "Vergelijk. Hoe zit jouw antwoord?", [["juist", "Juist"], ["bijna", "Bijna"], ["niet", "Nog niet"]], t.zelf, (x) => { S().toets[id].zelf = x; teken(true); meld(el); }), t.zelf && !toetsJuist(id) && [p("Vul je antwoord aan of verbeter het, en vergelijk opnieuw."), stapLink()]));
     }
+    if (focus) el.querySelector(".feedback")?.focus();
+  };
+  teken();
+  return el;
+}
+/* Vragen die pas samen nagekeken worden, als overal een antwoord staat. Daarna kan de leerling elke foute vraag apart opnieuw proberen. */
+function toetsgroep(vragen) {
+  const el = h("div", {}), melding = h("p", { class: "melding", role: "status" });
+  const teken = (focus) => {
+    const wacht = vragen.filter((o) => !S().toets[o.id]?.uit), kaarten = vragen.map((o) => toetsvraag({ ...o, samen: wacht.includes(o) }));
+    melding.textContent = "";
+    const kijk = () => {
+      const mis = wacht.filter((o) => !toetsVol(o));
+      if (mis.length) { melding.textContent = `Beantwoord eerst alle vragen. Nog niet klaar: vraag ${mis.map((o) => o.nr).join(", ")}.`; return; }
+      for (const o of wacht) S().toets[o.id] = toetsUit(o, S().toets[o.id].v, 1);
+      teken(true); meld(el);
+    };
+    leeg(el, kaarten, wacht.length > 0 && h("div", { class: "knoppen groepknop" }, h("button", { type: "button", class: "knop", onclick: kijk }, "Kijk alles na"), h("span", { class: "klein" }, "Dit kan pas als je alle vragen hebt beantwoord.")), wacht.length > 0 && melding);
     if (focus) el.querySelector(".feedback")?.focus();
   };
   teken();

@@ -147,6 +147,9 @@ figure { margin: 0 0 1rem; } figcaption { font-weight: 700; margin-bottom: .5rem
 .totaalbalk { background: var(--blauw); color: #fff; border-radius: var(--rond); text-align: center; padding: .6rem 1rem; margin-top: .6rem; }
 .keten { table-layout: fixed; } .keten thead td { width: 25%; } .keten th small { display: block; font-weight: 400; } .keten th { overflow-wrap: break-word; hyphens: manual; } .keten :is(th, td) { vertical-align: middle; } .kaart > h2[tabindex]:focus { outline: none; } .keten td { height: 2.9rem; } .keten .nieuwdeel > * { border-top: 3px solid var(--blauw); }
 .keten .kort { position: relative; padding-right: 1.35rem; } .keten .met { justify-content: flex-end; } .keten td input.getal { width: 100%; max-width: 5.5rem; min-width: 0; padding: .25rem .4rem; } .keten .merk { position: absolute; right: 0; top: 50%; transform: translateY(-50%); font-size: 0; } .keten .merk svg { width: 1.1rem; height: 1.1rem; }
+.keten .pct { float: left; font-size: .8rem; line-height: 1.7rem; margin-right: .3rem; } .keten td:has(input) .pct { line-height: 2.1rem; } .keten.metTotaal :is(td, thead th):last-child { border-left: 3px solid var(--blauw); } .keten.metTotaal thead td { width: 21%; }
+.kassatabel .metteken { display: flex; align-items: center; justify-content: flex-end; gap: .3rem; } .zo { display: block; font-weight: 400; font-size: .88rem; max-width: 24rem; } .groepknop { margin-bottom: 1.1rem; }
+.oef > .tabel:first-child + h3 { margin-top: 1rem; } .vervolg:focus { outline: none; }
 .velden.onder { flex-direction: column; align-items: flex-start; } .wissel { justify-content: space-between; margin-top: 1rem; } .wissel .knop:last-child { margin-left: auto; } .hulpvraag { border-top: 2px solid var(--rand); margin-top: 1rem; padding-top: 1rem; }
 .factuur { border: 3px solid var(--blauw); border-radius: var(--rond); background: #fff; padding: 1rem; max-width: 44rem; } .factuur .hoofd { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .8rem; } .factuur .hoofd strong { font-size: 1.35rem; } .factuur .wie { text-align: right; font-size: .95rem; }
 .factuur .lijn { display: flex; justify-content: space-between; border-bottom: 2px solid var(--rand); padding-bottom: .5rem; margin-bottom: .6rem; }
@@ -154,8 +157,6 @@ figure { margin: 0 0 1rem; } figcaption { font-weight: 700; margin-bottom: .5rem
 .doel { border: 2px dashed var(--blauw); border-radius: 8px; min-height: 2.9rem; padding: .3rem; background: #fff; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; width: 100%; cursor: pointer; font-size: .92rem; } .doel.klaar4 { border-style: solid; }
 .begrippen { display: flex; flex-wrap: wrap; gap: .5rem; margin: .7rem 0; } .begrip { border: 2px solid var(--blauw); border-radius: 8px; background: #fff; padding: .3rem .7rem; cursor: grab; font-weight: 600; text-align: left; } .begrip[aria-pressed=true] { background: var(--blauw); color: #fff; }
 .doel .begrip { cursor: pointer; padding: .15rem .5rem; }
-.kassas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; } .kassa { text-align: center; } .kassa .kist { border: 3px solid var(--blauw); border-radius: var(--rond); padding: .6rem; background: #fff; display: grid; gap: .5rem; } .kassa .groot { font-size: 1.35rem; font-weight: 700; display: block; } .kassa .kop { min-height: 3.4rem; } .kassa .leegte { min-height: 11rem; display: grid; place-items: center; border: 2px dashed var(--rand); border-radius: var(--rond); }
-.kassa .met { justify-content: center; margin: .25rem 0; } .kassa input.getal { width: 6.2rem; }
 .kostschema { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; } .kostschema .vak { text-align: left; padding: 1rem; } .kostschema h3 { font-size: 1.25rem; } .kostschema .vraag { margin-bottom: .7rem; } .kostschema select { width: 100%; }
 .chat { border: 2px solid var(--blauw); border-radius: 18px 18px 18px 4px; padding: 1rem; background: #fff; margin-bottom: 1rem; max-width: 42rem; } .chat mark { background: var(--licht-blauw); color: inherit; text-decoration: underline; text-decoration-thickness: 2px; }
 .sketch b { display: inline-block; min-width: 6rem; }
@@ -171,7 +172,7 @@ dialog.los { position: fixed; inset: auto 1rem 1rem auto; margin: 0; z-index: 20
 
 @media (max-width: 60rem) { .balk { flex-wrap: wrap; } .balk nav { flex-basis: 100%; justify-content: flex-start; } }
 @media (max-width: 52rem) {
-  .drie, .drie.twee { grid-template-columns: 1fr; } .kassas { grid-template-columns: 1fr 1fr; }
+  .drie, .drie.twee { grid-template-columns: 1fr; }
   .kolom { display: block; } .kolom .vak { margin: 0; } .kolom .naamvak { border-radius: var(--rond) var(--rond) 0 0; } .kolom .onder { border-radius: 0 0 var(--rond) var(--rond); margin-top: -3px; }
   .kolom .pijl { display: flex; align-items: center; justify-content: center; gap: .7rem; padding: .4rem 0; } .kolom .pijl i { width: 4px; height: 2.6rem; margin: .5rem 0 0; } .kolom .pijl.links i::after { top: -10px; left: 50%; transform: translateX(-50%); border: 9px solid transparent; border-bottom: 14px solid var(--k); border-top: 0; }
 }
@@ -181,6 +182,8 @@ dialog.los { position: fixed; inset: auto 1rem 1rem auto; margin: 0; z-index: 20
   .formule :is(tbody, tr, th, td) { display: block; } .formule tr { margin-bottom: .6rem; } .formule :is(th, td) { padding: 0; } .formule td:empty { display: none; }
   .pijl { font-size: .95rem; }
   .keten :is(th, td) { font-size: .78rem; padding: .3rem .2rem; } .keten thead td { width: 27%; } .keten .met > span { display: none; } .keten td input.getal { width: 100%; font-size: .85rem; padding: .25rem .15rem; } .keten .kort { padding: 0 0 1.05rem; } .keten .merk { top: auto; bottom: 0; transform: none; } .keten .merk svg { width: .95rem; height: .95rem; }
+  .tabel:has(.keten) { margin-left: -.95rem; margin-right: -.95rem; } .keten thead :is(th, td), .keten tbody th { font-size: .72rem; } .keten :is(th, td) { padding: .3rem .15rem; } .keten.metTotaal thead td { width: 22%; } .kassatabel thead th:first-child { width: 24%; }
+  .keten .pct, .keten td:has(input) .pct { float: none; display: block; font-size: .68rem; line-height: 1.2; margin: 0; } .kassatabel .metteken { gap: .1rem; }
   .factuur .rij { grid-template-columns: 1fr; } .kostschema, .welkom { grid-template-columns: 1fr; } h1 { font-size: 1.4rem; } .balk .logo img { height: 40px; }
 }
 @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }

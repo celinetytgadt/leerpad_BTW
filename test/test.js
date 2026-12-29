@@ -88,6 +88,7 @@ const f = S.fiets, vb = R.btw(f.verkoop, 21), ab = R.btw(f.aankoop, 21);
 gelijk("quiz", [f.verkoop - f.aankoop, vb, f.verkoop + vb, ab, f.aankoop + ab, R.excl(f.helm, 21), vb - ab, f.kassa + f.verkoop - f.aankoop], [100, 63, 363, 42, 242, 30, 21, 600].map(c));
 gelijk("quiz tarieven", [START.tariefwijzer.tarieven[21].includes("Fiets"), START.tariefwijzer.tarieven[6].includes("Fiets of schoenen laten herstellen (werkuren)")], [true, true]);
 gelijk("week later", [R.excl(S.week.sleutelhanger, 21), door(S.week)], [c(10), c(15)]);
+gelijk("week later factuur", S.week.factuur, [5000, R.btw(5000, 21), R.incl(5000, 21)]);
 
 // Typische fouten uit de tabellen worden herkend
 const herken = (naam, soort, x, lijst) => lijst.forEach(([bedrag, stuk]) => gelijk("fout " + naam + " " + bedrag, (R.fouten[soort](c(bedrag), x) || "").replace(/\u00a0/g, " ").includes(stuk), true));
@@ -101,7 +102,7 @@ herken("5A", "doorstorten", S.check5[0], [[15, "Dat ontving de bakker"], [21, "W
 
 // Invoer lezen
 for (const [t, w] of [["21,2", 2120], ["21,20", 2120], ["21.20", 2120], ["€ 21,20", 2120], ["21,20 euro", 2120], ["1.250,50", 125050], ["1.250", 125000], ["− € 4,20", -420], ["-1,2", -120], ["0", 0], ["47,321", 4732], ["", null], ["abc", null], ["1,2,3", null], ["0,615", 62]]) gelijk("lees '" + t + "'", R.leesBedrag(t), w);
-for (const [t, w] of [["0, 6, 12, 21", true], ["21% 12% 6% en 0%", true], ["6 12 21", false], ["0 6 12 20", false]]) gelijk("tarieven " + t, R.zijnVierTarieven(t), w);
+for (const [t, w] of [["0, 6, 12, 21", true], ["0,6,12,21", true], ["0 6 12 21", true], ["1% 2% 3% 4%", false], ["21% 12% 6% en 0%", true], ["6 12 21", false], ["0 6 12 20", false]]) gelijk("tarieven " + t, R.zijnVierTarieven(t), w);
 for (const [t, w] of [["100÷100×121", 121], ["48,40÷121×100", 40], ["(2+3)×4", 20], ["2+3×4", 14], ["0,1+0,2", 0.3], ["5÷0", null], ["2+", null]]) gelijk("reken " + t, R.bereken(t), w);
 gelijk("weergave", [2120, 2000, -420, 123456].map((x) => R.euro(x).replace(/\u00a0/g, " ")), ["€ 21,20", "€ 20", "− € 4,20", "€ 1.234,56"]);
 

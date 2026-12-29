@@ -52,10 +52,11 @@ const App = {
         h("span", {}, o.nr && h("b", {}, o.nr + " "), o.titel), h("span", {}, `${o.min} min`), h("span", { class: "stand" }, s === "klaar" ? icoon("juist") : s === "dicht" ? icoon("slot") : "", { klaar: "Klaar", bezig: "Bezig", "nog niet": "Nog niet begonnen", dicht: "Nog niet open" }[s])));
     };
     leeg(App.hoofd, h("h1", {}, "Jouw pad"), p("Werk op je eigen tempo. Een onderdeel gaat open als het vorige klaar is. Teruggaan kan altijd.\nDe minuten zijn een richtlijn. Ken je een stap al, of heb je weinig hulp nodig? Dan ben je misschien sneller klaar."),
+      (S().klaar.quiz || KIJK) && kaart({ titel: "Alles is klaar", klas: "gekozen" }, p("Knap gedaan! Bewaar je werk nu een laatste keer en stuur het door in Classroom."), lijst(["Klik op **Bewaar mijn werk**.", "Open de opdracht in Google Classroom.", "Voeg het bestand **leerpad-btw.json** toe en lever het in."], "ol"), h("button", { type: "button", class: "knop", onclick: () => App.download() }, "Bewaar mijn werk")),
       h("div", { class: "drie" }, [1, 2, 3].map((l) => h("section", { class: "kaart" }, h("h2", { class: "leskop" }, "Les " + l, h("span", { class: "vh" }, ", "), h("span", {}, `${ONDERDELEN.reduce((t, o) => t + (o.les === l ? o.min : 0), 0)} min`)), h("ul", { class: "padlijst" }, ONDERDELEN.filter((o) => o.les === l).map(kaartje)),
         l > 1 && herhaalGekozen(l - 1).length > 0 && h("p", { class: "klein" }, "Je koos om te herhalen: ", h("button", { type: "button", class: "tekstknop", onclick: () => App.ga("herhaal/" + (l - 1)) }, herhaalGekozen(l - 1).map(([, naam]) => naam.toLowerCase()).join(", ")))))),
       (S().klaar.quiz || KIJK) && h("section", { class: "kaart" }, h("h2", {}, "Een week later"), h("ul", { class: "padlijst" }, kaartje(deel("week")))),
-      h("div", { class: "knoppen" }, h("button", { type: "button", class: "knop", onclick: App.verder, disabled: !nu }, nu ? "Ga verder" : "Alles is klaar")));
+      nu && h("div", { class: "knoppen" }, h("button", { type: "button", class: "knop", onclick: App.verder }, "Ga verder")));
   },
 
   onderdeel(o, schermId) {
@@ -164,10 +165,19 @@ const App = {
   },
 
   /* ---------- Bewaren en openen ---------- */
-  download() {
-    const o = deel(S().plek), les = Math.min(3, o ? o.les : 1);
+  /* Kan de browser het (Chrome, Edge, Chromebook), dan kiest de leerling één keer een bestand en bewaart de app daarna altijd daarin. Anders is het een gewone download. */
+  bewaarplek: null,
+  bewaarUitleg: () => "Al je werk van alle lessen zit in één bestand: **leerpad-btw.json**. " + (window.showSaveFilePicker ? "Bewaarde je al eerder? Kies dan hetzelfde bestand en vervang het." : "Je krijgt het in je map Downloads. Bewaarde je al eerder? Dan mag je het oude bestand weggooien.") + "\nDaarmee kun je later verder, ook op een andere computer.",
+  async download() {
     Werk.bewaar();
-    download(`leerpad-btw-les${les}.json`, JSON.stringify({ ...S(), appVersie: VERSIE, datum: new Date().toISOString() }, null, 1));
+    const naam = "leerpad-btw.json", tekst = JSON.stringify({ ...S(), appVersie: VERSIE, datum: new Date().toISOString() }, null, 1);
+    if (!window.showSaveFilePicker) return download(naam, tekst);
+    try {
+      App.bewaarplek ||= await showSaveFilePicker({ id: "leerpad-btw", suggestedName: naam, startIn: "downloads", types: [{ description: "Leerpad btw", accept: { "application/json": [".json"] } }] });
+      const w = await App.bewaarplek.createWritable();
+      await w.write(tekst); await w.close();
+      App.zeg("Je werk is bewaard", `Alles staat in het bestand **${App.bewaarplek.name}**.`);
+    } catch (e) { App.bewaarplek = null; if (e.name !== "AbortError") download(naam, tekst); }
   },
   zeg(titel, tekst, knoppen = []) { const d = App.venster("v-zeg", titel, [p(tekst), h("div", { class: "knoppen" }, knoppen.map(([t, doe], i) => h("button", { type: "button", class: "knop" + (i ? " tweede" : ""), onclick: () => { d.close(); doe(); } }, t)))]); },
   kiesBestand() { const f = document.getElementById("bestand"); f.value = ""; f.click(); },
@@ -175,7 +185,8 @@ const App = {
     let nieuw = null;
     try { if (bestand.size < 5e6) nieuw = Werk.keur(JSON.parse(await bestand.text())); } catch { /* geen geldig bestand */ }
     if (!nieuw) return App.zeg("Dit lukt niet", "Dit is geen bestand van dit leerpad. Zoek een bestand dat begint met leerpad-btw.");
-    const zet = () => { Werk.s = nieuw; Werk.bewaar(); App.ga(nieuw.context ? "pad" : ""); };
+    const zet = () => { App.bewaarplek = null; Werk.s = nieuw; // ander werk: nooit over het vorige bestand schrijven
+      Werk.bewaar(); App.ga(nieuw.context ? "pad" : ""); };
     if (Werk.heeftWerk()) App.zeg("Wil je dit vervangen?", "Er staat al ander werk in deze browser. Als je dit bestand opent, verdwijnt dat werk.", [["Ja, open mijn bestand", zet], ["Nee, behoud wat er staat", () => {}]]); else zet();
   },
 };

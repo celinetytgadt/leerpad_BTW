@@ -46,7 +46,7 @@
 
   /* Som de vier tarieven op: volgorde en schrijfwijze maken niet uit. */
   function zijnVierTarieven(tekst) {
-    const g = (String(tekst).match(/\d+(?:[.,]\d+)?/g) || []).map((x) => parseFloat(x.replace(",", ".")));
+    const g = (String(tekst).match(/\d+/g) || []).map(Number); // een komma staat hier altijd tussen twee tarieven: "0,6,12,21"
     return g.length === 4 && [0, 6, 12, 21].every((t) => g.includes(t));
   }
 

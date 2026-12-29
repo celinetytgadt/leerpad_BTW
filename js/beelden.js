@@ -56,26 +56,48 @@ function btwWeg(titel, schakels) {
 const KETENRIJEN = [["vExcl", "verkoop", "Verkoop\u00adprijs", "excl. btw", "g"], ["vBtw", "verkoop", "Btw op verkoop", "", "r"], ["vIncl", "verkoop", "Totale verkoop\u00adprijs", "incl. btw", "b"],
   ["aExcl", "aankoop", "Aankoop\u00adprijs", "excl. btw", "g"], ["aBtw", "aankoop", "Btw op aankoop", "", "r"], ["aIncl", "aankoop", "Totale aankoop\u00adprijs", "incl. btw", "b"],
   ["waarde", "resultaat", "Toege\u00advoegde waarde", "", "g"], ["door", "resultaat", "Btw naar overheid", "", "r"]];
+/* Elke schakel, dan de consument, dan het totaal. aTarief = het tarief van wie aan deze schakel verkoopt. */
 function ketenKolommen(schakels) {
-  const { rijen, laatste: l } = Reken.keten(schakels);
-  return [...rijen, { naam: "Jij", jij: true, aExcl: l.vExcl, aBtw: l.vBtw, aIncl: l.vIncl }];
+  const { rijen, laatste: l, waarde, door } = Reken.keten(schakels);
+  return [...rijen.map((r, i) => ({ ...r, aTarief: rijen[i - 1]?.tarief })), { naam: "Jij", jij: true, aExcl: l.vExcl, aBtw: l.vBtw, aIncl: l.vIncl, aTarief: l.tarief }, { naam: "Totaal", totaal: true, waarde, door }];
 }
-/* delen = welke rijen er al staan. cel(k, i) mag een invulveld teruggeven, of "" voor een leeg vak. */
+/* delen = welke rijen er al staan. cel(k, i) mag een invulveld teruggeven, of "" voor een leeg vak. Het totaal komt er samen met de onderste twee rijen bij.
+   Het tarief staat bij elk btw-bedrag: bij aankoop en verkoop kan het verschillen. */
 function ketenTabel(titel, schakels, { delen = ["verkoop", "aankoop", "resultaat"], cel = () => null } = {}) {
-  const kol = ketenKolommen(schakels);
-  return h("div", { class: "tabel", tabindex: "0", role: "region", "aria-label": "Tabel " + titel }, h("table", { class: "bedragen keten" },
-    h("thead", {}, h("tr", {}, h("td"), kol.map((s) => h("th", { scope: "col" }, s.naam, h("small", {}, s.jij ? "= consu\u00adment" : `btw ${s.tarief}%`))))),
+  const kol = ketenKolommen(schakels).filter((s) => !s.totaal || delen.includes("resultaat"));
+  const el = h("div", { class: "tabel", tabindex: "0", role: "region", "aria-label": "Tabel " + titel }, h("table", { class: "bedragen keten" + (kol.length > 4 ? " metTotaal" : "") },
+    h("thead", {}, h("tr", {}, h("td"), kol.map((s) => h("th", { scope: "col" }, s.naam, s.jij && h("small", {}, "= consu\u00adment"))))),
     h("tbody", {}, KETENRIJEN.filter((r) => delen.includes(r[1])).map(([k, deel, naam, klein, klas], n, alle) => h("tr", { class: n && alle[n - 1][1] !== deel ? "nieuwdeel" : "" },
       h("th", { scope: "row" }, naam, klein && h("small", {}, klein)),
-      kol.map((s, i) => { const c = s[k] === undefined ? "−" : cel(k, i); return h("td", { class: klas }, c == null ? euro(s[k]) : c); }))))));
+      kol.map((s, i) => { const c = s[k] === undefined ? "−" : cel(k, i), pct = s[k] === undefined ? null : { vBtw: s.tarief, aBtw: s.aTarief }[k]; return h("td", { class: klas, "data-kol": i }, pct && h("span", { class: "pct" }, pct + "%"), c == null ? euro(s[k]) : c); }))))));
+  el.addEventListener("keydown", (e) => tabOmlaag(el, e));
+  return el;
+}
+/* Tab gaat in deze tabel eerst naar beneden in de kolom, daarna naar de volgende kolom. */
+function tabOmlaag(el, e) {
+  if (e.key !== "Tab" || !e.target.matches("td input")) return;
+  const dom = [...el.querySelectorAll("td input:not(:disabled)")], kolom = (x) => Number(x.closest("td").dataset.kol), rij = [...dom].sort((a, b) => kolom(a) - kolom(b));
+  const naar = rij[rij.indexOf(e.target) + (e.shiftKey ? -1 : 1)];
+  if (naar) { e.preventDefault(); naar.focus(); naar.select(); } else (e.shiftKey ? dom[0] : dom.at(-1)).focus();
 }
 
-/* Eén moment in de kassa. eigen, potje en samen zijn bedragen of invulvelden. */
-function kassaVak({ titel, onder, eigen, potje, samen, noot }) {
-  const x = (v) => (typeof v === "number" ? h("span", { class: "groot" }, euro(v)) : v);
-  return h("div", { class: "kassa" }, h("div", { class: "kop" }, vet(titel), h("div", { class: "klein" }, onder || "")),
-    h("div", { class: "kist" }, h("div", { class: "vak g" }, "Eigen geld", x(eigen)), h("div", { class: "vak r" }, "Btw-potje", x(potje), noot && h("span", { class: "klein" }, noot))),
-    h("div", {}, "Samen: ", typeof samen === "number" ? vet(euro(samen)) : samen));
+/* De kassa als tabel: elke gebeurtenis is een rij. */
+const metTeken = (cent) => (cent > 0 ? "+\u00a0" : "") + euro(cent);
+const KASSAKOLOMMEN = [["excl", "Bedrag excl. btw", "g"], ["btw", "Btw-bedrag", "r"], ["incl", "Bedrag incl. btw", "b"], ["saldo", "Nieuw saldo", ""]];
+function kassaRijen(start, r, koop, verkoop) {
+  const [a, b, c, d] = Reken.kassa(start, r).map((m) => m.samen);
+  return [{ naam: "1. Start\u00adbedrag", saldo: a }, { naam: "2. " + koop, excl: -r.aExcl, btw: -r.aBtw, incl: -r.aIncl, saldo: b },
+    { naam: "3. " + verkoop, excl: r.vExcl, btw: r.vBtw, incl: r.vIncl, saldo: c }, { naam: "4. Btw naar overheid", btw: -r.door, saldo: d }];
+}
+/* cel(k, i) mag een invulveld teruggeven. Het plus- of minteken staat er dan al voor. */
+function kassaTabel(rijen, cel = () => null) {
+  return h("div", { class: "tabel", tabindex: "0", role: "region", "aria-label": "Tabel van de kassa" }, h("table", { class: "bedragen keten kassatabel" },
+    h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Gebeur\u00adtenis"), KASSAKOLOMMEN.map(([, naam]) => h("th", { scope: "col" }, naam)))),
+    h("tbody", {}, rijen.map((rij, i) => h("tr", {}, h("th", { scope: "row" }, rij.naam), KASSAKOLOMMEN.map(([k, , klas]) => {
+      if (rij[k] === undefined) return h("td", { class: klas });
+      const veld = cel(k, i);
+      return h("td", { class: klas }, veld ? h("span", { class: "metteken" }, k !== "saldo" && h("span", {}, rij[k] < 0 ? "−" : "+"), veld) : k === "saldo" ? vet(euro(rij[k])) : metTeken(rij[k]));
+    }))))));
 }
 
 function tariefTabel() {
