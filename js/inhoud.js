@@ -15,12 +15,12 @@
       denk1: "Een hotel huurt voor € 40 lakens, handdoeken en badjassen. Een gast betaalt € 100 voor een nacht. Waarom wil die gast meer betalen dan € 40?",
       doet: "Het hotel richt de kamers in, huurt lakens, handdoeken en badjassen en maakt je kamer klaar, zodat jij een andere plaats kunt bezoeken.", som: ["het linnen", "de overnachting"],
       stap1: { verkoop: 10000, aankoop: 4000, was: "was het gehuurde linnen", vraag: "Een hotel huurt lakens, handdoeken en badjassen voor € 40 en verkoopt 1 nacht voor € 100. Bereken de toegevoegde waarde." },
-      opzoeken: [["Hotelovernachting", 12, "Hotelovernachting"], ["Diner in het hotelrestaurant", 12, "Eten op restaurant of in de frituur, met bediening"], ["Koffer kopen voor je reis", 21, "Koffer"], ["Krant", 0, "Krant"]],
+      opzoeken: [["Hotelovernachting", 12, "Hotelovernachting"], ["Diner in het hotelrestaurant", 12, "Eten op restaurant of in de frituur, met bediening"], ["Koffer kopen voor je reis", 21, "Koffer"], ["Pizza om mee te nemen naar je kamer", 6, "Frieten of pizza om mee te nemen"], ["Krant", 0, "Krant"]],
       wat2: "Een overnachting kost",
-      stap2: { voorbeeld: 10000, half: 20000, zelf: 15000, extra: [9000, 25000] },
-      stap3: { zelf: 8960, extra: 13440 },
+      stap2: { voorbeeld: 10000, half: 20000, zelf: 15000, extra: [9000, 25000], direct: 30000 },
+      stap3: { zelf: 8960, extra: [13440, 22400] },
       factuur: { verkoper: "Linnenverhuurder", koper: "Hotel", lijn: "Huur van linnen", excl: 4000, tarief: 21 },
-      keten: [{ naam: "Linnen\u00adfabrikant", tarief: 21, verkoop: 2000 }, { naam: "Linnen\u00adverhuurder", tarief: 21, verkoop: 4000 }, { naam: "Hotel", tarief: 12, verkoop: 10000 }],
+      keten: [{ naam: "Linnen\u00adfabri\u00adkant", tarief: 21, verkoop: 2000 }, { naam: "Linnen\u00adver\u00adhuur\u00adder", tarief: 21, verkoop: 4000 }, { naam: "Hotel", tarief: 12, verkoop: 10000 }],
       ketenTitel: "Hotel: 1 nacht",
       extra5: { vraag: "De laatste schakel stort minder door dan haar tarief maal haar toegevoegde waarde. Hoe komt dat?", model: "Ze betaalde 21% op haar aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
       vraag21: "Waarom staat er 21% op de factuur van de linnenverhuurder, terwijl de klant van het hotel een ander tarief betaalt?",
@@ -36,12 +36,12 @@
       denk1: "Een festival huurt een geluidsinstallatie. Dat kost € 20 per bezoeker. Een ticket kost € 100. Waarom wil jij meer betalen dan € 20?",
       doet: "Het festival huurt een geluidsinstallatie, boekt de artiesten, bouwt een podium en voorziet sanitair en EHBO, zodat jij kunt genieten van je favoriete artiesten.", som: ["de geluidsinstallatie", "het ticket"],
       stap1: { verkoop: 10000, aankoop: 2000, was: "was de gehuurde geluidsinstallatie", vraag: "Een festival huurt een geluidsinstallatie voor € 20 per bezoeker en verkoopt 1 ticket voor € 100. Bereken de toegevoegde waarde." },
-      opzoeken: [["Festivalticket", 6, "Ticket voor een concert, festival of bioscoop"], ["Losse festivalcamping", 12, "Camping"], ["Festival-T-shirt", 21, "Kleding"], ["Krant", 0, "Krant"]],
+      opzoeken: [["Festivalticket", 6, "Ticket voor een concert, festival of bioscoop"], ["Losse festivalcamping", 12, "Camping"], ["Hamburger in een restaurant", 12, "Eten op restaurant of in de frituur, met bediening"], ["Hamburger van een foodtruck", 6, "Frieten of pizza om mee te nemen"]],
       wat2: "Een festivalticket kost",
-      stap2: { voorbeeld: 10000, half: 11000, zelf: 12000, extra: [13000, 14000] },
-      stap3: { zelf: 7420, extra: 15900 },
+      stap2: { voorbeeld: 10000, half: 11000, zelf: 12000, extra: [13000, 14000], direct: 15000 },
+      stap3: { zelf: 7420, extra: [15900, 21200] },
       factuur: { verkoper: "Verhuurder van geluidsinstallaties", koper: "Festivalorganisator", lijn: "Huur van een geluidsinstallatie", excl: 2000, tarief: 21 },
-      keten: [{ naam: "Luidspreker\u00adfabrikant", tarief: 21, verkoop: 1000 }, { naam: "Verhuurder geluid", tarief: 21, verkoop: 2000 }, { naam: "Festival\u00adorganisator", tarief: 6, verkoop: 10000 }],
+      keten: [{ naam: "Luid\u00adspreker\u00adfabri\u00adkant", tarief: 21, verkoop: 1000 }, { naam: "Ver\u00adhuur\u00adder geluid", tarief: 21, verkoop: 2000 }, { naam: "Festival\u00adorgani\u00adsator", tarief: 6, verkoop: 10000 }],
       ketenTitel: "Pukkelpop: 1 ticket",
       extra5: { vraag: "De laatste schakel stort minder door dan haar tarief maal haar toegevoegde waarde. Hoe komt dat?", model: "Ze betaalde 21% op haar aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
       vraag21: "Waarom staat er 21% op de factuur van de verhuurder van geluidsinstallaties, terwijl de klant van het festival een ander tarief betaalt?",
@@ -53,10 +53,16 @@
     },
   };
 
-  const sneakers = [{ naam: "Materiaal\u00admaker", tarief: 21, verkoop: 2000 }, { naam: "Sneaker\u00adfabrikant", tarief: 21, verkoop: 5000 }, { naam: "Schoen\u00adwinkel", tarief: 21, verkoop: 10000 }];
+  /* Het voorbeeld voor iedereen in stap 5. De houthakker betaalt niets voor het hout. */
+  const skateboard = [{ naam: "Hout\u00adhakker", tarief: 21, verkoop: 2000 }, { naam: "Fabri\u00adkant", tarief: 21, verkoop: 5000 }, { naam: "Winkel", tarief: 21, verkoop: 10000 }];
+  const skateverhaal = {
+    intro: "We volgen het pad van een skateboard: van het hout in een bos tot jij het in de winkel koopt.",
+    schakels: ["**De houthakker** heeft een bos vol hout. Als zij hout hakt, hoeft zij hier niet voor te betalen.", "**De fabrikant** koopt het hout van de houthakker voor € 20 excl. btw. Hij maakt hier een skateboard van.", "**De winkelier** koopt het skateboard van de fabrikant voor € 50 excl. btw. Die verkoopt het aan consumenten zoals jij.", "**Jij** koopt het skateboard van de winkelier voor € 100 excl. btw."],
+    tarief: "Het btw-tarief is 21%.",
+  };
 
   const routes = {
-    samen: { naam: "Samen op weg", wie: "Dit is nieuw voor mij", wat: "Een uitgewerkt voorbeeld, daarna een half ingevulde oefening, daarna zelf" },
+    samen: { naam: "Samen op weg", wie: "Ik wil hier nog meer uitleg over", wat: "Een uitgewerkt voorbeeld, daarna een half ingevulde oefening, daarna zelf" },
     duwtje: { naam: "Met een duwtje", wie: "Ik snap het ongeveer", wat: "Meteen oefenen, met hints die je zelf openklikt" },
     kracht: { naam: "Op eigen kracht", wie: "Ik wil het zelf uitzoeken", wat: "Een probleem zonder stappenplan, met een extra denkvraag" },
   };
@@ -64,8 +70,8 @@
   /* Bijlage C */
   const plannen = {
     1: { titel: "Toegevoegde waarde", vraag: "Wat betaalt de klant, en wat betaalde de onderneming zelf?", stappen: ["Zoek wat de klant betaalt: de verkoopprijs.", "Zoek wat de onderneming zelf betaalde: de aankoopprijs.", "Verkoopprijs − aankoopprijs."] },
-    2: { titel: "Btw berekenen", vraag: "Welke prijs is hier 100%?", stappen: ["De prijs zonder btw is 100%.", "Deel door 100. Dat is 1%.", "Doe maal het tarief (6, 12 of 21). Dat is de btw.", "Tel de btw op bij de prijs zonder btw."] },
-    3: { titel: "Terugrekenen", vraag: "Hoeveel procent is de prijs mét btw?", stappen: ["De prijs met btw is 106%, 112% of 121%.", "Deel door 106, 112 of 121. Dat is 1%.", "Doe maal 100. Dat is de prijs zonder btw."] },
+    2: { titel: "Btw berekenen", vraag: "Welke prijs is hier 100%?", stappen: ["Zoek de prijs excl. btw.", "Btw-bedrag = prijs excl. btw × btw-tarief ÷ 100.", "Prijs incl. btw = prijs excl. btw + btw-bedrag."] },
+    3: { titel: "Terugrekenen", vraag: "Hoeveel procent is de prijs mét btw?", stappen: ["Zoek de prijs incl. btw.", "Prijs excl. btw = prijs incl. btw ÷ (100 + btw-tarief) × 100.", "Btw-bedrag = prijs incl. btw − prijs excl. btw."] },
     4: { titel: "Factuur", vraag: "Op welk bedrag is de btw berekend?", stappen: ["Zoek het bedrag zonder btw. Dat is ook de maatstaf van heffing.", "Zoek het tarief (%) en het btw-bedrag (€).", "Tel op. Dat is het bedrag met btw."] },
     5: { titel: "Doorstorten", vraag: "Van wie ontvangt deze onderneming btw? Aan wie betaalt ze btw?", stappen: ["Welke btw kreeg de onderneming van haar klant?", "Welke btw betaalde ze aan haar leverancier?", "Ontvangen btw − betaalde btw."] },
     6: { titel: "Kassa", vraag: "Welk deel van dit bedrag is btw?", stappen: ["Elk bedrag splits je: zonder btw naar het eigen geld, btw naar het potje.", "Aankoop: haal af. Verkoop: tel op.", "Stort het potje door. Wat blijft over?"] },
@@ -74,14 +80,14 @@
   /* Bijlage B */
   const woorden = {
     "aftrekken": ["De btw die je betaalde, van de ontvangen btw afhalen", "€ 15 ontvangen, € 6 betaald: je stort € 9 door"],
-    "bedrijfskolom": ["Alle ondernemingen na elkaar, van grondstof tot klant", "Aardappelboer, frietfabriek, frituur"],
+    "bedrijfskolom": ["Alle ondernemingen na elkaar, van grondstof tot klant", "Houthakker, skateboardfabrikant, winkelier"],
     "btw": ["Belasting op de toegevoegde waarde", null],
-    "consument": ["Wie iets koopt om het zelf te gebruiken", "Jij, als je frietjes koopt"],
+    "consument": ["Wie iets koopt om het zelf te gebruiken", "Jij, als je een skateboard koopt"],
     "doorstorten": ["Geld dat je kreeg, doorgeven aan de overheid", "De winkel geeft de btw door"],
     "drager van de btw": ["Wie de btw echt betaalt en niet terugkrijgt", "De consument"],
     "exclusief btw": ["Zonder btw", "€ 100"],
     "inclusief btw": ["Met btw", "€ 121"],
-    "factuur": ["Document met wat er verkocht is, de prijs en de btw", "De frietfabriek geeft er een aan de frituur"],
+    "factuur": ["Document met wat er verkocht is, de prijs en de btw", null],
     "indirecte belasting": ["Belasting die je via iemand anders betaalt", "Btw, via de winkel"],
     "maatstaf van heffing": ["Het bedrag waarop je de btw berekent", "21% van € 100"],
     "toegevoegde waarde": ["Verkoopprijs min aankoopprijs, zonder btw", "€ 50 − € 20 = € 30"],
@@ -134,7 +140,8 @@
       { vraag: "Een pizzeria koopt ingrediënten voor € 30 en verkoopt de pizza’s voor € 80. Bereken de toegevoegde waarde.", verkoop: 8000, aankoop: 3000, was: "waren de ingrediënten" },
       { vraag: "Een juwelier koopt zilver voor € 60 en verkoopt ringen voor € 150. Bereken de toegevoegde waarde.", verkoop: 15000, aankoop: 6000, was: "was het zilver" }],
     start2: { vraag: "Hoeveel is 6% van € 200?", prijs: 20000, tarief: 6 },
-    regel3: { prijs: 30000, tarief: 21 },
+    uitleg2: { prijs: 30000, tarief: 6 },
+    start3: { vraag: "Een boek kost € 31,80 incl. 6% btw. Wat is de prijs excl. btw?", totaal: 3180, tarief: 6 },
     check2: [
       { vraag: "Een boek kost € 20 excl. 6% btw. Hoeveel betaal je?", prijs: 2000, tarief: 6, wat: "het boek" },
       { vraag: "Een rugzak kost € 80 excl. 21% btw. Hoeveel betaal je?", prijs: 8000, tarief: 21, wat: "de rugzak" }],
@@ -143,7 +150,7 @@
     check3: [
       { vraag: "Een pet kost € 48,40 incl. 21% btw. Wat is de prijs excl. btw?", totaal: 4840, tarief: 21 },
       { vraag: "Een jas kost € 145,20 incl. 21% btw. Wat is de prijs excl. btw?", totaal: 14520, tarief: 21 }],
-    sneakerfactuur: { verkoper: "Sneakerfabrikant", koper: "Schoenwinkel", lijn: "1 paar sneakers", excl: 5000, tarief: 21 },
+    skatefactuur: { verkoper: "Skateboardfabrikant", koper: "Skateboardwinkel", lijn: "1 skateboard", excl: 5000, tarief: 21 },
     foutefactuur: { excl: 10000, tarief: 21, fouteBtw: 2541, foutTotaal: 12541 },
     check4: [
       { verkoper: "Meubelfabriek", koper: "Meubelwinkel", lijn: "Meubels", excl: 15000, tarief: 21 },
@@ -167,5 +174,5 @@
     week: { sleutelhanger: 1210, betaald: 1000, ontvangen: 2500 },
   };
 
-  return { contexten, sneakers, routes, plannen, woorden, niveaus, controle, quizniveaus, doelen, tarieven, samen };
+  return { contexten, skateboard, skateverhaal, routes, plannen, woorden, niveaus, controle, quizniveaus, doelen, tarieven, samen };
 });

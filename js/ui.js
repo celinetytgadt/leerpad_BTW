@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "1.4.0";
+const VERSIE = "1.6.0";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -101,7 +101,7 @@ const Stem = {
       if (n.matches("details:not([open])")) return loop(n.querySelector("summary"));
       const blok = !/^(SPAN|STRONG|EM|BUTTON|B|I)$/.test(n.tagName) || n.matches(".knop");
       if (blok) uit.push(". ");
-      if (n.tagName === "INPUT") { if (/text/.test(n.type)) uit.push(" puntje puntje puntje "); } else n.childNodes.forEach(loop);
+      if (n.tagName === "INPUT") { if (/text/.test(n.type)) uit.push(` ${n.value || "puntje puntje puntje"} `); } else n.childNodes.forEach(loop);
       if (blok) uit.push(". ");
     })(el);
     return Stem.uitspraak(uit.join(""));
@@ -181,7 +181,7 @@ const Instel = {
     for (const id of Object.keys(uit.artikels)) {
       const a = ruw.artikels?.[id], doel = uit.artikels[id], naam = Inhoud.contexten[id].naam;
       if (!isObj(a)) { fout.push(`${naam}: dit onderwerp ontbreekt.`); continue; }
-      for (const k of ["titel", "bron", "datum", "inEenZin", "extraZin", "label", "afloop"]) typeof a[k] === "string" ? (doel[k] = a[k]) : fout.push(`${naam}: “${k}” ontbreekt.`);
+      for (const k of ["titel", "bron", "datum", "extraZin", "label", "afloop"]) typeof a[k] === "string" ? (doel[k] = a[k]) : fout.push(`${naam}: “${k}” ontbreekt.`);
       doel.link = typeof a.link === "string" ? a.link.trim() : "";
       if (doel.link && !Instel.linkOk(doel.link)) { fout.push(`${naam}: de link moet met https:// beginnen.`); doel.link = ""; }
       /* Nieuwe velden sinds 1.3.0. Een ouder bestand heeft ze niet: dan blijft de startwaarde, zonder melding. */
@@ -231,16 +231,15 @@ function nieuwsbeeld(id) {
     i > 0 && h("div", { class: "tussen", "aria-hidden": tussen === "→" ? "true" : null }, tussen),
     h("div", { class: "vak " + (v.prijs ? "" : "r") + (v.plan ? " plan" : "") }, h("span", {}, v.boven, v.plan && ":"), " ", h("strong", {}, v.prijs ? euro(v.prijs) : v.groot), v.onder && [" ", h("span", {}, v.onder)])])));
 }
-/* Bovenaan het artikel zelf. Ook gebruikt voor het voorbeeld op de instellingenpagina. */
+/* Titel, tekening, artikel, moeilijke woorden. Ook gebruikt voor het voorbeeld op de instellingenpagina. */
 function nieuwskaart(id, a) {
   const ok = Instel.linkOk(a.link), soort = a.filmpje ? "filmpje" : "artikel", woorden = Object.entries(a.woorden);
-  return kaart({ titel: a.titel, klas: "nieuwskaart" },
+  return kaart({ titel: a.titel, klas: "nieuwskaart" }, nieuwsbeeld(id),
     h("section", {}, h("h3", {}, a.filmpje ? "Bekijk het filmpje" : "Lees of beluister het volledige artikel"),
       ok ? h("p", {}, h("a", { class: "knop", ...naarBuiten(a.link) }, a.filmpje ? "Naar het filmpje" : "Naar het artikel", nieuwTabblad())) : h("p", {}, h("strong", {}, `Vraag dit ${soort} aan je leerkracht.`)),
       ok && a.aanmelden && h("p", { class: "mini" }, "Meld je aan met je Mijn Bibliotheek-profiel. Nog geen profiel? Maak er gratis een aan."),
       ok && a.luistertip && h("p", { class: "klein" }, a.luistertip), a.extraZin && h("p", { class: "klein" }, a.extraZin)),
-    woorden.length > 0 && h("details", {}, h("summary", {}, "Moeilijke woorden"), h("dl", { class: "woorden" }, woorden.map(([w, u]) => h("div", {}, h("dt", {}, w), h("dd", {}, u + "."))))),
-    nieuwsbeeld(id), a.inEenZin && h("p", {}, a.inEenZin));
+    woorden.length > 0 && h("details", {}, h("summary", {}, "Moeilijke woorden"), h("dl", { class: "woorden" }, woorden.map(([w, u]) => h("div", {}, h("dt", {}, w), h("dd", {}, u + "."))))));
 }
 
 /* ---------- Dicteren ---------- */

@@ -2,13 +2,12 @@
   "versie": 1,
   "artikels": {
     "hotel": {
-      "titel": "Btw-tarief voor hotels en campings verdubbelt vandaag naar 12 procent",
+      "titel": "Btw-tarief voor hotels en campings verdubbelde op 1 maart 2026 van 6 naar 12%",
       "bron": "VRT NWS",
       "datum": "2026-03-01",
       "link": "https://www.vrt.be/vrtnws/nl/2026/02/25/stijging-btw-hotels-campings-b-b-s-6-procent-12-procent/",
       "aanmelden": false,
       "filmpje": false,
-      "inEenZin": "Op hotels en campings komt er meer btw, en uitbaters vrezen dat er minder gasten komen.",
       "woorden": {
         "sector": "alle ondernemingen die hetzelfde soort werk doen",
         "incasseren": "hier: het verlies zelf dragen",
@@ -21,13 +20,12 @@
       "luistertip": "Liever luisteren? Klik op de pagina van VRT op Artikel luisteren."
     },
     "pukkelpop": {
-      "titel": "Pukkelpop communiceert 2 tarieven bij de ticketverkoop",
+      "titel": "Pukkelpop communiceerde 2 tarieven bij de ticketverkoop omdat het definitieve btw-tarief nog niet gekend was",
       "bron": "VRT NWS",
       "datum": "2026-02-11",
       "link": "https://www.vrt.be/vrtnws/nl/2026/02/10/pukkelpop-ticketprijs-stijgt-en-dubbel-tarief-afhankelijk-van-bt/",
       "aanmelden": false,
       "filmpje": false,
-      "inEenZin": "Pukkelpop toont twee ticketprijzen, omdat nog niet zeker is hoeveel btw erop komt.",
       "woorden": {
         "communiceren": "laten weten",
         "op de helling staan": "niet meer zeker zijn",

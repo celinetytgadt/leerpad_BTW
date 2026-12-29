@@ -26,7 +26,7 @@ const App = {
     if (o && App.open(o)) App.onderdeel(o, b);
     else if (o || soort === "pad") App.pad();
     else if (soort === "overzicht") App.overzicht();
-    else if (soort === "herhaal" && herhaalKeuzes[a] && S().herhaal["les" + a]) App.herhaal(Number(a));
+    else if (soort === "herhaal" && herhaalKeuzes[a] && herhaalGekozen(a).length) App.herhaal(Number(a));
     else App.start();
     App.balk();
     const doel = focus && m.querySelector(focus);
@@ -51,9 +51,9 @@ const App = {
       return h("li", {}, h("button", { type: "button", class: "padknop" + (o === nu && s !== "dicht" ? " nu" : ""), disabled: s === "dicht", onclick: () => App.naar(o.id) },
         h("span", {}, o.nr && h("b", {}, o.nr + " "), o.titel), h("span", {}, `${o.min} min`), h("span", { class: "stand" }, s === "klaar" ? icoon("juist") : s === "dicht" ? icoon("slot") : "", { klaar: "Klaar", bezig: "Bezig", "nog niet": "Nog niet begonnen", dicht: "Nog niet open" }[s])));
     };
-    leeg(App.hoofd, h("h1", {}, "Jouw pad"), p("Werk op je eigen tempo. De minuten zijn een richtlijn. Een onderdeel gaat open als het vorige klaar is. Teruggaan kan altijd."),
+    leeg(App.hoofd, h("h1", {}, "Jouw pad"), p("Werk op je eigen tempo. Een onderdeel gaat open als het vorige klaar is. Teruggaan kan altijd.\nDe minuten zijn een richtlijn. Ken je een stap al, of heb je weinig hulp nodig? Dan ben je misschien sneller klaar."),
       h("div", { class: "drie" }, [1, 2, 3].map((l) => h("section", { class: "kaart" }, h("h2", { class: "leskop" }, "Les " + l, h("span", { class: "vh" }, ", "), h("span", {}, `${ONDERDELEN.reduce((t, o) => t + (o.les === l ? o.min : 0), 0)} min`)), h("ul", { class: "padlijst" }, ONDERDELEN.filter((o) => o.les === l).map(kaartje)),
-        S().herhaal["les" + (l - 1)] && h("p", { class: "klein" }, "Je koos om te herhalen: ", h("button", { type: "button", class: "tekstknop", onclick: () => App.ga("herhaal/" + (l - 1)) }, herhaalKeuzes[l - 1].find(([k]) => k === S().herhaal["les" + (l - 1)])?.[1].toLowerCase() || "oefeningen"))))),
+        l > 1 && herhaalGekozen(l - 1).length > 0 && h("p", { class: "klein" }, "Je koos om te herhalen: ", h("button", { type: "button", class: "tekstknop", onclick: () => App.ga("herhaal/" + (l - 1)) }, herhaalGekozen(l - 1).map(([, naam]) => naam.toLowerCase()).join(", ")))))),
       (S().klaar.quiz || KIJK) && h("section", { class: "kaart" }, h("h2", {}, "Een week later"), h("ul", { class: "padlijst" }, kaartje(deel("week")))),
       h("div", { class: "knoppen" }, h("button", { type: "button", class: "knop", onclick: App.verder, disabled: !nu }, nu ? "Ga verder" : "Alles is klaar")));
   },
@@ -88,9 +88,8 @@ const App = {
   },
 
   herhaal(les) {
-    const k = S().herhaal["les" + les];
-    leeg(App.hoofd, h("div", { class: "boven" }, h("button", { type: "button", class: "tekstknop", onclick: () => App.ga("pad") }, "Naar het pad")), h("h1", {}, "Herhalen: " + herhaalKeuzes[les].find((x) => x[0] === k)[1].toLowerCase()),
-      herhaalOefeningen(les, k).map((o) => kaart({}, oefening(o))));
+    leeg(App.hoofd, h("div", { class: "boven" }, h("button", { type: "button", class: "tekstknop", onclick: () => App.ga("pad") }, "Naar het pad")), h("h1", {}, "Herhalen"),
+      herhaalGekozen(les).map(([k, naam]) => [h("h2", {}, naam), herhaalBlok(HERHAALSTAP[k], herhaalOefeningen(`herhaal${les}.${k}`, k))]));
   },
 
   overzicht() {
@@ -115,8 +114,7 @@ const App = {
   balk() {
     const el = document.getElementById("hulpbalk"); el.hidden = false;
     const plan = h("button", { type: "button", onclick: App.stappenplan, disabled: App.hulpUit, title: App.hulpUit ? "Hier werk je even zonder hulp" : null }, "Stappenplan");
-    leeg(el, h("button", { type: "button", class: "leesalles", onclick: (e) => Stem.lees(App.hoofd, e.currentTarget) }, "Lees voor"),
-      h("button", { type: "button", onclick: App.woordenlijst }, "Woordenlijst"), plan, h("button", { type: "button", onclick: App.rekenmachine }, "Rekenmachine"));
+    leeg(el, h("button", { type: "button", onclick: App.woordenlijst }, "Woordenlijst"), plan, h("button", { type: "button", onclick: App.rekenmachine }, "Rekenmachine"));
     const k = document.getElementById("kijkbalk"); k.hidden = !KIJK;
     if (KIJK) leeg(k, h("span", {}, "Bekijk alles: je kijkt rond als docent. Niets wordt bewaard."), h("label", {}, "Context: ", h("select", { onchange: (e) => { S().context = e.target.value; App.teken(); } }, Object.entries(Inhoud.contexten).map(([id, c]) => h("option", { value: id, selected: id === S().context }, c.naam)))), h("a", { href: "instellingen.html" }, "Stop met rondkijken"));
   },
@@ -124,9 +122,9 @@ const App = {
     document.getElementById(id)?.remove();
     const vorige = document.activeElement, d = h("dialog", { id, class: los ? "los" : "", "aria-label": titel });
     const sluit = () => { d.close(); };
-    const knop = h("button", { type: "button", class: "knop tweede sluit", onclick: sluit }, "Sluit");
+    const knop = h("button", { type: "button", class: "knop tweede sluit", autofocus: true, onclick: sluit }, "Sluit");
     if (los) d.append(App.greep(d, titel, knop), ...[inhoud].flat());
-    else { const lees = h("div", {}, h("h2", {}, titel), inhoud); d.append(knop, h("div", { class: "metlees" }, leesKnop(() => lees), lees)); }
+    else { const lees = h("div", {}, inhoud); d.append(h("div", { class: "vensterkop" }, h("h2", {}, titel), leesKnop(() => lees), knop), lees); }
     d.addEventListener("close", () => { Stem.stop(); d.remove(); if (vorige?.isConnected) vorige.focus(); });
     d.addEventListener("keydown", (e) => { if (e.key === "Escape") sluit(); });
     document.body.append(d); los ? d.show() : d.showModal();

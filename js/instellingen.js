@@ -17,7 +17,6 @@
     woorden[id] = Object.entries(a.woorden).map(([w, u]) => `${w}: ${u}`).join("\n");
     return h("section", { class: "kaart" }, h("h2", {}, Inhoud.contexten[id].naam),
       veld("Titel", a.titel, (v) => { a.titel = v; }),
-      veld("In één zin", a.inEenZin, (v) => { a.inEenZin = v; }, "groot"),
       veld("Link naar het volledige artikel of het filmpje", a.link, (v) => { a.link = v.trim(); keur(); }, "url", [melding, h("button", { type: "button", class: "knop tweede", onclick: () => { keur(); if (Instel.linkOk(a.link)) window.open(a.link, "_blank", "noopener"); } }, "Test link")]), vinkje, vink("De link gaat naar een filmpje, niet naar een artikel", a.filmpje, (v) => { a.filmpje = v; keur(); })[0],
       veld("Luistertip bij het artikel (mag leeg blijven)", a.luistertip, (v) => { a.luistertip = v; }),
       veld("Extra zin bij het artikel (mag leeg blijven)", a.extraZin, (v) => { a.extraZin = v; }, "groot"),

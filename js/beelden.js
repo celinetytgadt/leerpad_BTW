@@ -3,27 +3,25 @@
 const vet = (x) => h("strong", {}, x);
 const pijl = (tekst, kleur, links) => h("div", { class: "pijl" + (links ? " links" : ""), style: `--k: var(--${kleur})` }, h("span", {}, tekst), h("i", { "aria-hidden": "true" }));
 
+/* Rij 1: tekst en procenten. Rij 2: dezelfde blokken met de berekening. */
 function strook(prijs, tarief, { terug = false } = {}) {
-  const b = Reken.btw(prijs, tarief), t = prijs + b, pct = 100 + tarief;
-  const weg = (titel, links, tekst) => [h("p", {}, titel), h("div", { class: "weg" }, h("div", { class: "vak g" }, euro(prijs)), pijl(tekst, "blauw", links), h("div", { class: "vak" }, euro(t)))];
-  return h("figure", {},
-    h("div", { class: "strook" },
-      h("div", { class: "vak g" }, vet("Prijs zonder btw = 100%"), h("br"), euro(prijs)),
-      h("div", { class: "vak r" }, vet(`Btw = ${tarief}%`), h("br"), euro(b)),
-      h("div", { class: "is" }, "="),
-      h("div", { class: "vak" }, vet(`Prijs met btw = ${pct}%`), h("br"), euro(t))),
-    weg(vet("Van zonder naar met btw"), false, `÷ 100 × ${pct}`),
-    terug && weg([vet("Van met naar zonder btw"), ": dezelfde weg, omgekeerd"], true, `÷ ${pct} × 100`));
+  const b = Reken.btw(prijs, tarief), t = prijs + b, e = (c) => vet(euro(c));
+  const rij = (g, r, m) => h("div", { class: "strook" }, h("div", { class: "vak g" }, g), h("div", { class: "is" }, "+"), h("div", { class: "vak r" }, r), h("div", { class: "is" }, "="), h("div", { class: "vak" }, m));
+  return h("figure", {}, rij(vet("Prijs zonder btw = 100%"), vet(`Btw = ${tarief}%`), vet(`Prijs met btw = ${100 + tarief}%`)),
+    terug ? rij([`${euro(t)} ÷ ${100 + tarief} × 100 = `, e(prijs)], [`${euro(t)} − ${euro(prijs)} = `, e(b)], e(t))
+      : rij(e(prijs), [`${euro(prijs)} × ${tarief} ÷ 100 = `, e(b)], [`${euro(prijs)} + ${euro(b)} = `, e(t)]));
 }
+/* Formules onder elkaar: [naam, in woorden, met getallen] */
+const formule = (rijen) => h("table", { class: "formule" }, h("tbody", {}, rijen.map(([naam, woorden, getallen]) => h("tr", {}, h("th", { scope: "row" }, naam), h("td", {}, woorden && "= " + woorden), h("td", {}, "= ", rijk(getallen))))));
 
 const BEGRIP = { excl: "Bedrag excl. btw", maatstaf: "Maatstaf van heffing", btw: "Btw-bedrag", incl: "Bedrag incl. btw" };
 const FACTUURPLEK = { excl: "Totaal zonder btw", btw: "Btw", incl: "Te betalen" };
-/* Een berekening, altijd in dezelfde vorm: elke tussenstap op een eigen rij. regels = "1% = € 200 ÷ 100 = € 2".
-   vakken[i] is een invulveld dat in de plaats komt van wat rechts staat. */
-function schema(regels, vakken = []) {
+/* Een berekening, altijd in dezelfde vorm: elke tussenstap op een eigen rij. regels = "Btw-bedrag = € 200 × 6 ÷ 100 = € 12".
+   vakken[i] is een invulveld dat in de plaats komt van wat rechts staat. hulp[i] is het stuk van de berekening dat er al staat. */
+function schema(regels, vakken = [], hulp = []) {
   return h("div", { class: "schema" }, regels.map((r, i) => {
     const [, links, teken, rechts] = /^(.+?)( =|:) (.*)$/.exec(r);
-    return h("div", {}, h("span", { class: "links" }, links + teken), " ", vakken[i] || h("span", {}, rijk(rechts)));
+    return h("div", {}, h("span", { class: "links" }, links + teken), " ", vakken[i] ? [hulp[i] && h("span", {}, rijk(hulp[i])), " ", vakken[i]] : h("span", {}, rijk(rechts)));
   }));
 }
 
@@ -41,45 +39,35 @@ function factuur(f, { cel, naast } = {}) {
 const factuurMetUitleg = (f) => factuur(f, { naast: (k) => ({
   excl: ["← ", BEGRIP.excl, h("small", {}, "ook: maatstaf van heffing")], btw: ["← ", BEGRIP.btw], incl: ["← ", BEGRIP.incl] })[k] });
 
-const LAAGTITEL = { 1: "1. De prijs zonder btw", 2: "2. De btw erbij", 3: "3. Alles samen: de prijs met btw" };
-/* cel(soort, i) mag een invulveld teruggeven. soort = waarde, btw, door of incl. toonTotaal: balk onderaan tonen. */
-function kolom(schakels, laag, { cel = () => null, toonTotaal = true, info } = {}) {
-  const { rijen, waarde, door, laatste } = Reken.keten(schakels);
-  const kleur = { 1: "groen", 2: "rood", 3: "blauw" }[laag], klas = { 1: "g", 2: "r", 3: "" }[laag];
-  const op = (r, i) => laag === 1 ? euro(r.vExcl) : laag === 2 ? cel("btw", i) || euro(r.vBtw) : cel("incl", i) || euro(r.vIncl);
-  const onder = (r, i) => {
-    if (laag === 3) return [h("div", {}, "krijgt ", cel("incl", i) ? "?" : vet(euro(r.vIncl))), i > 0 && h("div", {}, "betaalt ", cel("incl", i - 1) ? "?" : euro(r.aIncl))];
-    const invul = cel(laag === 1 ? "waarde" : "door", i), v = laag === 1 ? r.vExcl : r.vBtw, a = laag === 1 ? r.aExcl : r.aBtw;
-    const uit = laag === 1 ? r.waarde : r.door;
-    return [h("div", {}, laag === 1 ? "voegt toe:" : "stort door:"), h("div", {}, invul || [i > 0 && `${euro(v)} − ${euro(a)} = `, vet(euro(uit))])];
-  };
-  const eind = laag === 1 ? laatste.vExcl : laag === 2 ? laatste.vBtw : laatste.vIncl;
-  const eindCel = laag > 1 && cel(laag === 2 ? "btw" : "incl", rijen.length - 1);
-  const som = (k) => rijen.map((r) => euro(r[k])).join(" + ") + " = ";
-  return h("figure", {},
-    h("figcaption", {}, LAAGTITEL[laag]),
+/* Tekening: de weg van de btw, van de eerste schakel tot de consument. */
+function btwWeg(titel, schakels) {
+  const { rijen, door, laatste } = Reken.keten(schakels);
+  return h("figure", {}, h("figcaption", {}, titel),
     h("div", { class: "kolom" },
-      rijen.map((r, i) => [
-        h("div", { class: "vak w naamvak" }, r.naam, info && h("small", {}, info(r))),
-        h("div", { class: "vak onder " + klas, style: `grid-column:${2 * i + 1}` }, onder(r, i)),
-        pijl(op(r, i), kleur, true)]),
+      rijen.map((r, i) => [h("div", { class: "vak w naamvak" }, r.naam),
+        h("div", { class: "vak onder r", style: `grid-column:${2 * i + 1}` }, h("div", {}, "stort door:"), h("div", {}, i > 0 && `${euro(r.vBtw)} − ${euro(r.aBtw)} = `, vet(euro(r.door)))),
+        pijl(euro(r.vBtw), "rood", true)]),
       h("div", { class: "vak w naamvak" }, "Jij"),
-      h("div", { class: "vak onder " + klas, style: "grid-column:7" }, h("div", {}, "betaalt"), eindCel ? "?" : vet(euro(eind)))),
-    toonTotaal && h("div", { class: "totaalbalk" },
-      laag === 1 ? ["Alle toegevoegde waarde samen: ", som("waarde"), vet(euro(waarde))]
-      : laag === 2 ? ["Naar de overheid: ", som("door"), vet(euro(door))]
-      : [`Laag 1 + laag 2 = laag 3. Bij jou: ${euro(laatste.vExcl)} + ${euro(laatste.vBtw)} = `, vet(euro(laatste.vIncl))]));
+      h("div", { class: "vak onder r", style: "grid-column:7" }, h("div", {}, "betaalt"), vet(euro(laatste.vBtw)))),
+    h("div", { class: "totaalbalk" }, "Naar de overheid: ", rijen.map((r) => euro(r.door)).join(" + ") + " = ", vet(euro(door))));
 }
 
-function ketenTabel(titel, schakels) {
-  const { rijen, waarde, door } = Reken.keten(schakels), td = (x, k) => h("td", { class: k }, x), g = (r, c) => (r.aExcl ? euro(c) : "geen");
-  return h("div", { class: "tabel", tabindex: "0", role: "region", "aria-label": "Tabel " + titel }, h("table", { class: "bedragen" },
-    h("thead", {},
-      h("tr", {}, h("td"), h("th", { colspan: 3 }, "Aankoop"), h("th", { colspan: 3 }, "Verkoop"), h("th", { colspan: 2 }, "Resultaat")),
-      h("tr", {}, h("th", {}, titel), ["excl.", "btw", "incl.", "excl.", "btw", "incl.", "Toegev. waarde", "Naar overheid"].map((t) => h("th", {}, t)))),
-    h("tbody", {}, rijen.map((r) => h("tr", {}, h("th", { scope: "row" }, `${r.naam} (${r.tarief}%)`),
-      td(g(r, r.aExcl), "g"), td(g(r, r.aBtw), "r"), td(g(r, r.aIncl), "b"), td(euro(r.vExcl), "g"), td(euro(r.vBtw), "r"), td(euro(r.vIncl), "b"), td(euro(r.waarde), "g"), td(euro(r.door), "r"))),
-      h("tr", {}, h("th", { scope: "row" }, "Totaal"), h("td", { colspan: 6 }), td(vet(euro(waarde)), "g"), td(vet(euro(door)), "r")))));
+/* De tabel van de bedrijfskolom: elke schakel is een kolom, met de consument als laatste. */
+const KETENRIJEN = [["vExcl", "verkoop", "Verkoop\u00adprijs", "excl. btw", "g"], ["vBtw", "verkoop", "Btw op verkoop", "", "r"], ["vIncl", "verkoop", "Totale verkoop\u00adprijs", "incl. btw", "b"],
+  ["aExcl", "aankoop", "Aankoop\u00adprijs", "excl. btw", "g"], ["aBtw", "aankoop", "Btw op aankoop", "", "r"], ["aIncl", "aankoop", "Totale aankoop\u00adprijs", "incl. btw", "b"],
+  ["waarde", "resultaat", "Toege\u00advoegde waarde", "", "g"], ["door", "resultaat", "Btw naar overheid", "", "r"]];
+function ketenKolommen(schakels) {
+  const { rijen, laatste: l } = Reken.keten(schakels);
+  return [...rijen, { naam: "Jij", jij: true, aExcl: l.vExcl, aBtw: l.vBtw, aIncl: l.vIncl }];
+}
+/* delen = welke rijen er al staan. cel(k, i) mag een invulveld teruggeven, of "" voor een leeg vak. */
+function ketenTabel(titel, schakels, { delen = ["verkoop", "aankoop", "resultaat"], cel = () => null } = {}) {
+  const kol = ketenKolommen(schakels);
+  return h("div", { class: "tabel", tabindex: "0", role: "region", "aria-label": "Tabel " + titel }, h("table", { class: "bedragen keten" },
+    h("thead", {}, h("tr", {}, h("td"), kol.map((s) => h("th", { scope: "col" }, s.naam, h("small", {}, s.jij ? "= consu\u00adment" : `btw ${s.tarief}%`))))),
+    h("tbody", {}, KETENRIJEN.filter((r) => delen.includes(r[1])).map(([k, deel, naam, klein, klas], n, alle) => h("tr", { class: n && alle[n - 1][1] !== deel ? "nieuwdeel" : "" },
+      h("th", { scope: "row" }, naam, klein && h("small", {}, klein)),
+      kol.map((s, i) => { const c = s[k] === undefined ? "−" : cel(k, i); return h("td", { class: klas }, c == null ? euro(s[k]) : c); }))))));
 }
 
 /* Eén moment in de kassa. eigen, potje en samen zijn bedragen of invulvelden. */

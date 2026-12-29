@@ -21,12 +21,12 @@ gelijk("extra1", S.extra1.map((x) => x.verkoop - x.aankoop), [c(50), c(90)]);
 const verwacht = {
   hotel: { waarde: 60, tarief: 12,
     s2: { voorbeeld: [100, 12, 112], half: [200, 24, 224], zelf: [150, 18, 168], e1: [90, 10.8, 100.8], e2: [250, 30, 280] },
-    s3: [89.6, 80, 9.6, 134.4, 120], fact: [40, 21, 8.4, 48.4],
+    s3: [89.6, 80, 9.6, 134.4, 120, 224, 200], direct: [300, 336], fact: [40, 21, 8.4, 48.4],
     keten: [[0, 0, 0, 20, 4.2, 24.2, 20, 4.2], [20, 4.2, 24.2, 40, 8.4, 48.4, 20, 4.2], [40, 8.4, 48.4, 100, 12, 112, 60, 3.6]], tot: [100, 12],
     kassa: [[100, 100, 0], [51.6, 60, -8.4], [163.6, 160, 3.6], [160, 160, 0]] },
   pukkelpop: { waarde: 80, tarief: 6,
     s2: { voorbeeld: [100, 6, 106], half: [110, 6.6, 116.6], zelf: [120, 7.2, 127.2], e1: [130, 7.8, 137.8], e2: [140, 8.4, 148.4] },
-    s3: [74.2, 70, 4.2, 159, 150], fact: [20, 21, 4.2, 24.2],
+    s3: [74.2, 70, 4.2, 159, 150, 212, 200], direct: [150, 159], fact: [20, 21, 4.2, 24.2],
     keten: [[0, 0, 0, 10, 2.1, 12.1, 10, 2.1], [10, 2.1, 12.1, 20, 4.2, 24.2, 10, 2.1], [20, 4.2, 24.2, 100, 6, 106, 80, 1.8]], tot: [100, 6],
     kassa: [[100, 100, 0], [75.8, 80, -4.2], [181.8, 180, 1.8], [180, 180, 0]] },
 };
@@ -38,7 +38,8 @@ for (const [id, v] of Object.entries(verwacht)) {
   const trio = (p) => [p, R.btw(p, t), R.incl(p, t)];
   gelijk(id + " stap 2", [x.stap2.voorbeeld, x.stap2.half, x.stap2.zelf, ...x.stap2.extra].map(trio), Object.values(v.s2).map((r) => r.map(c)));
   const e = R.excl(x.stap3.zelf, t);
-  gelijk(id + " stap 3", [x.stap3.zelf, e, x.stap3.zelf - e, x.stap3.extra, R.excl(x.stap3.extra, t)], v.s3.map(c));
+  gelijk(id + " stap 3", [x.stap3.zelf, e, x.stap3.zelf - e, ...x.stap3.extra.flatMap((p) => [p, R.excl(p, t)])], v.s3.map(c));
+  gelijk(id + " in één keer", [x.stap2.direct, R.incl(x.stap2.direct, t)], v.direct.map(c));
   const f = x.factuur;
   gelijk(id + " factuur", [f.excl, f.tarief, R.btw(f.excl, f.tarief), R.incl(f.excl, f.tarief)], [c(v.fact[0]), v.fact[1], c(v.fact[2]), c(v.fact[3])]);
   const k = R.keten(x.keten);
@@ -60,21 +61,22 @@ for (const [id, w] of [["hotel", [106, 112, 94.64, 100]]]) {
 gelijk("Pukkelpop echt", I.contexten.pukkelpop.opdrachtA.echt.map((e) => [R.excl(e.incl, e.tarief), e.excl]), [[12642, 12642], [12679, 12679]]);
 // Stap 2 en 3
 gelijk("start 2", R.btw(S.start2.prijs, 6), c(12));
-gelijk("regel van drie", R.btw(S.regel3.prijs, 21), c(63));
+gelijk("uitleg 2 en 3", [S.uitleg2.prijs, R.btw(S.uitleg2.prijs, S.uitleg2.tarief), R.incl(S.uitleg2.prijs, S.uitleg2.tarief), R.excl(31800, 6)], [300, 18, 318, 300].map(c));
+gelijk("start 3", R.excl(S.start3.totaal, S.start3.tarief), c(30));
 gelijk("tabel stap 3", Object.entries(S.tabel3).map(([t, p]) => R.excl(p, Number(t))), [c(100), c(200), c(1000)]);
-/* 1% moet overal op de cent uitkomen, want leerlingen vullen die tussenstap in. */
-for (const [id, x] of Object.entries(I.contexten)) gelijk(id + " 1% zonder afronding", [...[x.stap2.voorbeeld, x.stap2.half, x.stap2.zelf, ...x.stap2.extra].map((p) => p % 100), ...[x.stap3.zelf, x.stap3.extra].map((p) => p % (100 + x.tarief))].every((r) => r === 0), true);
+/* Elk antwoord komt zonder afronding op de cent uit. */
+for (const [id, x] of Object.entries(I.contexten)) gelijk(id + " zonder afronding", [...[x.stap2.voorbeeld, x.stap2.half, x.stap2.zelf, x.stap2.direct, ...x.stap2.extra].map((p) => (p * x.tarief) % 100), ...[x.stap3.zelf, ...x.stap3.extra].map((p) => (p * 100) % (100 + x.tarief))].every((r) => r === 0), true);
 gelijk("check 2", S.check2.map((x) => R.incl(x.prijs, x.tarief)), [c(21.2), c(96.8)]);
 gelijk("zwembril", R.excl(S.zwembril3.totaal, 21), c(20));
 gelijk("check 3", S.check3.map((x) => R.excl(x.totaal, x.tarief)), [c(40), c(120)]);
 // Stap 4 en 5
-gelijk("sneakerfactuur", [R.btw(5000, 21), R.incl(S.sneakerfactuur.excl, 21)], [c(10.5), c(60.5)]);
+gelijk("skatefactuur", [R.btw(5000, 21), R.incl(S.skatefactuur.excl, 21)], [c(10.5), c(60.5)]);
 gelijk("check 4", S.check4.map((x) => [R.btw(x.excl, x.tarief), R.incl(x.excl, x.tarief)]), [[c(31.5), c(181.5)], [c(18), c(318)]]);
 gelijk("extra 4", S.extra4.map((x) => [R.btw(x.excl, x.tarief), R.incl(x.excl, x.tarief)]), [[c(12), c(212)], [c(84), c(484)]]);
 gelijk("foute factuur: btw op € 121", [R.btw(12100, 21), 10000 + R.btw(12100, 21)], [S.foutefactuur.fouteBtw, S.foutefactuur.foutTotaal]);
-const sn = R.keten(I.sneakers);
-gelijk("sneakers keten", sn.rijen.map(rij), [[0, 0, 0, 20, 4.2, 24.2, 20, 4.2], [20, 4.2, 24.2, 50, 10.5, 60.5, 30, 6.3], [50, 10.5, 60.5, 100, 21, 121, 50, 10.5]].map((r) => r.map(c)));
-gelijk("sneakers totaal", [sn.waarde, sn.door], [c(100), c(21)]);
+const sn = R.keten(I.skateboard);
+gelijk("skateboard keten", sn.rijen.map(rij), [[0, 0, 0, 20, 4.2, 24.2, 20, 4.2], [20, 4.2, 24.2, 50, 10.5, 60.5, 30, 6.3], [50, 10.5, 60.5, 100, 21, 121, 50, 10.5]].map((r) => r.map(c)));
+gelijk("skateboard totaal: precies 21% van de toegevoegde waarde", [sn.waarde, sn.door, R.btw(sn.waarde, 21)], [c(100), c(21), c(21)]);
 gelijk("kassa fabrikant", R.kassa(S.kassastart.voorbeeld, sn.rijen[1]).map((m) => [m.eigen, m.potje, m.samen]), [[200, 0, 200], [180, -4.2, 175.8], [230, 6.3, 236.3], [230, 0, 230]].map((r) => r.map(c)));
 const door = (x) => x.ontvangen - x.betaald;
 gelijk("doorstorten", [S.start5, ...S.check5, ...S.extra5].map(door), [18, 9, 8.4, 12, 35].map(c));
@@ -111,7 +113,7 @@ if (fs.existsSync(lp)) {
   // Elke tekst die letterlijk uit het leerpad komt, moet daar ook echt staan.
   const plat = (s) => s.replace(/\u00ad/g, "").replace(/<[^>]+>/g, " ").replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2").replace(/[*>\\]/g, "").replace(/[\s\u00a0]+/g, " ").toLowerCase();
   const bron = plat(fs.readFileSync(lp, "utf8"));
-  const zinnen = [...I.doelen.flatMap((d) => [...d.kan, d.zodat]), ...I.controle, ...I.quizniveaus.flat(), ...Object.values(START.artikels).flatMap((a) => [a.inEenZin, a.extraZin, a.luistertip, a.label].filter(Boolean)), START.terzake.link, ...I.niveaus.map((d) => d[1]), ...I.tarieven.flatMap((t) => t.slice(1)), ...Object.values(I.plannen).flatMap((p) => [p.vraag, ...p.stappen]), ...Object.values(I.woorden).flat().filter(Boolean), ...Object.values(I.routes).flatMap((r) => [r.naam, r.wie, r.wat]), ...Object.values(I.contexten).flatMap((x) => [x.denk1, x.doet, x.vraag21, x.waarom21, x.extra5.model, ...x.opzoeken.map((o) => o[0])])];
+  const zinnen = [...I.doelen.flatMap((d) => [...d.kan, d.zodat]), ...I.controle, ...I.quizniveaus.flat(), ...Object.values(START.artikels).flatMap((a) => [a.titel, a.extraZin, a.luistertip, a.label].filter(Boolean)), START.terzake.link, ...I.niveaus.map((d) => d[1]), ...I.tarieven.flatMap((t) => t.slice(1)), ...Object.values(I.plannen).flatMap((p) => [p.vraag, ...p.stappen]), ...Object.values(I.woorden).flat().filter(Boolean), ...Object.values(I.routes).flatMap((r) => [r.naam, r.wie, r.wat]), ...Object.values(I.contexten).flatMap((x) => [x.denk1, x.doet, x.vraag21, x.waarom21, x.extra5.model, ...x.opzoeken.map((o) => o[0])])];
   for (const z of zinnen) gelijk("tekst: " + z.slice(0, 50), bron.includes(plat(z)), true);
 } else console.log("(leerpad.md niet gevonden: tekstcontrole overgeslagen)");
 // Beeld op de nieuwskaart: zelfde Pukkelpopprijzen als in opdracht A
@@ -126,6 +128,7 @@ const keur = (x) => kopie(U.Instel.keur(x));
 gelijk("instellingen: huidig bestand", keur(json), { uit: json, fout: [] });
 const oud = kopie(json);
 for (const a of Object.values(oud.artikels)) for (const k of ["filmpje", "luistertip"]) delete a[k];
+oud.artikels.hotel.inEenZin = "Oude zin";
 oud.artikels.frietjes = { titel: "Oud nieuws", korteTekst: "Kort", geluid: "geluid/frietjes.mp3" };
 delete oud.terzake;
 gelijk("instellingen: ouder bestand blijft werken", keur(oud), { uit: json, fout: [] });
