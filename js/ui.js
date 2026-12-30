@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "1.8.0";
+const VERSIE = "1.9.1";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -21,6 +21,7 @@ const leeg = (el, ...nieuw) => { el.replaceChildren(...nieuw.flat(Infinity).filt
 const ICONEN = {
   juist: "M4 12.5l5 5L20 6.5", opnieuw: "M5 12a7 7 0 1 0 2.5-5.4M5 4v4.5h4.5", info: "M12 11v6M12 7v.5M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z",
   luid: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11", stop: "M7 7h10v10H7z", slot: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  vraag: "M8 8.6a4.1 4.1 0 1 1 6.3 3.4c-1.5 1-2.3 1.7-2.3 3.4M12 20v.1",
   denk: "M9 18h6M10 21h4M8.5 15c-1.8-1.2-3-3-3-5.3a6.5 6.5 0 0 1 13 0c0 2.3-1.2 4.1-3 5.3z", lees: "M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20",
   oefen: "M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5", test: "M8 4H5.5v17h13V4H16M8.5 2.5h7v3.5h-7zM8.5 13l2.5 2.5 4.5-5",
   micro: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6", focus: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
@@ -36,7 +37,7 @@ function icoon(naam) {
 /* Tekst met **vet** en [[vakwoord]] of [[vakwoord|weergave]]. \n = nieuwe rij. Bedragen breken niet af. */
 function rijk(tekst) {
   const uit = [];
-  for (const deel of String(tekst).replace(/€ (?=\d)/g, "€\u00a0").split(/(\*\*[^*]+\*\*|\[\[[^\]]+\]\]|\n)/)) {
+  for (const deel of String(tekst).replace(/€ (?=\d)/g, "€\u00a0").split(/(\*\*(?:[^*]|\*(?!\*))+\*\*|\[\[[^\]]+\]\]|\n)/)) {
     if (deel === "\n") uit.push(h("br"));
     else if (deel.startsWith("**")) uit.push(h("strong", {}, rijk(deel.slice(2, -2))));
     else if (deel.startsWith("[[")) {
@@ -123,7 +124,7 @@ const Stem = {
   },
   uitspraak: (t) => t.replace(/\u00ad/g, "").replace(/[\s\u00a0]+/g, " ")
     .replace(/(−\s*)?€ ?(\d[\d.]*)(?:,(\d\d))?/g, (_, min, a, b) => (min ? "min " : "") + a.replace(/\./g, "") + " euro" + (b && b !== "00" ? " " + Number(b) : "") + (/\.$/.test(a) ? "." : ""))
-    .replace(/(\d),(\d)/g, "$1 komma $2").replace(/−/g, " min ").replace(/×/g, " maal ").replace(/÷/g, " gedeeld door ").replace(/=/g, " is ").replace(/%/g, " procent")
+    .replace(/(\d),(\d)/g, "$1 komma $2").replace(/−/g, " min ").replace(/ \* /g, " maal ").replace(/ \/ /g, " gedeeld door ").replace(/=/g, " is ").replace(/%/g, " procent")
     .replace(/excl\./g, "exclusief").replace(/incl\./g, "inclusief").replace(/(\s*[.:]\s*\.)+/g, ". ").replace(/([!?])\s*\./g, "$1"),
 };
 function leesKnop(doel) {
@@ -254,11 +255,11 @@ function nieuwskaart(id, a) {
   const ok = Instel.linkOk(a.link), soort = a.filmpje ? "filmpje" : "artikel", woorden = Object.entries(a.woorden);
   return kaart({ titel: a.titel, klas: "nieuwskaart" }, nieuwsbeeld(id),
     a.kort && lijst(a.kort.split("\n").filter((r) => r.trim())),
-    h("section", {}, h("h3", {}, a.filmpje ? "Meer weten? Bekijk het filmpje" : "Meer weten? Lees of beluister het volledige artikel"), h("p", { class: "klein" }, "Dat mag, maar het moet niet."),
+    h("section", {}, h("h3", {}, a.filmpje ? "Meer weten? Bekijk het filmpje" : "Meer weten? Lees of beluister het volledige artikel"),
       ok ? h("p", {}, h("a", { class: "knop tweede", ...naarBuiten(a.link) }, a.filmpje ? "Naar het filmpje" : "Naar het artikel", nieuwTabblad())) : h("p", {}, h("strong", {}, `Vraag dit ${soort} aan je leerkracht.`)),
       ok && a.aanmelden && h("p", { class: "mini" }, "Meld je aan met je Mijn Bibliotheek-profiel. Nog geen profiel? Maak er gratis een aan."),
       ok && a.luistertip && h("p", { class: "klein" }, a.luistertip), a.extraZin && h("p", { class: "klein" }, a.extraZin)),
-    woorden.length > 0 && h("details", {}, h("summary", {}, "Moeilijke woorden in het artikel"), h("dl", { class: "woorden" }, woorden.map(([w, u]) => h("div", {}, h("dt", {}, w), h("dd", {}, u + "."))))));
+    woorden.length > 0 && h("details", {}, h("summary", {}, "Moeilijke woorden in het artikel"), h("ul", {}, woorden.map(([w, u]) => h("li", {}, h("strong", {}, w), ": " + u + ".")))));
 }
 
 /* ---------- Dicteren ---------- */

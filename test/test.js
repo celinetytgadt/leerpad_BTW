@@ -67,7 +67,10 @@ gelijk("Pukkelpop echt", I.contexten.pukkelpop.opdrachtA.echt.map((e) => [R.excl
 // Stap 2 en 3
 gelijk("start 2", R.btw(S.start2.prijs, 6), c(24));
 gelijk("gok: btw in een dagticket", 13400 - R.excl(13400, 6), c(7.58));
-gelijk("procenten opfrissen", S.procent2.tarieven.map((x) => R.btw(S.procent2.prijs, x)), [20, 2, 12].map(c));
+gelijk("procenten opfrissen", S.procent2.tarieven.map((x) => R.btw(S.procent2.prijs, x)), [20, 2, 42].map(c));
+gelijk("voorbeeldticket", [R.btw(S.ticket2.excl, S.ticket2.tarief), R.incl(S.ticket2.excl, S.ticket2.tarief)], [1.2, 11.2].map(c));
+gelijk("factoren", [6, 12, 21, 106].map((t) => R.getal(t)), ["0,06", "0,12", "0,21", "1,06"]);
+gelijk("doelen per les op het ticket", [1, 2, 3].map((l) => I.ticket.filter((r) => r.les === l).length), [5, 3, 3]);
 gelijk("zoek het tarief", R.incl(S.zoektarief2.excl, S.zoektarief2.tarief), S.zoektarief2.incl);
 gelijk("winkelactie: 17,4% korting", [R.excl(S.actie3.incl, S.actie3.tarief), Math.round((1 - R.excl(S.actie3.incl, S.actie3.tarief) / S.actie3.incl) * 1000) / 10], [c(100), 17.4]);
 gelijk("uitleg 2 en 3", [S.uitleg2.prijs, R.btw(S.uitleg2.prijs, S.uitleg2.tarief), R.incl(S.uitleg2.prijs, S.uitleg2.tarief), R.excl(31800, 6)], [300, 18, 318, 300].map(c));
@@ -125,7 +128,7 @@ if (fs.existsSync(lp)) {
   // Elke tekst die letterlijk uit het leerpad komt, moet daar ook echt staan.
   const plat = (s) => s.replace(/\u00ad/g, "").replace(/<[^>]+>/g, " ").replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2").replace(/[*>\\]/g, "").replace(/[\s\u00a0]+/g, " ").toLowerCase();
   const bron = plat(fs.readFileSync(lp, "utf8"));
-  const zinnen = [...I.doelen.flatMap((d) => [...d.kan, d.zodat]), ...I.controle, ...I.quizniveaus.flat(), ...Object.values(I.ticket), ...Object.values(START.artikels).flatMap((a) => [a.titel, ...a.kort.split("\n"), a.extraZin, a.luistertip, a.label].filter(Boolean)), START.terzake.link, ...I.niveaus.map((d) => d[1]), ...I.tarieven.flatMap((t) => t.slice(1)), ...Object.values(I.plannen).flatMap((p) => [p.vraag, ...p.stappen]), ...Object.values(I.woorden).flat().filter(Boolean), ...Object.values(I.routes).flatMap((r) => [r.naam, r.wie, r.wat]), ...Object.values(I.contexten).flatMap((x) => [x.denk1, x.doet, x.vraag21, x.waarom21, x.extra5.model, ...x.opzoeken.map((o) => o[0])])];
+  const zinnen = [...I.doelen.flatMap((d) => [...d.kan, d.zodat]), ...I.controle, ...I.quizniveaus.flat(), ...I.ticket.map((r) => r.tekst), ...Object.values(START.artikels).flatMap((a) => [a.titel, ...a.kort.split("\n"), a.extraZin, a.luistertip, a.label].filter(Boolean)), START.terzake.link, ...I.niveaus.map((d) => d[1]), ...I.tarieven.flatMap((t) => t.slice(1)), ...Object.values(I.plannen).flatMap((p) => [p.vraag, ...p.stappen]), ...Object.values(I.woorden).flat().filter(Boolean), ...Object.values(I.routes).flatMap((r) => [r.naam, r.wie, r.wat]), ...Object.values(I.contexten).flatMap((x) => [x.denk1, x.doet, x.vraag21, x.waarom21, x.extra5.model, ...x.opzoeken.map((o) => o[0])])];
   for (const z of zinnen) gelijk("tekst: " + z.slice(0, 50), bron.includes(plat(z)), true);
 } else console.log("(leerpad.md niet gevonden: tekstcontrole overgeslagen)");
 // Beeld op de nieuwskaart: zelfde Pukkelpopprijzen als in opdracht A

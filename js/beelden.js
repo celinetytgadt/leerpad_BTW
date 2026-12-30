@@ -8,15 +8,17 @@ function strook(prijs, tarief, { terug = false } = {}) {
   const b = Reken.btw(prijs, tarief), t = prijs + b, e = (c) => vet(euro(c));
   const rij = (g, r, m) => h("div", { class: "strook" }, h("div", { class: "vak g" }, g), h("div", { class: "is" }, "+"), h("div", { class: "vak r" }, r), h("div", { class: "is" }, "="), h("div", { class: "vak" }, m));
   return h("figure", {}, rij(vet("Prijs zonder btw = 100%"), vet(`Btw = ${tarief}%`), vet(`Prijs met btw = ${100 + tarief}%`)),
-    terug ? rij([`${euro(t)} ÷ ${100 + tarief} × 100 = `, e(prijs)], [`${euro(t)} − ${euro(prijs)} = `, e(b)], e(t))
-      : rij(e(prijs), [`${euro(prijs)} × ${tarief} ÷ 100 = `, e(b)], [`${euro(prijs)} + ${euro(b)} = `, e(t)]));
+    terug ? rij([`${euro(t)} / ${Reken.getal(100 + tarief)} = `, e(prijs)], [`${euro(t)} − ${euro(prijs)} = `, e(b)], e(t))
+      : rij(e(prijs), [`${euro(prijs)} * ${Reken.getal(tarief)} = `, e(b)], [`${euro(prijs)} + ${euro(b)} = `, e(t)]));
 }
-/* Dezelfde blokken, met een schuiver: verander het tarief en kijk wat er gebeurt. */
-function schuifStrook(prijs, tarief) {
-  const tarieven = [0, 6, 12, 21], doos = h("div", { "aria-live": "polite" }), uit = h("strong", {}), id = "schuif" + Math.random().toString(36).slice(2);
-  const teken = () => { const t = tarieven[inp.value]; uit.textContent = t + "%"; inp.setAttribute("aria-valuetext", t + "%"); const balk = h("div", { class: "verhouding", "aria-hidden": "true" }, h("div", { class: "vak g" }, "100%"), t > 0 && h("div", { class: "vak r", style: `flex-basis:${t}%` }, t + "%")); leeg(doos, balk, strook(prijs, t)); };
-  const inp = h("input", { type: "range", id, min: 0, max: 3, step: 1, oninput: () => teken() }); inp.value = tarieven.indexOf(tarief); teken();
-  return h("div", { "data-mag": "" }, h("label", { for: id, class: "schuif" }, "Verschuif het tarief: ", uit), inp, doos);
+/* Vul een bedrag in en zie per tarief het btw-bedrag en de prijs incl. btw. */
+function tariefVergelijker() {
+  const id = "vergelijk" + Math.random().toString(36).slice(2), rijen = h("tbody", { "aria-live": "polite" });
+  const teken = () => { const c = Reken.leesBedrag(inp.value), ok = c !== null && c >= 0; leeg(rijen, [0, 6, 12, 21].map((t) => { const b = ok && Reken.btw(c, t);
+    return h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", { class: "r" }, ok ? euro(c) + " " : "", `* ${Reken.getal(t)} = `, ok ? vet(euro(b)) : "…"), h("td", { class: "b" }, ok ? [`${euro(c)} + ${euro(b)} = `, vet(euro(c + b))] : "…")); })); };
+  const inp = h("input", { id, type: "text", class: "getal", inputmode: "decimal", autocomplete: "off", oninput: () => teken() }); teken();
+  return h("div", { "data-mag": "" }, h("div", { class: "veld vergelijkveld" }, h("label", { for: id }, "Bedrag excl. btw"), h("span", { class: "met" }, h("span", { "aria-hidden": "true" }, "€"), inp)),
+    h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Btw-tarief", "Btw-bedrag", "Prijs incl. btw"].map((x) => h("th", { scope: "col" }, x)))), rijen)));
 }
 /* Het geld in twee vakken: van de onderneming, en btw voor de overheid. */
 const tweeVakken = (wie, eigen, btw, noot) => h("div", { class: "tweevak" },
@@ -47,18 +49,12 @@ function btwReis(schakels, tot = 99) {
   return h("div", { "data-mag": "" }, h("h3", {}, "De btw op reis"), veld, zin, h("div", { class: "knoppen" }, knop));
 }
 const hoofd = (t) => t[0].toUpperCase() + t.slice(1);
-/* Een kasticket uit de supermarkt: per tarief het bedrag en de btw. */
-function voorbeeldTicket(regels) {
-  const r = Object.entries(regels).map(([t, e]) => [t, e, Reken.btw(e, Number(t))]);
-  return h("div", { class: "bon" }, h("strong", {}, "SUPERMARKT"), h("table", {}, h("thead", {}, h("tr", {}, ["Tarief", "Excl. btw", "Btw"].map((x) => h("th", {}, x)))), h("tbody", {}, r.map(([t, e, b]) => h("tr", {}, h("td", {}, t + "%"), h("td", {}, euro(e, true)), h("td", {}, euro(b, true)))))),
-    h("p", {}, "Totaal te betalen: ", vet(euro(r.reduce((s, [, e, b]) => s + e + b, 0), true))));
-}
 /* Formules onder elkaar: [naam, in woorden, met getallen] */
 const formule = (rijen) => h("table", { class: "formule" }, h("tbody", {}, rijen.map(([naam, woorden, getallen]) => h("tr", {}, h("th", { scope: "row" }, naam), h("td", {}, woorden && "= " + woorden), h("td", {}, "= ", rijk(getallen))))));
 
 const BEGRIP = { excl: "Bedrag excl. btw", maatstaf: "Maatstaf van heffing", btw: "Btw-bedrag", incl: "Bedrag incl. btw" };
 const FACTUURPLEK = { excl: "Totaal zonder btw", btw: "Btw", incl: "Te betalen" };
-/* Een berekening, altijd in dezelfde vorm: elke tussenstap op een eigen rij. regels = "Btw-bedrag = € 200 × 6 ÷ 100 = € 12".
+/* Een berekening, altijd in dezelfde vorm: elke tussenstap op een eigen rij. regels = "Btw-bedrag = € 200 * 0,06 = € 12".
    vakken[i] is een invulveld dat in de plaats komt van wat rechts staat. hulp[i] is het stuk van de berekening dat er al staat. */
 function schema(regels, vakken = [], hulp = []) {
   return h("div", { class: "schema" }, regels.map((r, i) => {

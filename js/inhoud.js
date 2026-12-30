@@ -95,13 +95,14 @@
   };
 
   /* Bijlage C */
+  const btwformule = "Btw-bedrag = prijs excl. btw * btw-tarief (bij 6% is dat * 0,06)";
   const plannen = {
-    1: { titel: "Toegevoegde waarde", goed: "Je haalde de aankoopprijs af van de verkoopprijs.", vraag: "Wat betaalt de klant, en wat betaalde de onderneming zelf?", stappen: ["Zoek wat de klant betaalt: de verkoopprijs.", "Zoek wat de onderneming zelf betaalde: de aankoopprijs.", "Verkoopprijs − aankoopprijs."] },
-    2: { titel: "Btw berekenen", goed: "Je telde de btw boven op de prijs.", vraag: "Welke prijs is hier 100%?", stappen: ["Zoek de prijs excl. btw.", "Btw-bedrag = prijs excl. btw × btw-tarief ÷ 100.", "Prijs incl. btw = prijs excl. btw + btw-bedrag."] },
-    3: { titel: "Terugrekenen", goed: "Je haalde de btw weer uit de prijs.", vraag: "Hoeveel procent is de prijs mét btw?", stappen: ["Zoek de prijs incl. btw.", "Prijs excl. btw = prijs incl. btw ÷ (100 + btw-tarief) × 100.", "Btw-bedrag = prijs incl. btw − prijs excl. btw."] },
-    4: { titel: "Factuur", goed: "Je weet welk bedrag waar hoort op een factuur.", vraag: "Op welk bedrag is de btw berekend?", stappen: ["Zoek het bedrag zonder btw. Dat is ook de maatstaf van heffing.", "Zoek het tarief (%) en het btw-bedrag (€).", "Tel op. Dat is het bedrag met btw."] },
-    5: { titel: "Doorstorten", goed: "Je haalde de betaalde btw af van de ontvangen btw.", vraag: "Van wie ontvangt deze onderneming btw? Aan wie betaalt deze onderneming btw?", stappen: ["Welke btw kreeg de onderneming van de klant?", "Welke btw betaalde de onderneming aan de leverancier?", "Ontvangen btw − betaalde btw."] },
-    6: { titel: "Kassa", goed: "Je volgde het geld in en uit de kassa.", vraag: "Welk deel van dit bedrag is btw?", stappen: ["Aankoop: haal het bedrag incl. btw af van het saldo.", "Verkoop: tel het bedrag incl. btw op bij het saldo.", "Btw naar overheid: haal ontvangen btw − betaalde btw af van het saldo."] },
+    1: { titel: "Toegevoegde waarde", vraag: "Wat betaalt de klant, en wat betaalde de onderneming zelf?", stappen: ["Zoek wat de klant betaalt: de verkoopprijs.", "Zoek wat de onderneming zelf betaalde: de aankoopprijs.", "Verkoopprijs − aankoopprijs."] },
+    2: { titel: "Btw berekenen", vraag: "Welke prijs is hier 100%?", stappen: ["Zoek de prijs excl. btw.", btwformule + ".", "Prijs incl. btw = prijs excl. btw + btw-bedrag."] },
+    3: { titel: "Terugrekenen", vraag: "Hoeveel procent is de prijs mét btw?", stappen: ["Zoek de prijs incl. btw.", "Prijs excl. btw = prijs incl. btw / (1 + btw-tarief). Bij 6% is dat / 1,06.", "Btw-bedrag = prijs incl. btw − prijs excl. btw."] },
+    4: { titel: "Factuur", vraag: "Op welk bedrag is de btw berekend?", stappen: ["Zoek het bedrag zonder btw. Dat is ook de maatstaf van heffing.", "Zoek het tarief (%) en het btw-bedrag (€).", "Tel op. Dat is het bedrag met btw."] },
+    5: { titel: "Doorstorten", vraag: "Van wie ontvangt deze onderneming btw? Aan wie betaalt deze onderneming btw?", stappen: ["Welke btw kreeg de onderneming van de klant?", "Welke btw betaalde de onderneming aan de leverancier?", "Ontvangen btw − betaalde btw."] },
+    6: { titel: "Kassa", vraag: "Welk deel van dit bedrag is btw?", stappen: ["Aankoop: haal het bedrag incl. btw af van het saldo.", "Verkoop: tel het bedrag incl. btw op bij het saldo.", "Btw naar overheid: haal ontvangen btw − betaalde btw af van het saldo."] },
   };
 
   /* Bijlage B */
@@ -154,11 +155,8 @@
     { les: 3, stap: "stap5b", kan: ["Ik volg de btw in mijn eigen nieuws, van de eerste onderneming tot bij mij"], zodat: "Zo weet ik wie de btw echt betaalt" },
     { les: 3, stap: "stap6", kan: ["Ik leg uit voor wie btw een kost is, en voor wie niet"], zodat: "Zo weet ik wie het voelt als een tarief verandert" },
   ];
-  /* Elke stap die klaar is, print een regel op "Mijn ticket". */
-  const ticket = {
-    stap1: "Ik weet waarom een brood meer kost dan bloem", stap2: "Ik reken btw uit", stap3: "Ik reken terug naar de prijs zonder btw", stap4: "Ik lees een factuur",
-    stap5: "Ik volg het geld", stap5b: "Ik weet wie de btw echt betaalt", stap6: "Ik weet van wie het geld in de kassa is", stap7: "Ik begrijp het nieuws over btw",
-  };
+  /* Elke stap die klaar is, zet haar doelen als regels op "Mijn ticket". Stap 7 heeft geen eigen doel, maar wel een regel. */
+  const ticket = [...doelen.flatMap((d) => d.kan.map((tekst) => ({ les: d.les, stap: d.stap, tekst }))), { les: 3, stap: "stap7", tekst: "Ik begrijp het nieuws over btw" }];
 
   const tarieven = [
     [0, "Enkele uitzonderingen", "Kranten en nieuwsweekbladen"],
@@ -179,11 +177,11 @@
     extra1: [
       { vraag: "Een pizzeria koopt ingrediënten voor € 30 en verkoopt de pizza’s voor € 80. Bereken de toegevoegde waarde.", verkoop: 8000, aankoop: 3000, was: "waren de ingrediënten" },
       { vraag: "Een juwelier koopt zilver voor € 60 en verkoopt ringen voor € 150. Bereken de toegevoegde waarde.", verkoop: 15000, aankoop: 6000, was: "was het zilver" }],
-    procent2: { prijs: 20000, tarieven: [10, 1, 6] },
+    procent2: { prijs: 20000, tarieven: [10, 1, 21] },
     start2: { vraag: "Hoeveel is 6% van € 400?", prijs: 40000, tarief: 6 },
     zoektarief2: { excl: 5000, incl: 5600, tarief: 12 },
     actie3: { incl: 12100, tarief: 21 },
-    ticket2: { 6: 1000, 21: 1000 },
+    ticket2: { excl: 1000, tarief: 12 },
     uitleg2: { prijs: 30000, tarief: 6 },
     start3: { vraag: "Een boek kost € 31,80 incl. 6% btw. Wat is de prijs excl. btw?", totaal: 3180, tarief: 6 },
     check2: [
@@ -219,5 +217,5 @@
     week: { sleutelhanger: 1210, betaald: 1000, ontvangen: 2500, factuur: [5000, 1050, 6050] },
   };
 
-  return { contexten, skateboard, skateverhaal, routes, plannen, woorden, niveaus, controle, quizniveaus, doelen, ticket, tarieven, samen };
+  return { contexten, skateboard, skateverhaal, routes, btwformule, plannen, woorden, niveaus, controle, quizniveaus, doelen, ticket, tarieven, samen };
 });
