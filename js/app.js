@@ -23,7 +23,7 @@ const GEDICHT = [
   ["Fouten zijn gratis, proef er gerust van.", "Straks ben jij het die een factuur lezen kan!"],
 ];
 const App = {
-  hoofd: null, hulpUit: false, focus: false,
+  hoofd: null, hulpUit: false,
   open: (o) => KIJK || S().klaar[o.id] || (o.id === "week" ? !!S().klaar.quiz : HOOFDPAD.slice(0, HOOFDPAD.indexOf(o)).every((x) => S().klaar[x.id])),
   ga(pad) { if (location.hash === "#/" + pad) App.teken(); else location.hash = "#/" + pad; },
   naar(id, scherm) { App.ga(`o/${id}` + (scherm == null ? "" : "/" + (typeof scherm === "number" ? deel(id).schermen()[scherm].id : scherm))); },
@@ -44,7 +44,6 @@ const App = {
     else if (soort === "lesklaar" && ["1", "2", "3"].includes(a) && (lesKlaar(Number(a)) || KIJK)) App.lesklaar(Number(a));
     else if (soort === "herhaal" && herhaalKeuzes[a] && herhaalGekozen(a).length) App.herhaal(Number(a));
     else App.start();
-    document.body.classList.toggle("focus", App.focus && !!o);
     App.balk();
     const doel = focus && m.querySelector(focus);
     if (doel) doel.focus({ preventScroll: true });
@@ -83,11 +82,10 @@ const App = {
     if (!snel) { while (i > 0 && !magNaar(i)) i--; S().scherm[o.id] = i; }
     S().plek = o.id; Werk.bewaar();
     const s = lijstje[i]; App.hulpUit = !!s.zonderHulp && !S().klaar[o.id];
-    const kop = h("div", { class: "voortgang" }), melding = h("p", { class: "melding", role: "status" });
+    const kop = h("div", { class: "voortgang klein" }), bollen = h("ol", { class: "stappen", "aria-label": "Schermen van dit onderdeel" }), melding = h("p", { class: "melding", role: "status" });
     const tekenKop = () => { const nu = o.schermen(), n = nu.length, j = nu.findIndex((x) => x.id === s.id), min = Math.max(1, Math.round((o.min * (n - j)) / n));
-      leeg(kop, h("div", { class: "voortgangrij" }, n > 1 && h("ol", { class: "stappen", "aria-label": "Schermen van dit onderdeel" }, nu.map((x, k) => h("li", {}, h("button", { type: "button", title: x.titel, "aria-label": `Scherm ${k + 1}: ${x.titel}`, disabled: !magNaar(k), "aria-current": k === j ? "step" : null, onclick: () => App.naar(o.id, x.id) }, k + 1)))),
-          h("span", {}, `nog ongeveer ${min} min`)),
-        h("p", { class: "soortkop" }, icoon(s.soort.toLowerCase()), vet(s.kop || s.soort))); };
+      leeg(kop, h("span", {}, vet(s.kop || s.soort), ` · nog ongeveer ${min} min`), o.snel && !S().klaar[o.id] && s.id !== "check" && maakKnop("tekstknop", () => App.naar(o.id, "snel"), "Ken je deze stap al? Test het meteen"));
+      leeg(bollen, nu.map((x, k) => h("li", {}, h("button", { type: "button", title: x.titel, "aria-label": `Scherm ${k + 1}: ${x.titel}`, disabled: !magNaar(k), "aria-current": k === j ? "step" : null, onclick: () => App.naar(o.id, x.id) }, k + 1)))); bollen.hidden = n < 2; };
     if (!snel) tekenKop();
     const inhoud = h("div", {}, !snel && i === 0 && App.doelballon(o), s.maak(snel));
     /* Volgende verschijnt pas als het scherm klaar is. Tot dan toont de andere knop wat er nog ontbreekt. */
@@ -105,7 +103,7 @@ const App = {
       const knop = [".knop:not(.tweede)", ".knop"].map((k) => [...inhoud.querySelectorAll(k)].find((x) => !x.disabled && x.checkVisibility() && !x.closest("[data-mag], details:not([open])"))).find(Boolean);
       melding.textContent = knop ? `Klik nog op “${knop.textContent}”. ${zin}` : zin; knop?.focus();
     };
-    const verder = maakKnop("knop", volgende, "Volgende"), help = maakKnop("knop tweede", wat, "Wat moet ik nog doen?");
+    const verder = maakKnop("knop", volgende, "Volgende"), help = maakKnop("tekstknop", wat, "Wat moet ik nog doen?");
     /* Bij de routekeuze gaat de leerling verder met de startknop van een route. */
     const tekenKnoppen = () => { const ok = af(); verder.hidden = !ok || !!s.kiestRoute; help.hidden = ok; };
     inhoud.addEventListener("voortgang", () => { if (snel) { if (S().klaar[o.id]) App.teken(".feedback"); return; } tekenKop(); melding.textContent = ""; tekenKnoppen(); });
@@ -114,13 +112,10 @@ const App = {
     const vorig = ONDERDELEN[ONDERDELEN.indexOf(o) - 1], begin = !snel && i === 0 && !S().klaar[o.id], nieuwDeel = begin && vorig?.les === o.les && !opTicket(vorig.id).length;
     /* "Als je iets niet weet" staat één keer onderaan, op schermen waar je dat ook kunt aanduiden. */
     const troost = s.soort !== "Test" && o.id !== "quiz" && inhoud.querySelector(".weetniet, input[value=weetniet]");
-    leeg(App.hoofd, h("div", { class: "boven" }, maakKnop("tekstknop", () => App.ga("pad"), "Naar het pad"), h("div", { class: "knoppen" },
-        o.snel && !snel && !S().klaar[o.id] && s.id !== "check" && maakKnop("knop tweede", () => App.naar(o.id, "snel"), "Ken je deze stap al? Test het meteen"),
-        h("button", { type: "button", class: "knop tweede focusknop", "aria-pressed": String(App.focus), title: "Verberg alles wat afleidt", onclick: (e) => { App.focus = !App.focus; document.body.classList.toggle("focus", App.focus); const b = e.currentTarget; b.setAttribute("aria-pressed", String(App.focus)); b.lastChild.textContent = App.focus ? "Stop focus" : "Focus"; } }, icoon("focus"), h("span", {}, App.focus ? "Stop focus" : "Focus")))),
-      nieuwDeel && h("p", { class: "nieuwdeelmelding" }, icoon("juist"), h("span", {}, `“${naamVan(vorig)}” is klaar. `, vet("Nu begint een nieuw deel."))),
-      h("h1", {}, naamVan(o)), !snel && kop, begin && o === eersteVan(o.les) && eerstHerhalen(o.les), App.hulpUit && h("p", { class: "zonderhulp" }, "Hier werk je even zonder hulp."), inhoud, troost && h("p", { class: "troost" }, "Als je iets niet weet, is dat oké. Je leert het hier in dit pad!"), melding,
-      snel && !S().klaar[o.id] ? h("div", { class: "navigatie" }, maakKnop("knop tweede", () => App.naar(o.id, lijstje[0].id), "Liever eerst de stap doorlopen"))
-        : h("div", { class: "navigatie" }, i > 0 ? maakKnop("knop tweede", () => App.naar(o.id, lijstje[i - 1].id), "Vorige") : h("span"), help, verder));
+    leeg(App.hoofd, nieuwDeel && h("p", { class: "nieuwdeelmelding" }, icoon("juist"), h("span", {}, `“${naamVan(vorig)}” is klaar. `, vet("Nu begint een nieuw deel."))),
+      h("div", { class: "boven" }, h("h1", {}, naamVan(o)), !snel && bollen), !snel && kop, begin && o === eersteVan(o.les) && eerstHerhalen(o.les), App.hulpUit && h("p", { class: "klein" }, "Hier werk je even zonder hulp."), inhoud, troost && h("p", { class: "klein" }, "Als je iets niet weet, is dat oké. Je leert het hier in dit pad!"), melding,
+      snel && !S().klaar[o.id] ? h("div", { class: "navigatie" }, maakKnop("tekstknop", () => App.naar(o.id, lijstje[0].id), "Liever eerst de stap doorlopen"))
+        : h("div", { class: "navigatie" }, i > 0 ? maakKnop("tekstknop", () => App.naar(o.id, lijstje[i - 1].id), "Vorige") : h("span"), help, verder));
     tekenKnoppen();
   },
 
@@ -140,7 +135,7 @@ const App = {
   },
 
   herhaal(les) {
-    leeg(App.hoofd, h("div", { class: "boven" }, maakKnop("tekstknop", () => App.ga("pad"), "Naar het pad")), h("h1", {}, "Herhalen"),
+    leeg(App.hoofd, h("h1", {}, "Herhalen"),
       herhaalGekozen(les).map(([k, naam]) => [h("h2", {}, naam), herhaalBlok(HERHAALSTAP[k], herhaalOefeningen(`herhaal${les}.${k}`, k))]),
       h("div", { class: "navigatie" }, h("span"), maakKnop("knop", () => { const o = eersteVan(les + 1); if (App.open(o)) App.naar(o.id); else App.verder(); }, "Volgende")));
   },

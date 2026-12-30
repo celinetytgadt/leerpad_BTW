@@ -321,11 +321,11 @@ function routekeuze(id, vorige) {
     h("div", { class: "andereroutes", "data-mag": "" }, p("Wil je een andere route volgen? Dit zijn je andere opties:"), ophogen && p("De vorige stap lukte met Samen op weg. Durf je nu **Met een duwtje**?"),
       Object.entries(Inhoud.routes).filter(([r]) => r !== tip).map(([r, x]) => h("div", { class: "routeoptie" }, p(`**${x.naam}:** ${x.wat.toLowerCase()}.`), maakKnop("knop tweede", () => start(r), "Start deze route")))));
 }
-/* Kleine balk om tijdens het oefenen van route te wisselen. */
+/* Tijdens het oefenen van route wisselen. Staat dichtgeklapt. */
 function routewissel(id) {
-  const n = uniek("wissel");
-  return h("fieldset", { class: "geenlees routewissel", "data-mag": "" }, h("legend", {}, "Jouw route (wisselen mag altijd)"), h("div", { class: "opties" }, Object.entries(Inhoud.routes).map(([r, x]) => h("label", { class: "optie" },
-    h("input", { type: "radio", name: n, value: r, checked: (S().route[id] || "samen") === r, onchange: () => { S().route[id] = r; Werk.bewaar(); App.teken(`input[value=${r}]`); } }), x.naam))));
+  const n = uniek("wissel"), nu = S().route[id] || "samen";
+  return h("details", { class: "geenlees routewissel", "data-mag": "" }, h("summary", {}, `Jouw route: ${Inhoud.routes[nu].naam}`), h("fieldset", {}, h("legend", { class: "gewoon" }, "Wisselen mag altijd."), h("div", { class: "opties" }, Object.entries(Inhoud.routes).map(([r, x]) => h("label", { class: "optie" },
+    h("input", { type: "radio", name: n, value: r, checked: nu === r, onchange: () => { S().route[id] = r; Werk.bewaar(); App.teken(".routewissel summary"); } }), x.naam)))));
 }
 
 /* ---------- Stapcheck: versie A, daarna B, daarna opnieuw met Samen op weg ---------- */
