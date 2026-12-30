@@ -154,11 +154,14 @@ Object.assign(nieuw.artikels.hotel, { filmpje: true, woorden: { a: "b" } }); nie
 const na = keur(nieuw);
 gelijk("instellingen: nieuwe velden", ["filmpje", "woorden"].map((k) => na.uit.artikels.hotel[k]), [true, { a: "b" }]);
 gelijk("instellingen: foute velden gemeld", [na.fout.length, na.uit.artikels.pukkelpop.luistertip, na.uit.terzake.link], [1, json.artikels.pukkelpop.luistertip, ""]);
-const werk = { formaat: "leerpad-btw", schema: 1, appVersie: "1.10.0", datum: "2026-12-01T10:00:00.000Z", context: "hotel", plek: "stap7", klaar: { start: true, stap1: true }, scherm: { start: 1, stap7: 1 },
+const werk120 = { formaat: "leerpad-btw", schema: 1, appVersie: "1.2.0", datum: "2026-12-01T10:00:00.000Z", context: "hotel", plek: "stap7", klaar: { start: true, stap1: true }, scherm: { start: 1, stap7: 1 },
   antw: { nieuws0: { v: "Een nacht", q: "Wat wordt er duurder, of zou er duurder worden?" }, "stap7.b1": { v: "Te veel tarieven", q: "Met welk probleem lacht deze sketch?" }, "stap6.zelf.vink": { v: "0,2", stil: true } },
-  oef: { "stap1.hotel": { v: { w: "60" }, n: 1, s: "juist" } }, toets: { "quiz.1": { v: { v: "0 6 12 21" }, uit: "juist" } }, check: { stap1: { v: {}, versie: 1, uit: "juist" } }, route: { stap1: "kracht" }, zeker: { "quiz.1": "zeker" }, herhaal: { les1: "btw" } };
-gelijk("werkbestand verliest niets", { ...kopie(U.Werk.keur(kopie(werk))), appVersie: "1.10.0" }, werk);
-gelijk("werkbestand met onbekend nieuws wordt geweigerd", U.Werk.keur({ ...kopie(werk), context: "frietjes" }), null);
+  oef: { "stap1.hotel": { v: { w: "60" }, n: 1, s: "juist" } }, toets: { "quiz.1": { v: { v: "0 6 12 21" }, uit: "juist" } }, check: { stap1: { v: {}, versie: 1, uit: "juist" } }, route: { stap1: "kracht" }, reden: { stap1: "zin" }, zeker: { "quiz.1": "zeker" }, herhaal: { les1: "btw" } };
+gelijk("werkbestand 1.2.0 verliest niets", { ...kopie(U.Werk.keur(kopie(werk120))), appVersie: "1.2.0" }, werk120);
+const friet = kopie(U.Werk.keur({ ...kopie(werk120), context: "frietjes" }));
+gelijk("werkbestand frietjes: enkel de start opnieuw", [friet.context, friet.plek, friet.klaar, friet.antw], [null, "start", { stap1: true }, werk120.antw]);
+const oud17 = kopie(U.Werk.keur({ ...kopie(werk120), appVersie: "1.7.0", klaar: { start: true, stap5: true } }));
+gelijk("werkbestand 1.7.0: stap 5 was 5a en 5b samen", oud17.klaar, { start: true, stap5: true, stap5b: true });
 
 // Taal: geen gedachtestreepjes in de teksten voor de leerling
 for (const b of ["js/inhoud.js", "js/stappen.js", "js/onderdelen.js", "js/beelden.js", "js/app.js", "js/ui.js", "js/instellingen.js", "instellingen.json"]) gelijk(b + ": geen gedachtestreepjes", /[\u2013\u2014]/.test(fs.readFileSync(path.join(map, b), "utf8")), false);

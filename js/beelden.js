@@ -5,11 +5,12 @@ const vet = (x) => h("strong", {}, x);
 const pijl = (tekst) => h("div", { class: "pijl" }, h("span", {}, tekst), h("i", { "aria-hidden": "true" }));
 
 /* Rij 1: tekst en procenten. Rij 2: dezelfde blokken met de berekening. */
-function strook(prijs, tarief) {
+function strook(prijs, tarief, { terug = false } = {}) {
   const b = Reken.btw(prijs, tarief), t = prijs + b, e = (c) => vet(euro(c));
   const rij = (g, r, m) => h("div", { class: "strook" }, h("div", { class: "vak g" }, g), h("div", { class: "is" }, "+"), h("div", { class: "vak r" }, r), h("div", { class: "is" }, "="), h("div", { class: "vak" }, m));
   return h("figure", {}, rij(vet("Prijs zonder btw = 100%"), vet(`Btw = ${tarief}%`), vet(`Prijs met btw = ${100 + tarief}%`)),
-    rij(e(prijs), [`${euro(prijs)} * ${Reken.getal(tarief)} = `, e(b)], [`${euro(prijs)} + ${euro(b)} = `, e(t)]));
+    terug ? rij([`${euro(t)} / ${Reken.getal(100 + tarief)} = `, e(prijs)], [`${euro(t)} − ${euro(prijs)} = `, e(b)], e(t))
+      : rij(e(prijs), [`${euro(prijs)} * ${Reken.getal(tarief)} = `, e(b)], [`${euro(prijs)} + ${euro(b)} = `, e(t)]));
 }
 /* Vul een bedrag in en zie per tarief het btw-bedrag en de prijs incl. btw. */
 function tariefVergelijker() {
@@ -49,8 +50,8 @@ function btwReis(schakels, tot = 99) {
   return h("div", { "data-mag": "" }, h("h3", {}, "De btw op reis"), veld, zin, h("div", { class: "knoppen" }, knop));
 }
 const hoofd = (t) => t[0].toUpperCase() + t.slice(1);
-/* Berekeningen onder elkaar: [naam, berekening] */
-const formule = (rijen) => h("table", { class: "formule" }, h("tbody", {}, rijen.map(([naam, som]) => h("tr", {}, h("th", { scope: "row" }, naam), h("td", {}, rijk(som))))));
+/* Formules onder elkaar: [naam, in woorden, met getallen] */
+const formule = (rijen) => h("table", { class: "formule" }, h("tbody", {}, rijen.map(([naam, woorden, getallen]) => h("tr", {}, h("th", { scope: "row" }, naam), h("td", {}, woorden && "= " + woorden), h("td", {}, "= ", rijk(getallen))))));
 
 const BEGRIP = { excl: "Bedrag excl. btw", maatstaf: "Maatstaf van heffing", btw: "Btw-bedrag", incl: "Bedrag incl. btw" };
 const FACTUURPLEK = { excl: "Totaal zonder btw", btw: "Btw", incl: "Te betalen" };
@@ -74,6 +75,7 @@ function factuur(f, { cel, naast } = {}) {
     f.lijn && h("div", { class: "lijn" }, h("span", {}, f.lijn), h("span", {}, euro(f.excl, true))),
     rij("excl", "g", "Totaal zonder btw"), rij("btw", "r", `Btw ${f.tarief}%`), rij("incl", "", "Te betalen"));
 }
+const factuurMetBlokken = (f) => [factuurMetUitleg(f), h("p", { class: "klein tussenkop" }, "Dezelfde bedragen in blokken:"), strook(f.excl, f.tarief)];
 const factuurMetUitleg = (f) => factuur(f, { naast: (k) => ({
   excl: ["← ", BEGRIP.excl, h("small", {}, "ook: maatstaf van heffing")], btw: ["← ", BEGRIP.btw], incl: ["← ", BEGRIP.incl] })[k] });
 
