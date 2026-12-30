@@ -22,9 +22,8 @@
       stap3: { zelf: 8960, extra: [13440, 22400] },
       factuur: { verkoper: "Linnenverhuurder", koper: "Hotel", lijn: "Huur van linnen", excl: 4000, tarief: 21 },
       keten: [{ naam: "Linnen\u00adfabri\u00adkant", wie: "de linnenfabrikant", tarief: 21, verkoop: 2000 }, { naam: "Linnen\u00adver\u00adhuur\u00adder", wie: "de linnenverhuurder", tarief: 21, verkoop: 4000 }, { naam: "Hotel", wie: "het hotel", tarief: 12, verkoop: 10000 }],
-      kassa: { koop: "Huur linnen", verkoop: "Verkoop overnach\u00adting", doet: ["huurt linnen", "verkoopt een overnachting"] },
       ketenTitel: "Hotel: 1 nacht",
-      extra5: { vraag: "De laatste schakel stort minder door dan haar tarief maal haar toegevoegde waarde. Hoe komt dat?", model: "Ze betaalde 21% op haar aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
+      extra5: { vraag: "Het hotel voegt de meeste waarde toe, maar stort de minste btw door. Hoe komt dat?", model: "Het hotel betaalde 21% btw op de aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
       vraag21: "Waarom staat er 21% op de factuur van de linnenverhuurder, terwijl de klant van het hotel een ander tarief betaalt?",
       waarom21: "Het tarief hangt af van wat er verkocht wordt. Hier is dat de huur van linnen, geen overnachting.",
       onderneming: "het hotel",
@@ -45,9 +44,8 @@
       stap3: { zelf: 7420, extra: [15900, 21200] },
       factuur: { verkoper: "Verhuurder van geluidsinstallaties", koper: "Festivalorganisator", lijn: "Huur van een geluidsinstallatie", excl: 2000, tarief: 21 },
       keten: [{ naam: "Luid\u00adspreker\u00adfabri\u00adkant", wie: "de luidsprekerfabrikant", tarief: 21, verkoop: 1000 }, { naam: "Ver\u00adhuur\u00adder geluid", wie: "de verhuurder geluid", tarief: 21, verkoop: 2000 }, { naam: "Festival\u00adorgani\u00adsator", wie: "de festivalorganisator", tarief: 6, verkoop: 10000 }],
-      kassa: { koop: "Huur geluids\u00adinstal\u00adlatie", verkoop: "Verkoop ticket", doet: ["huurt een geluidsinstallatie", "verkoopt een festivalticket"] },
       ketenTitel: "Pukkelpop: 1 ticket",
-      extra5: { vraag: "De laatste schakel stort minder door dan haar tarief maal haar toegevoegde waarde. Hoe komt dat?", model: "Ze betaalde 21% op haar aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
+      extra5: { vraag: "De festivalorganisator voegt de meeste waarde toe, maar stort de minste btw door. Hoe komt dat?", model: "De festivalorganisator betaalde 21% btw op de aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
       vraag21: "Waarom staat er 21% op de factuur van de verhuurder van geluidsinstallaties, terwijl de klant van het festival een ander tarief betaalt?",
       waarom21: "Het tarief hangt af van wat er verkocht wordt. Hier is dat de huur van een geluidsinstallatie, geen ticket.",
       onderneming: "de festivalorganisator",
@@ -68,7 +66,6 @@
       stap3: { zelf: 7260, extra: [9680, 3630] },
       factuur: { verkoper: "Groothandel in games", koper: "Gamewinkel", lijn: "1 game", excl: 4000, tarief: 21 },
       keten: [{ naam: "Game\u00adstudio", wie: "de gamestudio", tarief: 21, verkoop: 3000 }, { naam: "Groot\u00adhandel", wie: "de groothandel", tarief: 21, verkoop: 4000 }, { naam: "Game\u00adwinkel", wie: "de gamewinkel", tarief: 21, verkoop: 6000 }],
-      kassa: { koop: "Aankoop game", verkoop: "Verkoop game", doet: ["koopt een game", "verkoopt een game"] },
       ketenTitel: "Game: 1 stuk",
       extra5: { vraag: "Elke schakel stort hier precies 21% van de eigen toegevoegde waarde door. Hoe komt dat?", model: "Elke schakel koopt en verkoopt aan hetzelfde tarief, 21%. Zijn de tarieven verschillend, dan klopt dat niet meer per schakel." },
       vraag21: "Op de factuur van de groothandel staat 21%. Jij betaalt ook 21% als je de game koopt. Is dat toeval?",
@@ -83,7 +80,7 @@
   /* Het voorbeeld voor iedereen in stap 5. De houthakker betaalt niets voor het hout. */
   const skateboard = [{ naam: "Hout\u00adhakker", wie: "de houthakker", tarief: 21, verkoop: 2000 }, { naam: "Fabri\u00adkant", wie: "de fabrikant", tarief: 21, verkoop: 5000 }, { naam: "Winkel", wie: "de winkel", tarief: 21, verkoop: 10000 }];
   const skateverhaal = {
-    intro: "We volgen het pad van een skateboard: van het hout in een bos tot jij het in de winkel koopt.",
+    intro: "We doorlopen alle stappen van grondstof tot consument door het geld te volgen. Stel dat iedereen start met € 200 in de kassa of portefeuille.",
     schakels: ["**De houthakker** heeft een bos vol hout. De houthakker betaalt niets voor dat hout.", "**De fabrikant** koopt het hout van de houthakker voor € 20 excl. btw en maakt er een skateboard van.", "**De winkel** koopt het skateboard van de fabrikant voor € 50 excl. btw en verkoopt het aan consumenten zoals jij.", "**Jij** koopt het skateboard van de winkel voor € 100 excl. btw."],
     tarief: "Het btw-tarief is 21%. We doen alsof dit de enige aankopen zijn.",
   };
@@ -152,11 +149,11 @@
     { les: 2, stap: "stap3", kan: ["Ik reken terug van een prijs met btw naar een prijs zonder btw"], zodat: "Zo zie ik of de rekening echt klopt" },
     { les: 2, stap: "stap4", kan: ["Ik leg op een factuur de verschillende bedragen uit"], zodat: "Zo kan ik straks zelf facturen verwerken" },
     { les: 2, stap: "stap5", kan: ["Ik bereken hoeveel btw een onderneming doorstort"], zodat: "Zo weet ik waar het geld naartoe gaat" },
-    { les: 3, stap: "stap5b", kan: ["Ik volg de btw in mijn eigen nieuws, van de eerste onderneming tot bij mij"], zodat: "Zo weet ik wie de btw echt betaalt" },
-    { les: 3, stap: "stap6", kan: ["Ik leg uit voor wie btw een kost is, en voor wie niet"], zodat: "Zo weet ik wie het voelt als een tarief verandert" },
+    { les: 2, stap: "stap5b", kan: ["Ik volg de btw in mijn eigen nieuws, van de eerste onderneming tot bij mij"], zodat: "Zo weet ik wie de btw echt betaalt" },
+    { les: 2, stap: "stap6", kan: ["Ik leg uit voor wie btw een kost is, en voor wie niet"], zodat: "Zo weet ik wie het voelt als een tarief verandert" },
   ];
   /* Elke stap die klaar is, zet haar doelen als regels op "Mijn ticket". Stap 7 heeft geen eigen doel, maar wel een regel. */
-  const ticket = [...doelen.flatMap((d) => d.kan.map((tekst) => ({ les: d.les, stap: d.stap, tekst }))), { les: 3, stap: "stap7", tekst: "Ik begrijp het nieuws over btw" }];
+  const ticket = [...doelen.flatMap((d) => d.kan.map((tekst) => ({ les: d.les, stap: d.stap, tekst }))), { les: 2, stap: "stap7", tekst: "Ik begrijp het nieuws over btw" }];
 
   const tarieven = [
     [0, "Enkele uitzonderingen", "Kranten en nieuwsweekbladen"],
@@ -204,15 +201,8 @@
     check5: [
       { vraag: "Een bakker betaalt € 6 btw bij de aankoop en ontvangt € 15 btw van klanten.", door: "Hoeveel stort de bakker door?", droeg: "Wie betaalde die € 15 btw echt?", ontvangen: 1500, betaald: 600, wie: "de bakker" },
       { vraag: "Een kledingwinkel betaalt € 12,60 btw bij de aankoop en ontvangt € 21 btw van klanten.", door: "Hoeveel stort de winkel door?", droeg: "Wie betaalde die € 21 btw echt?", ontvangen: 2100, betaald: 1260, wie: "de kledingwinkel" }],
-    extra5: [
-      { vraag: "Een kapsalon betaalt € 8 btw en ontvangt € 20 btw. Hoeveel btw stort de kapsalon door?", ontvangen: 2000, betaald: 800, wie: "de kapsalon" },
-      { vraag: "Een speelgoedwinkel betaalt € 25 btw en ontvangt € 60 btw. Hoeveel btw stort de winkel door?", ontvangen: 6000, betaald: 2500, wie: "de speelgoedwinkel" }],
-    start6: { vraag: "Een onderneming verkoopt iets voor € 100 + € 21 btw. Ze kocht er niets voor aan. Hoeveel van die € 121 is echt van de onderneming? En waarom?", antwoord: 10000,
-      waarom: ["Omdat btw een kost is voor de onderneming.", "Omdat ze de btw nog moet doorstorten naar de overheid.", "Omdat de klant de btw later terugkrijgt."], juist: 1 },
-    kassastart: { voorbeeld: 20000, eigen: 10000 },
     lamp: { prijs: 7000, tarief: 21 },
     fris2: { verkoop: 10000, aankoop: 4500, jas: 5000 },
-    fris3: { totaal: 6050, factuur: [8000, 1680, 9680] },
     fiets: { aankoop: 20000, verkoop: 30000, tarief: 21, helm: 3630, kassa: 50000 },
     week: { sleutelhanger: 1210, betaald: 1000, ontvangen: 2500, factuur: [5000, 1050, 6050] },
   };

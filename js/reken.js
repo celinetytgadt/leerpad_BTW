@@ -96,16 +96,6 @@
     return { rijen, waarde: som("waarde"), door: som("door"), laatste: vorige };
   }
 
-  /* De vier momenten in de kassa van één schakel. */
-  function kassa(start, r) {
-    return [
-      { eigen: start, potje: 0 },
-      { eigen: start - r.aExcl, potje: -r.aBtw },
-      { eigen: start - r.aExcl + r.vExcl, potje: r.vBtw - r.aBtw },
-      { eigen: start + r.waarde, potje: 0 },
-    ].map((m) => ({ ...m, samen: m.eigen + m.potje }));
-  }
-
   /* Rekenmachine: + − × ÷ en haakjes, zonder eval. Geeft een getal of null. */
   function bereken(tekst) {
     const t = String(tekst).replace(/\s|€/g, "").replace(/,/g, ".").replace(/[×x]/g, "*").replace(/[÷:]/g, "/").replace(/−/g, "-");
@@ -124,5 +114,5 @@
     try { const v = som(); return i === t.length && Number.isFinite(v) ? Number(v.toPrecision(12)) : null; } catch { return null; }
   }
 
-  return { btw, incl, excl, euro, getal, leesBedrag, zijnVierTarieven, fouten, keten, kassa, bereken };
+  return { btw, incl, excl, euro, getal, leesBedrag, zijnVierTarieven, fouten, keten, bereken };
 });

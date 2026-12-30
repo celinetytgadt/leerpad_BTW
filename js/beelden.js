@@ -1,8 +1,6 @@
 /* Schema's en tabellen in HTML, zodat de bedragen kunnen wisselen. */
 "use strict";
 const vet = (x) => h("strong", {}, x);
-/* Een rode pijl naar links, met een btw-bedrag erboven. */
-const pijl = (tekst) => h("div", { class: "pijl" }, h("span", {}, tekst), h("i", { "aria-hidden": "true" }));
 
 /* Rij 1: tekst en procenten. Rij 2: dezelfde blokken met de berekening. */
 function strook(prijs, tarief) {
@@ -24,29 +22,24 @@ function tariefVergelijker() {
 const tweeVakken = (wie, eigen, btw, noot) => h("div", { class: "tweevak" },
   h("div", { class: "vak g" }, h("span", {}, `Van ${wie}`), h("strong", { class: "groot" }, eigen)),
   h("div", { class: "vak r" }, h("span", {}, "Btw: voor de overheid"), h("strong", { class: "groot" }, btw), noot && h("small", {}, noot)));
-/* Eén schakel tegelijk: [naam, "klaar" | "nu" | "straks", inhoud] */
-const schakelvakken = (vakken) => h("div", { class: "schakels" }, vakken.map(([naam, stand, inhoud]) => h("div", { class: "schakel " + stand }, h("strong", {}, naam), [inhoud].flat().map((x) => (typeof x === "string" ? h("span", {}, rijk(x)) : x)))));
-/* De btw op reis: bij elke klik schuift een btw-bedrag van de ene naar de andere. tot = na hoeveel stappen het stopt. */
-function btwReis(schakels, tot = 99) {
-  const { rijen } = Reken.keten(schakels), wie = [...schakels.map((s) => s.wie), "jij"], stappen = rijen.flatMap((r, i) => [
-    { van: i + 1, naar: i, bedrag: r.vBtw, zin: `${wie[i + 1] === "jij" ? "Jij betaalt" : hoofd(wie[i + 1]) + " betaalt"} ${euro(r.vBtw)} btw aan ${wie[i]}.` },
-    { van: i, naar: "o", bedrag: r.door, zin: `${hoofd(wie[i])} stort ${i ? `het verschil door: ${euro(r.vBtw)} − ${euro(r.aBtw)} = ${euro(r.door)}` : euro(r.door) + " door"}.` }]).slice(0, tot);
-  const pot = Object.fromEntries([...wie.map((_, i) => [i, 0]), ["o", 0]]), vakken = {}, bedragen = {};
-  const vak = (k, naam, klas) => (vakken[k] = h("div", { class: klas }, h("strong", {}, naam), h("span", {}, "btw: ", bedragen[k] = h("b", {}, euro(0)))));
-  const zin = h("p", { role: "status" }, "Klik op de knop en volg de btw."), veld = h("div", { class: "reisveld" }); let n = 0;
-  const zet = () => { for (const k in pot) bedragen[k].textContent = euro(pot[k]); };
-  const knop = maakKnop("knop tweede", () => {
-    if (n >= stappen.length) { n = 0; for (const k in pot) pot[k] = 0; zet(); zin.textContent = "Klik op de knop en volg de btw."; knop.textContent = "Verstuur de btw"; return; }
-    const s = stappen[n++], a = vakken[s.van].getBoundingClientRect(), b = vakken[s.naar].getBoundingClientRect(), v = veld.getBoundingClientRect();
-    pot[s.van] -= s.bedrag; pot[s.naar] += s.bedrag; zet(); zin.textContent = `${n} van ${stappen.length}. ${s.zin}`;
-    if (n >= stappen.length) knop.textContent = "Begin opnieuw";
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const munt = h("span", { class: "munt", "aria-hidden": "true" }, euro(s.bedrag)); veld.append(munt);
-    const punt = (r) => `translate(${r.left - v.left + r.width / 2}px, ${r.top - v.top + r.height / 2}px) translate(-50%, -50%)`;
-    munt.animate([{ transform: punt(a) }, { transform: punt(b) }], { duration: 1100, easing: "ease-in-out", fill: "forwards" }).finished.then(() => munt.remove(), () => munt.remove());
-  }, "Verstuur de btw");
-  veld.append(h("div", { class: "reis" }, wie.map((w, i) => vak(i, w === "jij" ? "Jij" : schakels[i].naam, "vak w"))), vak("o", "De overheid", "vak r overheid"));
-  return h("div", { "data-mag": "" }, h("h3", {}, "De btw op reis"), veld, zin, h("div", { class: "knoppen" }, knop));
+/* De zes betalingen van een bedrijfskolom: elke verkoop, en daarna de btw naar de overheid. */
+const betalingen = (schakels) => Reken.keten(schakels).rijen.flatMap((r, i) => [{ van: i + 1, naar: i, bedrag: r.vIncl, btw: r.vBtw, r }, { van: i, naar: "o", bedrag: r.door, btw: r.door, r }]);
+/* Elke schakel met een kassa. n = hoeveel betalingen er al gebeurd zijn. nu = de betaling waar de leerling mee bezig is. vers = net juist: enkel dan beweegt het bedrag.
+   Alles staat er ook zonder beweging: op pc's waar Windows animaties uitzet, ziet de leerling dezelfde pijl en dezelfde bedragen. */
+function kassaBord(schakels, n, nu = null, vers = false) {
+  const alle = betalingen(schakels), wie = [...schakels.map((s) => s.naam), "Jij"], start = 20000, b = nu === null ? null : alle[nu], af = nu !== null && n > nu;
+  const regel = (teken, bedrag, klein, klas) => h("li", { class: klas }, h("b", {}, teken + " " + bedrag), h("small", {}, klein));
+  const vak = (naam, i) => {
+    const mee = alle.slice(0, n).map((x, k) => ({ ...x, k })).filter((x) => x.van === i || x.naar === i), saldo = mee.reduce((t, x) => t + (x.naar === i ? x.bedrag : -x.bedrag), start), bezig = b && (b.van === i || b.naar === i);
+    return h("div", { class: "kassa" + (bezig ? " nu" : "") }, tekening(i === schakels.length ? "portemonnee" : "kassa"), h("strong", {}, naam), h("span", { class: "saldo" + (bezig && af ? " anders" : "") }, euro(saldo)),
+      h("ul", {}, h("li", { class: "begin" }, h("small", {}, "start: " + euro(start))),
+        mee.map((x) => regel(x.naar === i ? "+" : "−", euro(x.bedrag), x.naar === "o" ? [h("em", {}, "btw"), " naar de overheid"] : ["waarvan btw ", h("em", {}, euro(x.btw))], x.k === nu ? "laatste" : "")),
+        bezig && !af && regel(b.naar === i ? "+" : "−", "€ …", b.naar === "o" ? "btw naar de overheid" : "waarvan btw …", "laatste")));
+  };
+  const pijl = b && h("div", { class: "geldpijl " + (b.naar === "o" ? "neer" : "links") + (vers ? " vers" : ""), style: `grid-column:${b.naar === "o" ? b.van + 1 : `${b.naar + 1} / span 2`}` }, h("span", {}, af ? euro(b.bedrag) : "€ …"));
+  const gestort = alle.slice(0, n).filter((x) => x.naar === "o"), som = gestort.reduce((t, x) => t + x.bedrag, 0);
+  return h("div", { class: "kassabord" }, b?.naar !== "o" && pijl, wie.map(vak), b?.naar === "o" && pijl,
+    h("div", { class: "staat" + (b?.naar === "o" ? " nu" : "") }, tekening("overheid"), h("strong", {}, "De overheid"), h("span", {}, gestort.length > 1 && gestort.map((x) => euro(x.bedrag)).join(" + ") + " = ", h("b", { class: b?.naar === "o" && af ? "anders" : "" }, euro(som)))));
 }
 const hoofd = (t) => t[0].toUpperCase() + t.slice(1);
 /* Berekeningen onder elkaar: [naam, berekening] */
@@ -76,67 +69,6 @@ function factuur(f, { cel, naast } = {}) {
 }
 const factuurMetUitleg = (f) => factuur(f, { naast: (k) => ({
   excl: ["← ", BEGRIP.excl, h("small", {}, "ook: maatstaf van heffing")], btw: ["← ", BEGRIP.btw], incl: ["← ", BEGRIP.incl] })[k] });
-
-/* Tekening: de weg van de btw, van de eerste schakel tot de consument. */
-function btwWeg(titel, schakels) {
-  const { rijen, door, laatste } = Reken.keten(schakels);
-  return h("figure", {}, h("figcaption", {}, titel),
-    h("div", { class: "kolom" },
-      rijen.map((r, i) => [h("div", { class: "vak w naamvak" }, r.naam),
-        h("div", { class: "vak onder r", style: `grid-column:${2 * i + 1}` }, h("div", {}, "stort door:"), h("div", {}, i > 0 && `${euro(r.vBtw)} − ${euro(r.aBtw)} = `, vet(euro(r.door)))),
-        pijl(euro(r.vBtw))]),
-      h("div", { class: "vak w naamvak" }, "Jij"),
-      h("div", { class: "vak onder r", style: "grid-column:7" }, h("div", {}, "betaalt"), vet(euro(laatste.vBtw)))),
-    h("div", { class: "totaalbalk" }, "Naar de overheid: ", rijen.map((r) => euro(r.door)).join(" + ") + " = ", vet(euro(door))));
-}
-
-/* De tabel van de bedrijfskolom: elke schakel is een kolom, met de consument als laatste. */
-const KETENRIJEN = [["vExcl", "verkoop", "Verkoop\u00adprijs", "excl. btw", "g"], ["vBtw", "verkoop", "Btw op verkoop", "", "r"], ["vIncl", "verkoop", "Totale verkoop\u00adprijs", "incl. btw", "b"],
-  ["aExcl", "aankoop", "Aankoop\u00adprijs", "excl. btw", "g"], ["aBtw", "aankoop", "Btw op aankoop", "", "r"], ["aIncl", "aankoop", "Totale aankoop\u00adprijs", "incl. btw", "b"],
-  ["waarde", "resultaat", "Toege\u00advoegde waarde", "", "g"], ["door", "resultaat", "Btw naar overheid", "", "r"]];
-/* Elke schakel, dan de consument, dan het totaal. aTarief = het tarief van wie aan deze schakel verkoopt. */
-function ketenKolommen(schakels) {
-  const { rijen, laatste: l, waarde, door } = Reken.keten(schakels);
-  return [...rijen.map((r, i) => ({ ...r, aTarief: rijen[i - 1]?.tarief })), { naam: "Jij", jij: true, aExcl: l.vExcl, aBtw: l.vBtw, aIncl: l.vIncl, aTarief: l.tarief }, { naam: "Totaal", totaal: true, waarde, door }];
-}
-/* delen = welke rijen er al staan. cel(k, i) mag een invulveld teruggeven, of "" voor een leeg vak. Het totaal komt er samen met de onderste twee rijen bij.
-   Het tarief staat bij elk btw-bedrag: bij aankoop en verkoop kan het verschillen. */
-function ketenTabel(titel, schakels, { delen = ["verkoop", "aankoop", "resultaat"], cel = () => null } = {}) {
-  const kol = ketenKolommen(schakels).filter((s) => !s.totaal || delen.includes("resultaat"));
-  const el = h("div", { class: "tabel", tabindex: "0", role: "region", "aria-label": "Tabel " + titel }, h("table", { class: "bedragen keten" + (kol.length > 4 ? " metTotaal" : "") },
-    h("thead", {}, h("tr", {}, h("td"), kol.map((s) => h("th", { scope: "col" }, s.naam, s.jij && h("small", {}, "= consu\u00adment"))))),
-    h("tbody", {}, KETENRIJEN.filter((r) => delen.includes(r[1])).map(([k, deel, naam, klein, klas], n, alle) => h("tr", { class: n && alle[n - 1][1] !== deel ? "nieuwdeel" : "" },
-      h("th", { scope: "row" }, naam, klein && h("small", {}, klein)),
-      kol.map((s, i) => { const c = s[k] === undefined ? "−" : cel(k, i), pct = s[k] === undefined ? null : { vBtw: s.tarief, aBtw: s.aTarief }[k]; return h("td", { class: klas, "data-kol": i }, pct && h("span", { class: "pct" }, pct + "%"), c == null ? euro(s[k]) : c); }))))));
-  el.addEventListener("keydown", (e) => tabOmlaag(el, e));
-  return el;
-}
-/* Tab gaat in deze tabel eerst naar beneden in de kolom, daarna naar de volgende kolom. */
-function tabOmlaag(el, e) {
-  if (e.key !== "Tab" || !e.target.matches("td input")) return;
-  const dom = [...el.querySelectorAll("td input:not(:disabled)")], kolom = (x) => Number(x.closest("td").dataset.kol), rij = [...dom].sort((a, b) => kolom(a) - kolom(b));
-  const naar = rij[rij.indexOf(e.target) + (e.shiftKey ? -1 : 1)];
-  if (naar) { e.preventDefault(); naar.focus(); naar.select(); } else (e.shiftKey ? dom[0] : dom.at(-1)).focus();
-}
-
-/* De kassa als tabel: elke gebeurtenis is een rij. */
-const metTeken = (cent) => (cent > 0 ? "+\u00a0" : "") + euro(cent);
-const KASSAKOLOMMEN = [["excl", "Bedrag excl. btw", "g"], ["btw", "Btw-bedrag", "r"], ["incl", "Bedrag incl. btw", "b"], ["saldo", "Nieuw saldo", ""]];
-function kassaRijen(start, r, koop, verkoop) {
-  const [a, b, c, d] = Reken.kassa(start, r).map((m) => m.samen);
-  return [{ naam: "1. Start\u00adbedrag", saldo: a }, { naam: "2. " + koop, excl: -r.aExcl, btw: -r.aBtw, incl: -r.aIncl, saldo: b },
-    { naam: "3. " + verkoop, excl: r.vExcl, btw: r.vBtw, incl: r.vIncl, saldo: c }, { naam: "4. Btw naar overheid", btw: -r.door, saldo: d }];
-}
-/* cel(k, i) mag een invulveld teruggeven. Het plus- of minteken staat er dan al voor. */
-function kassaTabel(rijen, cel = () => null) {
-  return h("div", { class: "tabel", tabindex: "0", role: "region", "aria-label": "Tabel van de kassa" }, h("table", { class: "bedragen keten kassatabel" },
-    h("thead", {}, h("tr", {}, h("th", { scope: "col" }, "Gebeur\u00adtenis"), KASSAKOLOMMEN.map(([, naam]) => h("th", { scope: "col" }, naam)))),
-    h("tbody", {}, rijen.map((rij, i) => h("tr", {}, h("th", { scope: "row" }, rij.naam), KASSAKOLOMMEN.map(([k, , klas]) => {
-      if (rij[k] === undefined) return h("td", { class: klas });
-      const veld = cel(k, i);
-      return h("td", { class: klas }, veld ? h("span", { class: "metteken" }, k !== "saldo" && h("span", {}, rij[k] < 0 ? "−" : "+"), veld) : k === "saldo" ? vet(euro(rij[k])) : metTeken(rij[k]));
-    }))))));
-}
 
 function tariefTabel() {
   return h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Tarief", "Voor", "Voorbeelden"].map((t) => h("th", {}, t)))),

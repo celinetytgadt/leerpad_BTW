@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "1.11.0";
+const VERSIE = "1.13.0";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */

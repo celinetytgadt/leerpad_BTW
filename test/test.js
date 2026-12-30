@@ -22,18 +22,15 @@ const verwacht = {
   hotel: { waarde: 60, tarief: 12,
     s2: { voorbeeld: [100, 12, 112], half: [200, 24, 224], zelf: [150, 18, 168], e1: [90, 10.8, 100.8], e2: [250, 30, 280] },
     s3: [89.6, 80, 9.6, 134.4, 120, 224, 200], fact: [40, 21, 8.4, 48.4],
-    keten: [[0, 0, 0, 20, 4.2, 24.2, 20, 4.2], [20, 4.2, 24.2, 40, 8.4, 48.4, 20, 4.2], [40, 8.4, 48.4, 100, 12, 112, 60, 3.6]], tot: [100, 12],
-    kassa: [[100, 100, 0], [51.6, 60, -8.4], [163.6, 160, 3.6], [160, 160, 0]] },
+    keten: [[0, 0, 0, 20, 4.2, 24.2, 20, 4.2], [20, 4.2, 24.2, 40, 8.4, 48.4, 20, 4.2], [40, 8.4, 48.4, 100, 12, 112, 60, 3.6]], tot: [100, 12] },
   pukkelpop: { waarde: 80, tarief: 6,
     s2: { voorbeeld: [100, 6, 106], half: [110, 6.6, 116.6], zelf: [120, 7.2, 127.2], e1: [130, 7.8, 137.8], e2: [140, 8.4, 148.4] },
     s3: [74.2, 70, 4.2, 159, 150, 212, 200], fact: [20, 21, 4.2, 24.2],
-    keten: [[0, 0, 0, 10, 2.1, 12.1, 10, 2.1], [10, 2.1, 12.1, 20, 4.2, 24.2, 10, 2.1], [20, 4.2, 24.2, 100, 6, 106, 80, 1.8]], tot: [100, 6],
-    kassa: [[100, 100, 0], [75.8, 80, -4.2], [181.8, 180, 1.8], [180, 180, 0]] },
+    keten: [[0, 0, 0, 10, 2.1, 12.1, 10, 2.1], [10, 2.1, 12.1, 20, 4.2, 24.2, 10, 2.1], [20, 4.2, 24.2, 100, 6, 106, 80, 1.8]], tot: [100, 6] },
   game: { waarde: 20, tarief: 21,
     s2: { voorbeeld: [30, 6.3, 36.3], half: [50, 10.5, 60.5], zelf: [40, 8.4, 48.4], e1: [70, 14.7, 84.7], e2: [20, 4.2, 24.2] },
     s3: [72.6, 60, 12.6, 96.8, 80, 36.3, 30], fact: [40, 21, 8.4, 48.4],
-    keten: [[0, 0, 0, 30, 6.3, 36.3, 30, 6.3], [30, 6.3, 36.3, 40, 8.4, 48.4, 10, 2.1], [40, 8.4, 48.4, 60, 12.6, 72.6, 20, 4.2]], tot: [60, 12.6],
-    kassa: [[100, 100, 0], [51.6, 60, -8.4], [124.2, 120, 4.2], [120, 120, 0]] },
+    keten: [[0, 0, 0, 30, 6.3, 36.3, 30, 6.3], [30, 6.3, 36.3, 40, 8.4, 48.4, 10, 2.1], [40, 8.4, 48.4, 60, 12.6, 72.6, 20, 4.2]], tot: [60, 12.6] },
 };
 gelijk("elke context wordt nagerekend", Object.keys(I.contexten).sort(), Object.keys(verwacht).sort());
 const rij = (r) => [r.aExcl, r.aBtw, r.aIncl, r.vExcl, r.vBtw, r.vIncl, r.waarde, r.door];
@@ -51,7 +48,7 @@ for (const [id, v] of Object.entries(verwacht)) {
   gelijk(id + " keten", k.rijen.map(rij), v.keten.map((r) => r.map(c)));
   gelijk(id + " totalen", [k.waarde, k.door], v.tot.map(c));
   gelijk(id + " totaal = consument", [k.waarde, k.door], [k.laatste.vExcl, k.laatste.vBtw]);
-  gelijk(id + " kassa", R.kassa(S.kassastart.eigen, k.laatste).map((m) => [m.samen, m.eigen, m.potje]), v.kassa.map((r) => r.map(c)));
+  gelijk(id + " kassa van € 200 naar € 200 + toegevoegde waarde", 20000 - k.laatste.aIncl + k.laatste.vIncl - k.laatste.door, 20000 + c(v.waarde));
   gelijk(id + " extra in kassa = waarde", k.laatste.waarde, c(v.waarde));
   gelijk(id + " keten sluit aan op stap 1 en factuur", [k.laatste.vExcl, k.laatste.aExcl], [x.stap1.verkoop, x.stap1.aankoop]);
   gelijk(id + " keten sluit aan op factuur", [k.laatste.aExcl, k.laatste.aBtw], [f.excl, R.btw(f.excl, f.tarief)]);
@@ -70,7 +67,7 @@ gelijk("gok: btw in een dagticket", 13400 - R.excl(13400, 6), c(7.58));
 gelijk("procenten opfrissen", S.procent2.tarieven.map((x) => R.btw(S.procent2.prijs, x)), [20, 2, 42].map(c));
 gelijk("voorbeeldticket", [R.btw(S.ticket2.excl, S.ticket2.tarief), R.incl(S.ticket2.excl, S.ticket2.tarief)], [1.2, 11.2].map(c));
 gelijk("factoren", [6, 12, 21, 106].map((t) => R.getal(t)), ["0,06", "0,12", "0,21", "1,06"]);
-gelijk("doelen per les op het ticket", [1, 2, 3].map((l) => I.ticket.filter((r) => r.les === l).length), [5, 3, 3]);
+gelijk("doelen per les op het ticket", [1, 2].map((l) => I.ticket.filter((r) => r.les === l).length), [5, 6]);
 gelijk("zoek het tarief", R.incl(S.zoektarief2.excl, S.zoektarief2.tarief), S.zoektarief2.incl);
 gelijk("winkelactie: 17,4% korting", [R.excl(S.actie3.incl, S.actie3.tarief), Math.round((1 - R.excl(S.actie3.incl, S.actie3.tarief) / S.actie3.incl) * 1000) / 10], [c(100), 17.4]);
 gelijk("uitleg 2 en 3", [S.uitleg2.prijs, R.btw(S.uitleg2.prijs, S.uitleg2.tarief), R.incl(S.uitleg2.prijs, S.uitleg2.tarief), R.excl(31800, 6)], [300, 18, 318, 300].map(c));
@@ -89,13 +86,11 @@ gelijk("foute factuur: btw op € 121", [R.btw(12100, 21), 10000 + R.btw(12100, 
 const sn = R.keten(I.skateboard);
 gelijk("skateboard keten", sn.rijen.map(rij), [[0, 0, 0, 20, 4.2, 24.2, 20, 4.2], [20, 4.2, 24.2, 50, 10.5, 60.5, 30, 6.3], [50, 10.5, 60.5, 100, 21, 121, 50, 10.5]].map((r) => r.map(c)));
 gelijk("skateboard totaal: precies 21% van de toegevoegde waarde", [sn.waarde, sn.door, R.btw(sn.waarde, 21)], [c(100), c(21), c(21)]);
-gelijk("kassa fabrikant", R.kassa(S.kassastart.voorbeeld, sn.rijen[1]).map((m) => [m.eigen, m.potje, m.samen]), [[200, 0, 200], [180, -4.2, 175.8], [230, 6.3, 236.3], [230, 0, 230]].map((r) => r.map(c)));
 const door = (x) => x.ontvangen - x.betaald;
-gelijk("doorstorten", [S.start5, ...S.check5, ...S.extra5].map(door), [18, 9, 8.4, 12, 35].map(c));
+gelijk("doorstorten", [S.start5, ...S.check5].map(door), [18, 9, 8.4].map(c));
 // Terugblik, opfrissen, quiz, een week later
 gelijk("lamp", R.incl(S.lamp.prijs, 21), c(84.7));
 gelijk("opfrissen 2", [S.fris2.verkoop - S.fris2.aankoop, R.incl(S.fris2.jas, 21)], [c(55), c(60.5)]);
-gelijk("opfrissen 3", [R.excl(S.fris3.totaal, 21), R.btw(8000, 21), R.incl(8000, 21)], [c(50), S.fris3.factuur[1], S.fris3.factuur[2]]);
 const f = S.fiets, vb = R.btw(f.verkoop, 21), ab = R.btw(f.aankoop, 21);
 gelijk("quiz", [f.verkoop - f.aankoop, vb, f.verkoop + vb, ab, f.aankoop + ab, R.excl(f.helm, 21), vb - ab, f.kassa + f.verkoop - f.aankoop], [100, 63, 363, 42, 242, 30, 21, 600].map(c));
 gelijk("quiz tarieven", [START.tariefwijzer.tarieven[21].includes("Fiets"), START.tariefwijzer.tarieven[6].includes("Fiets of schoenen laten herstellen (werkuren)")], [true, true]);

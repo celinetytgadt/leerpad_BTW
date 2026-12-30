@@ -1,6 +1,9 @@
 /* Tekeningen in de huisstijlkleuren. Vaste SVG, zonder invoer van buitenaf. */
 "use strict";
 const TEKENING = {
+  kassa: ["", "0 0 64 52", `<g stroke="#000791" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M34 12V5h20v11H40" fill="#fff"/><path d="M14 16h36l6 20H8z" fill="#00d183"/><path d="M5 36h54v13H5z" fill="#fff"/><path d="M27 42h10"/></g><g fill="#000791"><circle cx="22" cy="23" r="2.2"/><circle cx="32" cy="23" r="2.2"/><circle cx="42" cy="23" r="2.2"/><circle cx="20" cy="30" r="2.2"/><circle cx="32" cy="30" r="2.2"/><circle cx="44" cy="30" r="2.2"/></g>`],
+  portemonnee: ["", "0 0 64 52", `<g stroke="#000791" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 14L44 4l4 10" fill="#fff"/><rect x="6" y="14" width="50" height="34" rx="5" fill="#00d183"/><path d="M40 25h20v12H40a6 6 0 0 1 0-12z" fill="#fff"/></g><circle cx="43" cy="31" r="2.4" fill="#000791"/>`],
+  overheid: ["", "0 0 64 52", `<g stroke="#000791" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 20L32 4l26 16z" fill="#ff4435"/><path d="M14 20v22M26 20v22M38 20v22M50 20v22"/><path d="M6 42h52v7H6z" fill="#fff"/></g>`],
   hotel: ["Een tent onder de sterren", "0 0 240 150", `
     <circle cx="120" cy="78" r="66" fill="#e9eaf7"/>
     <path d="M164 24a17 17 0 1 0 14 27 15 15 0 0 1-14-27z" fill="#fff" stroke="#000791" stroke-width="3" stroke-linejoin="round"/>
