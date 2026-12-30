@@ -67,7 +67,7 @@ gelijk("gok: btw in een dagticket", 13400 - R.excl(13400, 6), c(7.58));
 gelijk("procenten opfrissen", S.procent2.tarieven.map((x) => R.btw(S.procent2.prijs, x)), [20, 2, 42].map(c));
 gelijk("voorbeeldticket", [R.btw(S.ticket2.excl, S.ticket2.tarief), R.incl(S.ticket2.excl, S.ticket2.tarief)], [1.2, 11.2].map(c));
 gelijk("factoren", [6, 12, 21, 106].map((t) => R.getal(t)), ["0,06", "0,12", "0,21", "1,06"]);
-gelijk("doelen per les op het ticket", [1, 2].map((l) => I.ticket.filter((r) => r.les === l).length), [5, 6]);
+gelijk("doelen per les op het ticket", [1, 2].map((l) => I.ticket.filter((r) => r.les === l).length), [7, 4]);
 gelijk("zoek het tarief", R.incl(S.zoektarief2.excl, S.zoektarief2.tarief), S.zoektarief2.incl);
 gelijk("winkelactie: 17,4% korting", [R.excl(S.actie3.incl, S.actie3.tarief), Math.round((1 - R.excl(S.actie3.incl, S.actie3.tarief) / S.actie3.incl) * 1000) / 10], [c(100), 17.4]);
 gelijk("uitleg 2 en 3", [S.uitleg2.prijs, R.btw(S.uitleg2.prijs, S.uitleg2.tarief), R.incl(S.uitleg2.prijs, S.uitleg2.tarief), R.excl(31800, 6)], [300, 18, 318, 300].map(c));
@@ -90,7 +90,7 @@ const door = (x) => x.ontvangen - x.betaald;
 gelijk("doorstorten", [S.start5, ...S.check5].map(door), [18, 9, 8.4].map(c));
 // Terugblik, opfrissen, quiz, een week later
 gelijk("lamp", R.incl(S.lamp.prijs, 21), c(84.7));
-gelijk("opfrissen 2", [S.fris2.verkoop - S.fris2.aankoop, R.incl(S.fris2.jas, 21)], [c(55), c(60.5)]);
+gelijk("opfrissen 2", [S.fris2.verkoop - S.fris2.aankoop, R.incl(S.fris2.jas, 21), R.excl(S.fris2.totaal, 21), R.btw(S.fris2.factuur[0], 21), R.incl(S.fris2.factuur[0], 21)], [c(55), c(60.5), c(90), S.fris2.factuur[1], S.fris2.factuur[2]]);
 const f = S.fiets, vb = R.btw(f.verkoop, 21), ab = R.btw(f.aankoop, 21);
 gelijk("quiz", [f.verkoop - f.aankoop, vb, f.verkoop + vb, ab, f.aankoop + ab, R.excl(f.helm, 21), vb - ab, f.kassa + f.verkoop - f.aankoop], [100, 63, 363, 42, 242, 30, 21, 600].map(c));
 gelijk("quiz tarieven", [START.tariefwijzer.tarieven[21].includes("Fiets"), START.tariefwijzer.tarieven[6].includes("Fiets of schoenen laten herstellen (werkuren)")], [true, true]);
@@ -123,7 +123,7 @@ if (fs.existsSync(lp)) {
   // Elke tekst die letterlijk uit het leerpad komt, moet daar ook echt staan.
   const plat = (s) => s.replace(/\u00ad/g, "").replace(/<[^>]+>/g, " ").replace(/\[\[([^\]|]*\|)?([^\]]*)\]\]/g, "$2").replace(/[*>\\]/g, "").replace(/[\s\u00a0]+/g, " ").toLowerCase();
   const bron = plat(fs.readFileSync(lp, "utf8"));
-  const zinnen = [...I.doelen.flatMap((d) => [...d.kan, d.zodat]), ...I.controle, ...I.quizniveaus.flat(), ...I.ticket.map((r) => r.tekst), ...Object.values(START.artikels).flatMap((a) => [a.titel, ...a.kort.split("\n"), a.extraZin, a.luistertip, a.label].filter(Boolean)), START.terzake.link, ...I.niveaus.map((d) => d[1]), ...I.tarieven.flatMap((t) => t.slice(1)), ...Object.values(I.plannen).flatMap((p) => [p.vraag, ...p.stappen]), ...Object.values(I.woorden).flat().filter(Boolean), ...Object.values(I.routes).flatMap((r) => [r.naam, r.wie, r.wat]), ...Object.values(I.contexten).flatMap((x) => [x.denk1, x.doet, x.vraag21, x.waarom21, x.extra5.model, ...x.opzoeken.map((o) => o[0])])];
+  const zinnen = [...I.doelen.flatMap((d) => [...d.kan, d.zodat]), ...I.quizniveaus.flat(), ...I.ticket.map((r) => r.tekst), ...Object.values(START.artikels).flatMap((a) => [a.titel, ...a.kort.split("\n"), a.extraZin, a.luistertip, a.label].filter(Boolean)), START.terzake.link, ...I.tarieven.flatMap((t) => t.slice(1)), ...Object.values(I.plannen).flatMap((p) => [p.vraag, ...p.stappen]), ...Object.values(I.woorden).flat().filter(Boolean), ...Object.values(I.routes).flatMap((r) => [r.naam, r.wie, r.wat]), ...Object.values(I.contexten).flatMap((x) => [x.denk1, x.doet, x.vraag21, x.waarom21, x.extra5.model, ...x.opzoeken.map((o) => o[0])])];
   for (const z of zinnen) gelijk("tekst: " + z.slice(0, 50), bron.includes(plat(z)), true);
 } else console.log("(leerpad.md niet gevonden: tekstcontrole overgeslagen)");
 // Beeld op de nieuwskaart: zelfde Pukkelpopprijzen als in opdracht A

@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "1.13.0";
+const VERSIE = "1.15.0";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -250,13 +250,15 @@ function nieuwsbeeld(id) {
     i > 0 && h("div", { class: "tussen", "aria-hidden": tussen === "→" ? "true" : null }, tussen),
     h("div", { class: "vak " + (v.prijs ? "" : "r") + (v.plan ? " plan" : "") }, h("span", {}, v.boven, v.plan && ":"), " ", h("strong", {}, v.prijs ? euro(v.prijs) : v.groot), v.onder && [" ", h("span", {}, v.onder)])])));
 }
+/* De knop naar het artikel of filmpje. Zonder geldige link vraagt de leerling het aan de leerkracht. */
+const nieuwslink = (a) => Instel.linkOk(a.link) ? h("p", {}, h("a", { class: "knop tweede", ...naarBuiten(a.link) }, a.filmpje ? "Naar het filmpje" : "Naar het artikel", nieuwTabblad())) : h("p", {}, h("strong", {}, `Vraag dit ${a.filmpje ? "filmpje" : "artikel"} aan je leerkracht.`));
 /* Titel, tekening, artikel, moeilijke woorden. Ook gebruikt voor het voorbeeld op de instellingenpagina. */
 function nieuwskaart(id, a) {
-  const ok = Instel.linkOk(a.link), soort = a.filmpje ? "filmpje" : "artikel", woorden = Object.entries(a.woorden);
+  const ok = Instel.linkOk(a.link), woorden = Object.entries(a.woorden);
   return kaart({ titel: a.titel, klas: "nieuwskaart" }, nieuwsbeeld(id),
     a.kort && lijst(a.kort.split("\n").filter((r) => r.trim())),
     h("section", {}, h("h3", {}, a.filmpje ? "Meer weten? Bekijk het filmpje" : "Meer weten? Lees of beluister het volledige artikel"),
-      ok ? h("p", {}, h("a", { class: "knop tweede", ...naarBuiten(a.link) }, a.filmpje ? "Naar het filmpje" : "Naar het artikel", nieuwTabblad())) : h("p", {}, h("strong", {}, `Vraag dit ${soort} aan je leerkracht.`)),
+      nieuwslink(a),
       ok && a.aanmelden && h("p", { class: "mini" }, "Meld je aan met je Mijn Bibliotheek-profiel. Nog geen profiel? Maak er gratis een aan."),
       ok && a.luistertip && h("p", { class: "klein" }, a.luistertip), a.extraZin && h("p", { class: "klein" }, a.extraZin)),
     woorden.length > 0 && h("details", {}, h("summary", {}, "Moeilijke woorden in het artikel"), h("ul", {}, woorden.map(([w, u]) => h("li", {}, h("strong", {}, w), ": " + u + ".")))));

@@ -122,20 +122,6 @@
     "toegevoegde waarde": ["Verkoopprijs min aankoopprijs, zonder btw", "€ 50 − € 20 = € 30"],
   };
 
-  const niveaus = [
-    ["Gevorderd", "Zoals In ontwikkeling, en je bewijst het met bedragen uit je eigen kassa, legt uit waarom het niet voor iedereen hetzelfde is, en kunt een extra vraag beantwoorden."],
-    ["In ontwikkeling", "Je zegt juist voor wie btw een kost is, en legt uit wat er gebeurt met de btw die de onderneming betaalt én met de btw die de onderneming ontvangt."],
-    ["Starter", "Je zegt juist voor wie btw een kost is, en voor wie niet."],
-  ];
-
-  /* Hier let je op bij je uitleg in stap 6 */
-  const controle = [
-    "Ik zei wat er gebeurt met de btw die de onderneming **betaalt**.",
-    "Ik zei wat er gebeurt met de btw die de onderneming **ontvangt**.",
-    "Ik zei waarom dat bij de **consument** anders is.",
-    "Ik gebruikte minstens één bedrag uit mijn eigen voorbeeld.",
-  ];
-
   const quizniveaus = [
     ["Gevorderd", "vraag 10 en 11", "je volgt het geld in de kassa en bewijst met bedragen voor wie btw een kost is."],
     ["In ontwikkeling", "vraag 7 tot 9", "je rekent terug, berekent wat de winkel doorstort en legt uit hoe de winkel waarde toevoegt."],
@@ -146,8 +132,8 @@
   const doelen = [
     { les: 1, stap: "stap1", kan: ["Ik geef 2 voorbeelden van toegevoegde waarde", "Ik bereken de toegevoegde waarde"], zodat: "Zo snap ik waarom iets meer kost dan de grondstoffen" },
     { les: 1, stap: "stap2", kan: ["Ik noem de 4 btw-tarieven", "Ik zoek het btw-tarief van goederen en diensten op", "Ik bereken de btw"], zodat: "Zo kan ik elk kasticket narekenen" },
-    { les: 2, stap: "stap3", kan: ["Ik reken terug van een prijs met btw naar een prijs zonder btw"], zodat: "Zo zie ik of de rekening echt klopt" },
-    { les: 2, stap: "stap4", kan: ["Ik leg op een factuur de verschillende bedragen uit"], zodat: "Zo kan ik straks zelf facturen verwerken" },
+    { les: 1, stap: "stap3", kan: ["Ik reken terug van een prijs met btw naar een prijs zonder btw"], zodat: "Zo zie ik of de rekening echt klopt" },
+    { les: 1, stap: "stap4", kan: ["Ik leg op een factuur de verschillende bedragen uit"], zodat: "Zo kan ik straks zelf facturen verwerken" },
     { les: 2, stap: "stap5", kan: ["Ik bereken hoeveel btw een onderneming doorstort"], zodat: "Zo weet ik waar het geld naartoe gaat" },
     { les: 2, stap: "stap5b", kan: ["Ik volg de btw in mijn eigen nieuws, van de eerste onderneming tot bij mij"], zodat: "Zo weet ik wie de btw echt betaalt" },
     { les: 2, stap: "stap6", kan: ["Ik leg uit voor wie btw een kost is, en voor wie niet"], zodat: "Zo weet ik wie het voelt als een tarief verandert" },
@@ -202,10 +188,10 @@
       { vraag: "Een bakker betaalt € 6 btw bij de aankoop en ontvangt € 15 btw van klanten.", door: "Hoeveel stort de bakker door?", droeg: "Wie betaalde die € 15 btw echt?", ontvangen: 1500, betaald: 600, wie: "de bakker" },
       { vraag: "Een kledingwinkel betaalt € 12,60 btw bij de aankoop en ontvangt € 21 btw van klanten.", door: "Hoeveel stort de winkel door?", droeg: "Wie betaalde die € 21 btw echt?", ontvangen: 2100, betaald: 1260, wie: "de kledingwinkel" }],
     lamp: { prijs: 7000, tarief: 21 },
-    fris2: { verkoop: 10000, aankoop: 4500, jas: 5000 },
+    fris2: { verkoop: 10000, aankoop: 4500, jas: 5000, totaal: 10890, factuur: [8000, 1680, 9680] },
     fiets: { aankoop: 20000, verkoop: 30000, tarief: 21, helm: 3630, kassa: 50000 },
     week: { sleutelhanger: 1210, betaald: 1000, ontvangen: 2500, factuur: [5000, 1050, 6050] },
   };
 
-  return { contexten, skateboard, skateverhaal, routes, btwformule, plannen, woorden, niveaus, controle, quizniveaus, doelen, ticket, tarieven, samen };
+  return { contexten, skateboard, skateverhaal, routes, btwformule, plannen, woorden, quizniveaus, doelen, ticket, tarieven, samen };
 });

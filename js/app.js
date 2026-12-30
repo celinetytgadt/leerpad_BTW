@@ -89,7 +89,9 @@ const App = {
     if (!snel) tekenKop();
     const inhoud = h("div", {}, !snel && i === 0 && App.doelballon(o), s.maak(snel));
     /* Volgende verschijnt pas als het scherm klaar is. Tot dan toont de andere knop wat er nog ontbreekt. */
-    const af = () => vrij || (o.schermen().find((x) => x.id === s.id).klaar() && ![...inhoud.querySelectorAll("[data-bezig]")].some((x) => !x.closest("[data-mag]")));
+    const af = () => vrij || o.schermen().find((x) => x.id === s.id).klaar();
+    /* Oefening per oefening: zolang "Volgende oefening" er staat, is er geen tweede knop "Volgende". */
+    const bezig = () => [...inhoud.querySelectorAll("[data-bezig]")].some((x) => !x.closest("[data-mag]") && (!vrij || x.querySelector(".wissel .knop:not([hidden])")));
     const volgende = () => {
       const nu = o.schermen(), j = nu.findIndex((x) => x.id === s.id); // opnieuw opgevraagd: keuzes op dit scherm kunnen de lijst wijzigen
       if (j < nu.length - 1) return App.naar(o.id, nu[j + 1].id);
@@ -105,13 +107,13 @@ const App = {
     };
     const verder = maakKnop("knop", volgende, "Volgende"), help = maakKnop("tekstknop", wat, "Wat moet ik nog doen?");
     /* Bij de routekeuze gaat de leerling verder met de startknop van een route. */
-    const tekenKnoppen = () => { const ok = af(); verder.hidden = !ok || !!s.kiestRoute; help.hidden = ok; };
+    const tekenKnoppen = () => { const ok = af() && !bezig(); verder.hidden = !ok || !!s.kiestRoute; help.hidden = ok || vrij; };
     inhoud.addEventListener("voortgang", () => { if (snel) { if (S().klaar[o.id]) App.teken(".feedback"); return; } tekenKop(); melding.textContent = ""; tekenKnoppen(); });
     inhoud.addEventListener("input", () => setTimeout(tekenKnoppen));
     /* Na een deel zonder eigen slotscherm: zeg dat er een nieuw deel begint, want de bolletjes starten opnieuw bij 1. */
     const vorig = ONDERDELEN[ONDERDELEN.indexOf(o) - 1], begin = !snel && i === 0 && !S().klaar[o.id], nieuwDeel = begin && vorig?.les === o.les && !opTicket(vorig.id).length;
-    /* "Als je iets niet weet" staat één keer onderaan, op schermen waar je dat ook kunt aanduiden. */
-    const troost = s.soort !== "Test" && o.id !== "quiz" && inhoud.querySelector(".weetniet, input[value=weetniet]");
+    /* "Als je iets niet weet" staat enkel bij vragen die vóór de uitleg komen: het nieuws, de voorspelling en de denkvraag van een stap. */
+    const troost = ["nieuws", "voorspel", "denk"].includes(s.id) && inhoud.querySelector(".weetniet, input[value=weetniet]");
     leeg(App.hoofd, nieuwDeel && h("p", { class: "nieuwdeelmelding" }, icoon("juist"), h("span", {}, `“${naamVan(vorig)}” is klaar. `, vet("Nu begint een nieuw deel."))),
       h("div", { class: "boven" }, h("h1", {}, naamVan(o)), !snel && bollen), !snel && kop, begin && o === eersteVan(o.les) && eerstHerhalen(o.les), App.hulpUit && h("p", { class: "klein" }, "Hier werk je even zonder hulp."), inhoud, troost && h("p", { class: "klein" }, "Als je iets niet weet, is dat oké. Je leert het hier in dit pad!"), melding,
       snel && !S().klaar[o.id] ? h("div", { class: "navigatie" }, maakKnop("tekstknop", () => App.naar(o.id, lijstje[0].id), "Liever eerst de stap doorlopen"))
@@ -151,7 +153,7 @@ const App = {
       const r = S().route[o.id], st = S().toets["start." + o.id], z = S().zeker["check." + o.id];
       if (!regels.length && !S().klaar[o.id]) return null;
       return kaart({ titel: naamVan(o), lees: false }, h("p", {}, h("strong", {}, S().klaar[o.id] ? "Klaar" : "Bezig"), r && `. Route: ${Inhoud.routes[r].naam}`, S().reden[o.id] && ` (omdat: ${S().reden[o.id]})`, st?.zeker && `. Zekerheid bij de startvraag: ${ZEKER[st.zeker].toLowerCase()}`, z && `. Zekerheid bij “${KEN}”: ${ZEKER[z].toLowerCase()}`),
-        o.id === "quiz" && S().antw["quiz.start"] && h("ul", {}, ["Gevorderd", "In ontwikkeling", "Starter"].map((n) => h("li", {}, `${n}: ${niveauGehaald(n) ? "gehaald" : "nog niet gehaald"}`))), regels);
+        o.id === "quiz" && Object.keys(S().toets).some((id) => id.startsWith("quiz.")) && h("ul", {}, ["Gevorderd", "In ontwikkeling", "Starter"].map((n) => h("li", {}, `${n}: ${niveauGehaald(n) ? "gehaald" : "nog niet gehaald"}`))), regels);
     };
     const blokken = ONDERDELEN.map(van).filter(Boolean);
     leeg(App.hoofd, h("h1", {}, "Mijn overzicht"), S().context && kaart({ lees: false }, h("p", {}, "Gekozen nieuws: ", h("strong", {}, A().titel)), h("p", {}, "Klaar: ", ONDERDELEN.filter((o) => S().klaar[o.id]).map(naamVan).join(", ") || "nog niets")),
