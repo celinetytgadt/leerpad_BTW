@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "1.9.2";
+const VERSIE = "1.10.0";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -22,9 +22,7 @@ const ICONEN = {
   juist: "M4 12.5l5 5L20 6.5", info: "M12 11v6M12 7v.5M12 2.5a9.5 9.5 0 1 0 0 19 9.5 9.5 0 0 0 0-19z",
   luid: "M4 9.5v5h3.5L12 18.5v-13L7.5 9.5zM15.5 9a4.5 4.5 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11", slot: "M6 11h12v9H6zM8.5 11V8a3.5 3.5 0 0 1 7 0v3",
   vraag: "M8 8.6a4.1 4.1 0 1 1 6.3 3.4c-1.5 1-2.3 1.7-2.3 3.4M12 20v.1",
-  denk: "M9 18h6M10 21h4M8.5 15c-1.8-1.2-3-3-3-5.3a6.5 6.5 0 0 1 13 0c0 2.3-1.2 4.1-3 5.3z", lees: "M12 6.5C10 5 7 4.5 3.5 4.5v13.5c3.5 0 6.5.5 8.5 2 2-1.5 5-2 8.5-2V4.5C17 4.5 14 5 12 6.5zM12 6.5V20",
-  oefen: "M4 20l1-4.5L16.5 4l3.5 3.5L8.5 19zM14 6.5l3.5 3.5", test: "M8 4H5.5v17h13V4H16M8.5 2.5h7v3.5h-7zM8.5 13l2.5 2.5 4.5-5",
-  micro: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6", focus: "M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5",
+  micro: "M12 3a3 3 0 0 0-3 3v5a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3zM6 11a6 6 0 0 0 12 0M12 17v4M9 21h6",
   reken: "M5.5 2.5h13v19h-13zM9 6h6v3.5H9zM9 13.5v.1M12 13.5v.1M15 13.5v.1M9 17.5v.1M12 17.5v.1M15 17.5v.1",
 };
 function icoon(naam) {
@@ -143,16 +141,16 @@ const Werk = {
   kanBewaren: true,
   s: null,
   nieuw: () => ({ formaat: Werk.FORMAAT, schema: 1, appVersie: VERSIE, datum: null, context: null, plek: null,
-    klaar: {}, scherm: {}, antw: {}, oef: {}, toets: {}, check: {}, route: {}, reden: {}, zeker: {}, herhaal: {} }),
+    klaar: {}, scherm: {}, antw: {}, oef: {}, toets: {}, check: {}, route: {}, zeker: {}, herhaal: {} }),
   /* Neemt enkel over wat klopt. Geeft null als het geen bestand van dit leerpad is. */
   keur(ruw) {
     if (!ruw || typeof ruw !== "object" || ruw.formaat !== Werk.FORMAAT || ruw.schema !== 1) return null;
     const s = Werk.nieuw();
-    if (Object.hasOwn(Inhoud.contexten, ruw.context)) s.context = ruw.context;
+    if (ruw.context != null) { if (!Object.hasOwn(Inhoud.contexten, ruw.context)) return null; s.context = ruw.context; }
     for (const k of ["datum", "plek"]) if (typeof ruw[k] === "string") s[k] = ruw[k];
     const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
     const vorm = {
-      klaar: (x) => x === true, scherm: Number.isInteger, reden: (x) => typeof x === "string",
+      klaar: (x) => x === true, scherm: Number.isInteger,
       route: (x) => Object.hasOwn(Inhoud.routes, x), zeker: (x) => ["zeker", "twijfel", "gok"].includes(x), herhaal: (x) => typeof x === "string",
       antw: (x) => isObj(x) && typeof x.v === "string", oef: (x) => isObj(x) && isObj(x.v) && Number.isInteger(x.n),
       toets: (x) => isObj(x) && isObj(x.v), check: (x) => isObj(x) && isObj(x.v) && (x.versie === 0 || x.versie === 1),
@@ -162,10 +160,6 @@ const Werk = {
       if (!isObj(ruw[deel])) return null;
       for (const [k, v] of Object.entries(ruw[deel])) if (k !== "__proto__" && ok(v)) s[deel][k] = v;
     }
-    /* Dat nieuws bestaat niet meer: enkel de start opnieuw, de rest van het werk blijft staan. */
-    if (ruw.context && !s.context) { delete s.klaar.start; delete s.scherm.start; s.plek = "start"; }
-    /* Sinds 1.8.0 is stap 5 gesplitst in 5a en 5b. Wie stap 5 al klaar had, heeft allebei klaar. */
-    if (s.klaar.stap5 && /^1\.[0-7]\./.test(ruw.appVersie)) s.klaar.stap5b = true;
     return s;
   },
   laad() {
