@@ -18,7 +18,7 @@
     return h("section", { class: "kaart" }, h("h2", {}, Inhoud.contexten[id].naam),
       veld("Titel", a.titel, (v) => { a.titel = v; }),
       veld("Het nieuws in 3 korte zinnen, één per lijn", a.kort, (v) => { a.kort = v; }, "groot"),
-      veld("Link naar het volledige artikel of het filmpje", a.link, (v) => { a.link = v.trim(); keur(); }, "url", [melding, h("button", { type: "button", class: "knop tweede", onclick: () => { keur(); if (Instel.linkOk(a.link)) window.open(a.link, "_blank", "noopener"); } }, "Test link")]), vinkje, vink("De link gaat naar een filmpje, niet naar een artikel", a.filmpje, (v) => { a.filmpje = v; keur(); })[0],
+      veld("Link naar het volledige artikel of het filmpje", a.link, (v) => { a.link = v.trim(); keur(); }, "url", [melding, maakKnop("knop tweede", () => { keur(); if (Instel.linkOk(a.link)) window.open(a.link, "_blank", "noopener"); }, "Test link")]), vinkje, vink("De link gaat naar een filmpje, niet naar een artikel", a.filmpje, (v) => { a.filmpje = v; keur(); })[0],
       veld("Luistertip bij het artikel (mag leeg blijven)", a.luistertip, (v) => { a.luistertip = v; }),
       veld("Extra zin bij het artikel (mag leeg blijven)", a.extraZin, (v) => { a.extraZin = v; }, "groot"),
       veld("Moeilijke woorden, één per lijn (woord: uitleg)", woorden[id], (v) => { woorden[id] = v; }, "groot"),
@@ -34,17 +34,17 @@
     ...Object.entries(u.artikels).flatMap(([id, a]) => [...Object.entries(a.woorden).map(([w, t]) => !t && `bij het moeilijke woord “${w}” ontbreekt de uitleg. Schrijf: woord: uitleg.`)].filter(Boolean).map((t) => `${Inhoud.contexten[id].naam}: ${t}`)),
     ...(u.terzake.link && !Instel.linkOk(u.terzake.link) ? ["Terzake: de link moet met https:// beginnen."] : []),
     ...(u.unizoOpdracht.tonen && !Instel.linkOk(u.unizoOpdracht.link) ? ["UNIZO: de link moet met https:// beginnen."] : []), ...Instel.controleerWijzer(u)];
-  const toonProblemen = (u) => { const l = problemen(u); return l.length ? h("div", { class: "feedback" }, h("div", { class: "kop" }, icoon("info"), "Kijk dit na"), h("ul", {}, l.map((t) => h("li", {}, t)))) : ""; };
+  const toonProblemen = (u) => { const l = problemen(u); return l.length ? h("div", { class: "feedback" }, h("div", {}, icoon("info"), "Kijk dit na"), h("ul", {}, l.map((t) => h("li", {}, t)))) : ""; };
   const toonVoorbeeld = () => { const u = lees(); leeg(voorbeeld, toonProblemen(u), h("h2", { style: "margin-top:1rem" }, "Zo ziet de leerling het"), Object.entries(u.artikels).map(([id, a]) => h("section", {}, nieuwskaart(id, a), a.label && h("p", {}, h("strong", {}, "Label: "), a.label), h("p", {}, h("strong", {}, "Stap 7: "), a.afloop)))); voorbeeld.scrollIntoView(); };
   const bewaar = () => { const u = lees(); leeg(voorbeeld, toonProblemen(u) || h("p", { class: "melding" }, "Het bestand instellingen.json staat in je map Downloads.")); download("instellingen.json", JSON.stringify(u, null, 2) + "\n"); };
   const [uv] = vink("Toon de extra opzoekopdracht over UNIZO (route Op eigen kracht, stap 2)", x.unizoOpdracht.tonen, (v) => { x.unizoOpdracht.tonen = v; });
 
   leeg(hoofd, h("h1", {}, "Instellingen"),
-    Instel.meldingen.length > 0 && h("div", { class: "feedback", role: "alert", style: "margin-bottom:1rem" }, h("div", { class: "kop" }, icoon("info"), "Let op"), h("ul", {}, Instel.meldingen.map((t) => h("li", {}, t)))),
+    Instel.meldingen.length > 0 && h("div", { class: "feedback", role: "alert", style: "margin-bottom:1rem" }, h("div", {}, icoon("info"), "Let op"), h("ul", {}, Instel.meldingen.map((t) => h("li", {}, t)))),
     h("section", { class: "kaart uitleg" }, h("h2", {}, "Zo bewaar je een wijziging"), h("ol", {}, ["Vul de velden in en klik op “Bekijk voorbeeld”.", "Klik op “Download instellingen”. Je krijgt het bestand instellingen.json.", "Zet dat bestand op GitHub in de map van de app, in de plaats van het oude. Na een paar minuten zien alle leerlingen de nieuwe links."].map((t) => h("li", {}, t))), p("Een wijziging op deze pagina is enkel op jouw scherm te zien, tot het bestand op GitHub staat. Verandert een tarief zelf, dan moeten ook de oefeningen mee veranderen. Dat kan niet hier.")),
     Object.keys(x.artikels).map(artikel),
     h("section", { class: "kaart" }, h("h2", {}, "Tariefwijzer"), veld("Stand van zaken", x.tariefwijzer.standVanZaken, (v) => { x.tariefwijzer.standVanZaken = v; }), ["0", "6", "12", "21"].map((t) => { lijsten[t] = x.tariefwijzer.tarieven[t].join("\n"); return veld(`${t}%, één product per lijn`, lijsten[t], (v) => { lijsten[t] = v; }, "groot"); })),
     h("section", { class: "kaart" }, h("h2", {}, "Fragment van Terzake (stap 7, opdracht B)"), veld("Link naar het fragment. Leeg? Dan zien de leerlingen enkel de sketch.", x.terzake.link, (v) => { x.terzake.link = v.trim(); }, "url")),
     h("section", { class: "kaart" }, h("h2", {}, "Extra opzoekopdracht"), uv, veld("Link naar UNIZO", x.unizoOpdracht.link, (v) => { x.unizoOpdracht.link = v.trim(); }, "url")),
-    h("div", { class: "knoppen" }, h("button", { type: "button", class: "knop tweede", onclick: toonVoorbeeld }, "Bekijk voorbeeld"), h("button", { type: "button", class: "knop", onclick: bewaar }, "Download instellingen")), voorbeeld);
+    h("div", { class: "knoppen" }, maakKnop("knop tweede", toonVoorbeeld, "Bekijk voorbeeld"), maakKnop("knop", bewaar, "Download instellingen")), voorbeeld);
 })();

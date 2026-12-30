@@ -48,8 +48,10 @@ function wijsLeeg(doel) {
   (vak.matches("fieldset") ? vak.querySelector("input") : vak).focus();
   return vak;
 }
+/* Springt naar het eerste lege vak van een veld, of anders naar het veld zelf. */
+const springNaar = (el) => wijsLeeg(el) || el.querySelector("input, select, button")?.focus();
 const vulIn = (f) => "Vul dit nog in. " + Veld.leegZin(f);
-const starters = (tekst, titel = "Hulp nodig? Open een zinsstarter") => h("details", { class: "starter" }, h("summary", {}, titel), [tekst].flat().map((t) => p(t)));
+const starters = (tekst) => h("details", { class: "starter" }, h("summary", {}, "Hulp nodig? Open een zinsstarter"), [tekst].flat().map((t) => p(t)));
 
 /* ---------- Open vraag ---------- */
 const antwoord = (id) => S().antw[id]?.v?.trim() || "";
@@ -70,10 +72,10 @@ function open({ id, q, hulp, model, modelKnop = "Vergelijk met de uitleg", rijen
   ta.addEventListener("input", () => { st().v = ta.value; Werk.bewaar(); weet.hidden = !!ta.value.trim(); if (ta.value.trim()) melding.textContent = ""; });
   ta.addEventListener("change", () => meld(el));
   if (model) {
-    const knop = h("button", { type: "button", class: "knop tweede vergelijk", onclick: () => {
+    const knop = maakKnop("knop tweede vergelijk", () => {
       if (!antwoord(id)) { melding.textContent = "Schrijf eerst zelf iets op. Ook een idee waar je niet zeker van bent, telt."; ta.focus(); return; }
       st().gezien = true; toon(); uit.firstChild.focus(); meld(el);
-    } }, modelKnop);
+    }, modelKnop);
     el.append(h("div", { class: "knoppen" }, knop, weetrij), melding, uit);
     if (S().antw[id]?.gezien || KIJK) toon();
   } else el.append(weetrij, melding);
@@ -124,7 +126,7 @@ const Veld = {
     }
     if (f.soort === "keuze") return opties(f.k, f.label, f.opties.map((o) => [o, o]), v[f.k], zet, f.onder, { teken });
     const id = uniek("veld"), eenheid = f.eenheid || (f.soort === "vier" ? "" : "€");
-    const inp = h("input", { id, type: "text", class: f.soort === "vier" ? "" : "getal", inputmode: f.soort === "vier" ? null : f.min ? "text" : "decimal", autocomplete: "off", value: v[f.k] || "", "aria-label": f.kort ? f.label : null, oninput: () => zet(inp.value) });
+    const inp = h("input", { id, type: "text", class: f.soort === "vier" ? "" : "getal", inputmode: f.soort === "vier" ? null : "decimal", autocomplete: "off", value: v[f.k] || "", "aria-label": f.kort ? f.label : null, oninput: () => zet(inp.value) });
     return h(f.kort ? "span" : "div", { class: f.kort ? "kort" : "veld" + (f.kleur ? " kl " + f.kleur : "") }, !f.kort && h("label", { for: id }, f.label),
       h("span", { class: "met" }, eenheid && eenheid !== "%" && h("span", { "aria-hidden": "true" }, eenheid), inp, eenheid === "%" && h("span", { "aria-hidden": "true" }, "%"), teken), f.soort === "vier" && h("span", { class: "zo" }, "Zet een spatie of een komma tussen de tarieven."));
   },
@@ -143,7 +145,7 @@ function plaats(f, v, bij, eerder, laatst) {
   const doel = (k) => {
     const hier = f.begrippen.filter((b) => stand()[b] === k);
     return h("div", { class: "doel" + (hier.length ? " klaar4" : ""), "data-doel": k, ondragover: (e) => e.preventDefault(), ondrop: (e) => { e.preventDefault(); const b = e.dataTransfer.getData("text/plain"); if (f.begrippen.includes(b)) zet(b, k); }, onclick: () => vast && zet(vast, k) },
-      hier.map(chip), vast ? h("button", { type: "button", class: "tekstknop", onclick: (e) => { e.stopPropagation(); zet(vast, k); } }, `Zet hier`, h("span", { class: "vh" }, ` (${BEGRIP[vast]} bij ${FACTUURPLEK[k]})`)) : !hier.length && h("span", {}, "Nog leeg"));
+      hier.map(chip), vast ? maakKnop("tekstknop", (e) => { e.stopPropagation(); zet(vast, k); }, `Zet hier`, h("span", { class: "vh" }, ` (${BEGRIP[vast]} bij ${FACTUURPLEK[k]})`)) : !hier.length && h("span", {}, "Nog leeg"));
   };
   const teken = (focus) => {
     const over = f.begrippen.filter((b) => !stand()[b]);
@@ -171,7 +173,7 @@ function manden(f, v, bij, laatst) {
     leeg(el, h("p", { class: "klein" }, "Sleep elk product naar een mandje. Of klik op een product en daarna op een mandje."),
       h("div", { class: "begrippen", role: "group", "aria-label": "Producten" }, over.length ? over.map(chip) : h("span", {}, "Alles ligt in een mandje. Klik op een product om het te verplaatsen.")),
       h("div", { class: "manden" }, ["0%", "6%", "12%", "21%"].map((t) => h("div", { class: "mand", ondragover: (e) => e.preventDefault(), ondrop: (e) => { e.preventDefault(); const n = e.dataTransfer.getData("text/plain"); if (f.items.some((x) => x[0] === n)) zet(n, t); }, onclick: () => vast && zet(vast, t) },
-        h("strong", {}, t), h("div", { class: "inmand" }, f.items.map((x) => x[0]).filter((n) => stand()[n] === t).map(chip), vast && h("button", { type: "button", class: "tekstknop", onclick: (e) => { e.stopPropagation(); zet(vast, t); } }, "Leg hier", h("span", { class: "vh" }, ` (${vast} bij ${t})`)))))));
+        h("strong", {}, t), h("div", { class: "inmand" }, f.items.map((x) => x[0]).filter((n) => stand()[n] === t).map(chip), vast && maakKnop("tekstknop", (e) => { e.stopPropagation(); zet(vast, t); }, "Leg hier", h("span", { class: "vh" }, ` (${vast} bij ${t})`)))))));
     if (focus) [...el.querySelectorAll("[data-n]")].find((x) => x.dataset.n === focus)?.focus();
   };
   teken();
@@ -182,13 +184,6 @@ function manden(f, v, bij, laatst) {
 const volledig = (velden, v) => velden.every((f) => Veld.geldig(f, v?.[f.k]));
 /* Na het nakijken: het juiste antwoord naast een fout antwoord. */
 const antwoordMerk = (v) => (f) => Veld.juist(f, v[f.k]) || (f.soort === "keuze" && !f.lijst) ? merkje(Veld.juist(f, v[f.k])) : h("span", { class: "merk fout" }, icoon("vraag"), "Juist antwoord: " + (f.soort ? f.antw : f.eenheid === "%" ? Reken.getal(f.antw) + "%" : euro(f.antw)));
-/* Velden die ingevuld blijven staan, maar niet meer te wijzigen zijn. v = wat de leerling invulde. */
-function vasteVelden(velden, v) {
-  const vol = v || Object.fromEntries(velden.map((f) => [f.k, euro(f.antw).slice(2)]));
-  const el = h("div", { class: "velden onder" }, velden.map((f) => Veld.maak(f, vol, () => {}, null, v && antwoordMerk(v))));
-  el.querySelectorAll("input").forEach((x) => { x.disabled = true; });
-  return el;
-}
 const metGetal = (velden) => velden.some((f) => !f.soort);
 const rekenKnop = () => h("button", { type: "button", class: "rekenknop geenlees", title: "Open de rekenmachine", "aria-label": "Open de rekenmachine", onclick: () => App.rekenmachine() }, icoon("reken"));
 
@@ -200,9 +195,10 @@ function gerichteVraag(velden, v, algemeen) {
 }
 const stappenplan = (n) => h("div", {}, h("strong", {}, "Stappenplan: " + Inhoud.plannen[n].titel.toLowerCase()), lijst(Inhoud.plannen[n].stappen, "ol"));
 
-/* ---------- Oefening met feedbacklus (deel 2c) ---------- */
-/* boven(els): een tabel die boven de vraag staat. tip: verschijnt na een eerste fout. pogingen: na hoeveel fouten de oplossing komt (standaard 3). */
+/* ---------- Oefening met feedbacklus ---------- */
+/* boven(els): een tabel die boven de vraag staat. tip: verschijnt na een eerste fout. Na drie fouten komt de oplossing. */
 const oefAf = (id) => { const o = S().oef[id]; return !!o && (o.s === "juist" || (o.s === "getoond" && o.regel != null)); };
+const VRAAG_EXPERT = "Begrijp je niet waar je fout zit? Spreek dan de expert aan. Je mag ook verder werken ondertussen.";
 const eersteKeer = (id) => S().oef[id]?.s === "juist" && S().oef[id].n === 1;
 function oefening(o) {
   const el = h("form", { class: "oef", novalidate: true });
@@ -219,7 +215,7 @@ function oefening(o) {
     const gevuld = () => Object.values(v).some((x) => (typeof x === "string" ? x.trim() : Object.keys(x).length));
     const hints = !af && (o.hints || []).map((t, i) => {
       const vak = h("div", { hidden: !KIJK }, typeof t === "string" ? p(t) : t());
-      return h("div", {}, h("button", { type: "button", class: "tekstknop", onclick: () => { if (gevuld()) vak.hidden = !vak.hidden; else melding.textContent = "Probeer eerst zelf en vul al iets in. Daarna kun je een hint openen."; } }, o.hints.length > 1 ? `Hint ${i + 1}` : "Hint"), vak);
+      return h("div", {}, maakKnop("tekstknop", () => { if (gevuld()) vak.hidden = !vak.hidden; else melding.textContent = "Probeer eerst zelf en vul al iets in. Daarna kun je een hint openen."; }, o.hints.length > 1 ? `Hint ${i + 1}` : "Hint"), vak);
     });
     const regeltip = h("div", {}), regelTip = () => leeg(regeltip, st().regel === -1 && tipje(p("Geen probleem. Vergelijk je antwoord regel per regel met de oplossing. Stop bij de eerste regel die anders is."), p("Vind je het niet? Toon dit aan de expert. Je mag ondertussen verder werken.")));
     if (af === "getoond" && s.regel === -1) regelTip();
@@ -232,16 +228,16 @@ function oefening(o) {
     leeg(el, o.boven?.(els), o.lees && leesKnop(() => el), o.titel && h("h3", {}, o.titel), o.vraag && p(o.vraag), o.beeld?.(),
       o.opmaak ? o.opmaak(els) : !o.boven && h("div", { class: "velden" }, Object.values(els)), hints && hints.length > 0 && h("div", { class: "knoppen" }, hints),
       !af && h("div", { class: "knoppen" }, h("button", { class: "knop" }, "Kijk na"), metGetal(o.velden) && rekenKnop()), melding, uit);
-    if (af) el.querySelectorAll(".getal, select, .begrip, .velden input, .kolom input").forEach((x) => { x.disabled = true; });
+    if (af) el.querySelectorAll(".getal, select, .begrip, .velden input").forEach((x) => { x.disabled = true; });
     if (naCheck) uit.firstChild?.focus();
     el.onsubmit = (e) => {
       e.preventDefault();
       if (S().oef[o.id]?.s) return;
       const mis = o.velden.find((f) => !Veld.geldig(f, v[f.k]));
-      if (mis) { melding.textContent = vulIn(mis); if (!wijsLeeg(els[mis.k])) els[mis.k].querySelector("input, select, button")?.focus(); return; }
+      if (mis) { melding.textContent = vulIn(mis); springNaar(els[mis.k]); return; }
       const x = st();
       x.v = v; x.l = structuredClone(v); x.n++; x.q = plat(o.q || o.vraag || o.titel); x.t = o.velden.map((f) => Veld.tekst(f, v[f.k])).join(" · ");
-      if (o.velden.every((f) => Veld.juist(f, v[f.k]))) x.s = "juist"; else if (x.n >= (o.pogingen || 3)) x.s = "getoond";
+      if (o.velden.every((f) => Veld.juist(f, v[f.k]))) x.s = "juist"; else if (x.n >= 3) x.s = "getoond";
       wis(x); teken(true); meld(el);
     };
   }
@@ -260,15 +256,15 @@ function reeks(eerste, extra, stap, slot) {
   const el = h("div", {}), onder = h("div", {});
   let n = 0; while (n < alle.length - 1 && oefAf(ids[n]) && S().oef[ids[n + 1]]) n++;
   const ga = (d) => { n += d; S().oef[ids[n]] ||= { v: {}, n: 0 }; Werk.bewaar(); teken(); el.querySelector("form.oef input:not(:disabled), form.oef select, form.oef .begrip, form.oef")?.focus(); };
-  const knop = (tekst, d, klas = "") => h("button", { type: "button", class: "knop" + klas, onclick: () => ga(d) }, tekst);
+  const knop = (tekst, d, klas = "") => maakKnop("knop" + klas, () => ga(d), tekst);
   const kijk = () => {
     const laatste = n === alle.length - 1, r = route(), id = ids[n];
     leeg(onder, !oefAf(id) ? "" : eersteKeer(id) ? !laatste && stap && r === "samen" && h("div", { class: "knoppen" }, knop("Ik wil nog een oefening", 1, " tweede"))
       : !laatste ? h("div", { class: "nogeens" }, p("Nog één keer, zodat het blijft hangen."), knop("Naar de volgende oefening", 1))
       : h("div", { class: "feedback" }, slot ? slot() : r !== "samen" && stap
-        ? [p(`Dit is nog lastig. Een route met meer hulp kan helpen: **${Inhoud.routes[r === "kracht" ? "duwtje" : "samen"].naam}**. Je werk blijft bewaard.`), h("button", { type: "button", class: "knop tweede", onclick: () => { S().route["stap" + stap] = r === "kracht" ? "duwtje" : "samen"; Werk.bewaar(); App.teken(); } }, "Wissel van route")]
-        : p("Begrijp je niet waar je fout zit? Spreek dan de expert aan. Je mag ook verder werken ondertussen.")),
-      n > 0 && h("p", { class: "klein" }, h("button", { type: "button", class: "tekstknop", onclick: () => ga(-1) }, "Bekijk de vorige oefening")));
+        ? [p(`Dit is nog lastig. Een route met meer hulp kan helpen: **${Inhoud.routes[r === "kracht" ? "duwtje" : "samen"].naam}**. Je werk blijft bewaard.`), maakKnop("knop tweede", () => { S().route["stap" + stap] = r === "kracht" ? "duwtje" : "samen"; Werk.bewaar(); App.teken(); }, "Wissel van route")]
+        : p(VRAAG_EXPERT)),
+      n > 0 && h("p", { class: "klein" }, maakKnop("tekstknop", () => ga(-1), "Bekijk de vorige oefening")));
   };
   const teken = () => { leeg(el, oefening(alle[n]), onder); kijk(); };
   teken();
@@ -291,7 +287,7 @@ function poging({ velden, opmaak, v, metZeker, zeker, knop = "Kijk na", op, bijT
     if (af || !knop) return;
     const mis = velden.find((f) => !Veld.geldig(f, v[f.k]));
     melding.textContent = mis ? vulIn(mis) : metZeker && !z ? "Duid ook aan hoe zeker je bent." : "";
-    if (mis) { if (!wijsLeeg(els[mis.k])) els[mis.k].querySelector("input, select, button")?.focus(); } else if (melding.textContent) wijsLeeg(el);
+    if (mis) springNaar(els[mis.k]); else if (melding.textContent) wijsLeeg(el);
     if (!melding.textContent) op(velden.every((f) => Veld.juist(f, v[f.k])), z);
   };
   return el;
@@ -300,13 +296,13 @@ function poging({ velden, opmaak, v, metZeker, zeker, knop = "Kijk na", op, bijT
 const gegeven = (o, v, t) => volledig(o.velden, v) ? poging({ ...o, v: structuredClone(v), af: true }) : h("p", {}, "Jouw antwoord: ", vet(t || "nog niets"));
 
 /* ---------- Startvraag met tip, en routekeuze ---------- */
-const HOGER = { samen: "duwtje", duwtje: "kracht" };
 function tipVoor(id) { const t = S().toets["start." + id]; if (!t?.uit) return null; return t.uit !== "juist" ? "samen" : t.zeker === "zeker" ? "kracht" : "duwtje"; }
 const startKlaar = (id) => () => !!tipVoor(id);
 const routeKlaar = (id) => () => !!S().route[id];
 function startvraag(id, { vraag, velden, oplossing }) {
   const el = h("div", {}), k = "start." + id;
-  const klaar = (uit, zeker, v) => { S().toets[k] = { v: v || {}, uit, zeker, q: plat(vraag), t: uit === "nieuw" ? "Nog niet gezien" : velden.map((f) => Veld.tekst(f, v[f.k])).join(" · ") }; if (zeker) S().zeker[k] = zeker; teken(); el.querySelector(".feedback").focus(); meld(el); };
+  const klaar = (uit, zeker, v) => { S().toets[k] = { v, uit, zeker, q: plat(vraag), t: velden.map((f) => Veld.tekst(f, v[f.k])).join(" · ") }; if (zeker) S().zeker[k] = zeker; teken(); el.querySelector(".feedback").focus(); meld(el); };
+  /* "nieuw" komt enkel nog voor in werk van een oudere versie. */
   const teken = () => {
     const t = S().toets[k];
     if (!t?.uit) { const v = {}; return leeg(el, p(vraag), poging({ velden, v, metZeker: true, op: (ok, z) => klaar(ok ? "juist" : "fout", z, v) })); }
@@ -321,9 +317,9 @@ function routekeuze(id, vorige) {
   const tip = tipVoor(id) || "samen", ophogen = tip === "samen" && vorige && S().klaar[vorige] && S().route[vorige] === "samen";
   const start = (r) => { S().route[id] = r; delete S().reden[id]; Werk.bewaar(); App.naar(id, "oefenen"); };
   return kaart({ titel: "Zo ga je oefenen" }, p(`Je kan kiezen uit 3 routes. Op basis van je antwoord hierboven stel ik de route **“${Inhoud.routes[tip].naam}”** voor.`), p(Inhoud.routes[tip].wat + "."),
-    h("button", { type: "button", class: "knop", onclick: () => start(tip) }, "Start"),
+    maakKnop("knop", () => start(tip), "Start"),
     h("div", { class: "andereroutes", "data-mag": "" }, p("Wil je een andere route volgen? Dit zijn je andere opties:"), ophogen && p("De vorige stap lukte met Samen op weg. Durf je nu **Met een duwtje**?"),
-      Object.entries(Inhoud.routes).filter(([r]) => r !== tip).map(([r, x]) => h("div", { class: "routeoptie" }, p(`**${x.naam}:** ${x.wat.toLowerCase()}.`), h("button", { type: "button", class: "knop tweede", onclick: () => start(r) }, "Start deze route")))));
+      Object.entries(Inhoud.routes).filter(([r]) => r !== tip).map(([r, x]) => h("div", { class: "routeoptie" }, p(`**${x.naam}:** ${x.wat.toLowerCase()}.`), maakKnop("knop tweede", () => start(r), "Start deze route")))));
 }
 /* Kleine balk om tijdens het oefenen van route te wisselen. */
 function routewissel(id) {
@@ -360,20 +356,20 @@ function stapcheck(nr, versies, snel) {
     const kop = [o.vraag && p(o.vraag), gegeven({ ...o, metZeker: true, zeker: c.zeker, merk, laatst: c.v }, c.v, c.t)];
     if (ok && S().klaar[id]) leeg(el, kaart({ titel: KEN }, kop, feedback(true, zekerZin(true, c.zeker))));
     else if (ok) leeg(el, kaart({ titel: KEN }, kop, feedback(true, p(c.zeker === "twijfel" ? "Je antwoord klopt, maar je twijfelde. Je mag doorgaan, of de stap nog even doorlopen." : "Je antwoord klopt, maar het was een gok. Loop de stap even door. Op het einde krijg je een nieuwe vraag."),
-      h("div", { class: "knoppen" }, c.zeker === "twijfel" && h("button", { type: "button", class: "knop", onclick: () => { S().klaar[id] = true; Werk.bewaar(); App.ga("klaar/" + id); } }, "Ga door naar het volgende"),
-        h("button", { type: "button", class: "knop" + (c.zeker === "twijfel" ? " tweede" : ""), onclick: () => naar(0, { versie: 1 - c.versie, v: {} }) }, "Begin met de stap")))));
+      h("div", { class: "knoppen" }, c.zeker === "twijfel" && maakKnop("knop", () => { S().klaar[id] = true; Werk.bewaar(); App.ga("klaar/" + id); }, "Ga door naar het volgende"),
+        maakKnop("knop" + (c.zeker === "twijfel" ? " tweede" : ""), () => naar(0, { versie: 1 - c.versie, v: {} }), "Begin met de stap")))));
     else leeg(el, kaart({ titel: KEN }, kop, feedback(false, uitwerking(o)),
-      h("div", { class: "knoppen" }, c.snel ? [h("button", { type: "button", class: "knop", onclick: () => naar(0, { versie: 1 - c.versie, v: {} }) }, "Begin met de stap"), h("button", { type: "button", class: "knop tweede", onclick: () => naar(null, { versie: 1 - c.versie, v: {} }) }, "Probeer opnieuw")]
+      h("div", { class: "knoppen" }, c.snel ? [maakKnop("knop", () => naar(0, { versie: 1 - c.versie, v: {} }), "Begin met de stap"), maakKnop("knop tweede", () => naar(null, { versie: 1 - c.versie, v: {} }), "Probeer opnieuw")]
         : c.versie === 0
-          ? h("button", { type: "button", class: "knop", onclick: () => naar(null, { versie: 1, v: {} }) }, "Probeer opnieuw met een nieuwe vraag")
-          : h("button", { type: "button", class: "knop", onclick: () => {
+          ? maakKnop("knop", () => naar(null, { versie: 1, v: {} }), "Probeer opnieuw met een nieuwe vraag")
+          : maakKnop("knop", () => {
             /* Wat juist was, blijft staan. Enkel wat nog niet lukte, komt opnieuw. */
             const heeftRoute = deel(id).schermen().some((x) => x.id === "oefenen");
             if (heeftRoute) S().route[id] = "samen";
             for (const [k, x] of Object.entries(S().oef)) if (k.startsWith(id + ".") && x.s !== "juist") delete S().oef[k];
             for (const k of Object.keys(S().scherm)) if (k.startsWith(id + ".")) delete S().scherm[k];
             naar(heeftRoute ? "oefenen" : "skate", { versie: 0, v: {} });
-          } }, "Oefen wat nog niet lukte"), c.versie === 1 && !c.snel && p("Wat al juist was, blijft bewaard."))));
+          }, "Oefen wat nog niet lukte"), c.versie === 1 && !c.snel && p("Wat al juist was, blijft bewaard."))));
     if (focus) el.querySelector(".feedback")?.focus();
   };
   teken();
@@ -391,9 +387,9 @@ function toetsUit({ velden = [], vraag, model }, v, n) {
 }
 /* samen: deze vraag wacht op de andere vragen van de groep. Tot dan is er geen knop om na te kijken. */
 function toetsvraag(o) {
-  const { id, nr, vraag, velden = [], opmaak, beeld, terug, model, hulp, bijFout, tweedeKans, samen } = o;
+  const { id, nr, vraag, velden = [], opmaak, beeld, terug, model, bijFout, tweedeKans, samen } = o;
   const el = h("div", { class: "kaart" }), kop = () => [h("p", { class: "klein" }, h("strong", {}, "Vraag " + nr)), rijk(vraag).length && p(vraag), beeld?.()];
-  const stapLink = () => terug && h("p", {}, h("button", { type: "button", class: "tekstknop", onclick: () => App.naar("stap" + terug) }, `Terug naar stap ${stapNaam(terug)}`), ". Daarna mag je deze vraag opnieuw proberen.");
+  const stapLink = () => terug && h("p", {}, maakKnop("tekstknop", () => App.naar("stap" + terug), `Terug naar stap ${stapNaam(terug)}`), ". Daarna mag je deze vraag opnieuw proberen.");
   const teken = (focus) => {
     const t = S().toets[id] || { v: {} }, v = structuredClone(t.v), af = toetsJuist(id);
     const klad = () => { if (samen) { S().toets[id] = { v }; Werk.bewaar(); } };
@@ -414,7 +410,7 @@ function toetsvraag(o) {
         melding.textContent = mis ? Veld.leegZin(mis) : !v.tekst?.trim() ? "Schrijf eerst zelf een antwoord." : "";
         if (melding.textContent) return;
         S().toets[id] = toetsUit(o, v); teken(true); meld(el);
-      } }, Object.values(els), h("label", { for: tid }, h("strong", {}, "Jouw antwoord")), tekstvak(ta), weet, hulp && starters(hulp), !samen && h("div", { class: "knoppen" }, h("button", { class: "knop" }, "Vergelijk met de oplossing")), melding));
+      } }, Object.values(els), h("label", { for: tid }, h("strong", {}, "Jouw antwoord")), tekstvak(ta), weet, !samen && h("div", { class: "knoppen" }, h("button", { class: "knop" }, "Vergelijk met de oplossing")), melding));
       if (t.uit === "open" || KIJK) el.append(h("div", { class: "feedback", tabindex: "-1" }, h("p", {}, h("strong", {}, "Oplossing: "), rijk(model)),
         opties("zelf", "Vergelijk. Hoe zit jouw antwoord?", [["juist", "Juist"], ["bijna", "Bijna"], ["niet", "Nog niet"]], t.zelf, (x) => { S().toets[id].zelf = x; teken(true); meld(el); }), t.zelf && !toetsJuist(id) && [p("Vul je antwoord aan of verbeter het, en vergelijk opnieuw."), stapLink()]));
     }
@@ -435,7 +431,7 @@ function toetsgroep(vragen) {
       for (const o of wacht) S().toets[o.id] = toetsUit(o, S().toets[o.id].v, 1);
       teken(true); meld(el);
     };
-    leeg(el, kaarten, wacht.length > 0 && h("div", { class: "knoppen groepknop" }, h("button", { type: "button", class: "knop", onclick: kijk }, "Kijk alles na"), h("span", { class: "klein" }, "Dit kan pas als je alle vragen hebt beantwoord.")), wacht.length > 0 && melding);
+    leeg(el, kaarten, wacht.length > 0 && h("div", { class: "knoppen groepknop" }, maakKnop("knop", kijk, "Kijk alles na"), h("span", { class: "klein" }, "Dit kan pas als je alle vragen hebt beantwoord.")), wacht.length > 0 && melding);
     if (focus) el.querySelector(".feedback")?.focus();
   };
   teken();

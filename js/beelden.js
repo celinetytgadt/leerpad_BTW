@@ -1,7 +1,8 @@
-/* Tekeningen uit beelden/, nagebouwd in HTML zodat de bedragen kunnen wisselen. */
+/* Schema's en tabellen in HTML, zodat de bedragen kunnen wisselen. */
 "use strict";
 const vet = (x) => h("strong", {}, x);
-const pijl = (tekst, kleur, links) => h("div", { class: "pijl" + (links ? " links" : ""), style: `--k: var(--${kleur})` }, h("span", {}, tekst), h("i", { "aria-hidden": "true" }));
+/* Een rode pijl naar links, met een btw-bedrag erboven. */
+const pijl = (tekst) => h("div", { class: "pijl" }, h("span", {}, tekst), h("i", { "aria-hidden": "true" }));
 
 /* Rij 1: tekst en procenten. Rij 2: dezelfde blokken met de berekening. */
 function strook(prijs, tarief, { terug = false } = {}) {
@@ -35,7 +36,7 @@ function btwReis(schakels, tot = 99) {
   const vak = (k, naam, klas) => (vakken[k] = h("div", { class: klas }, h("strong", {}, naam), h("span", {}, "btw: ", bedragen[k] = h("b", {}, euro(0)))));
   const zin = h("p", { role: "status" }, "Klik op de knop en volg de btw."), veld = h("div", { class: "reisveld" }); let n = 0;
   const zet = () => { for (const k in pot) bedragen[k].textContent = euro(pot[k]); };
-  const knop = h("button", { type: "button", class: "knop tweede", onclick: () => {
+  const knop = maakKnop("knop tweede", () => {
     if (n >= stappen.length) { n = 0; for (const k in pot) pot[k] = 0; zet(); zin.textContent = "Klik op de knop en volg de btw."; knop.textContent = "Verstuur de btw"; return; }
     const s = stappen[n++], a = vakken[s.van].getBoundingClientRect(), b = vakken[s.naar].getBoundingClientRect(), v = veld.getBoundingClientRect();
     pot[s.van] -= s.bedrag; pot[s.naar] += s.bedrag; zet(); zin.textContent = `${n} van ${stappen.length}. ${s.zin}`;
@@ -44,7 +45,7 @@ function btwReis(schakels, tot = 99) {
     const munt = h("span", { class: "munt", "aria-hidden": "true" }, euro(s.bedrag)); veld.append(munt);
     const punt = (r) => `translate(${r.left - v.left + r.width / 2}px, ${r.top - v.top + r.height / 2}px) translate(-50%, -50%)`;
     munt.animate([{ transform: punt(a) }, { transform: punt(b) }], { duration: 1100, easing: "ease-in-out", fill: "forwards" }).finished.then(() => munt.remove(), () => munt.remove());
-  } }, "Verstuur de btw");
+  }, "Verstuur de btw");
   veld.append(h("div", { class: "reis" }, wie.map((w, i) => vak(i, w === "jij" ? "Jij" : schakels[i].naam, "vak w"))), vak("o", "De overheid", "vak r overheid"));
   return h("div", { "data-mag": "" }, h("h3", {}, "De btw op reis"), veld, zin, h("div", { class: "knoppen" }, knop));
 }
@@ -85,7 +86,7 @@ function btwWeg(titel, schakels) {
     h("div", { class: "kolom" },
       rijen.map((r, i) => [h("div", { class: "vak w naamvak" }, r.naam),
         h("div", { class: "vak onder r", style: `grid-column:${2 * i + 1}` }, h("div", {}, "stort door:"), h("div", {}, i > 0 && `${euro(r.vBtw)} − ${euro(r.aBtw)} = `, vet(euro(r.door)))),
-        pijl(euro(r.vBtw), "rood", true)]),
+        pijl(euro(r.vBtw))]),
       h("div", { class: "vak w naamvak" }, "Jij"),
       h("div", { class: "vak onder r", style: "grid-column:7" }, h("div", {}, "betaalt"), vet(euro(laatste.vBtw)))),
     h("div", { class: "totaalbalk" }, "Naar de overheid: ", rijen.map((r) => euro(r.door)).join(" + ") + " = ", vet(euro(door))));
@@ -145,7 +146,7 @@ function tariefTabel() {
 }
 function tariefwijzer(open = false) {
   const w = Instel.nu.tariefwijzer;
-  return h("details", { class: "wijzer", open }, h("summary", {}, "Open de tariefwijzer"), h("p", { class: "klein" }, `Stand van zaken: ${w.standVanZaken}.`),
+  return h("details", { open }, h("summary", {}, "Open de tariefwijzer"), h("p", { class: "klein" }, `Stand van zaken: ${w.standVanZaken}.`),
     h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Tarief"), h("th", {}, "Producten en diensten"))),
       h("tbody", {}, ["0", "6", "12", "21"].map((t) => h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", {}, w.tarieven[t].join(" · "))))))));
 }

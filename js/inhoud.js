@@ -10,7 +10,7 @@
 
   const contexten = {
     hotel: {
-      naam: "Hotel", tarief: 12, product: "Hotelovernachting",
+      naam: "Hotel", tarief: 12,
       denkwaarde: "Omdat het hotel er iets van maakt: een kamer die klaar is",
       beeld: { tussen: "→", vakken: [{ boven: "vroeger", groot: "6% btw" }, { boven: "sinds 1 maart 2026", groot: "12% btw" }] },
       denk1: "Een hotel huurt voor € 40 lakens, handdoeken en badjassen. Een gast betaalt € 100 voor een nacht. Waarom wil die gast meer betalen dan € 40?",
@@ -33,7 +33,7 @@
       opdrachtA: { van: 6, naar: 12, nu: 10600, straks: 11200, zelfdeExcl: 9464, was: 10000, noot: "vóór 1 maart 2026" },
     },
     pukkelpop: {
-      naam: "Pukkelpop", tarief: 6, product: "Festivalticket",
+      naam: "Pukkelpop", tarief: 6,
       denkwaarde: "Omdat het festival er iets van maakt: artiesten, een podium en sfeer",
       beeld: { tussen: "of", vakken: [{ boven: "dagticket", prijs: 13400, onder: "met 6% btw" }, { boven: "dagticket", prijs: 14200, onder: "met 12% btw" }] },
       denk1: "Een festival huurt een geluidsinstallatie. Dat kost € 20 per bezoeker. Een ticket kost € 100. Waarom wil jij meer betalen dan € 20?",
@@ -56,7 +56,7 @@
       opdrachtA: { van: 6, naar: 12, echt: [{ incl: 13400, tarief: 6, excl: 12642 }, { incl: 14200, tarief: 12, excl: 12679 }] },
     },
     game: {
-      naam: "Game", tarief: 21, product: "Game",
+      naam: "Game", tarief: 21,
       denkwaarde: "Omdat de winkel er iets voor doet: de game ligt klaar en je krijgt advies",
       beeld: { tussen: "→", vakken: [{ boven: "nu", groot: "21% btw" }, { boven: "voorstel", groot: "22% btw", plan: true }] },
       denk1: "Een gamewinkel koopt een game voor € 40. Jij betaalt er € 60 voor. Waarom wil jij meer betalen dan € 40?",

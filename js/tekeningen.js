@@ -44,9 +44,9 @@ const TEKENING = {
     <g stroke="#000791" stroke-width="4" stroke-linejoin="round"><path d="M326 148l-12 48 18-8 8 18 10-46zM352 148l12 48-18-8-8 18-10-46z" fill="#ff4435"/><circle cx="339" cy="134" r="32" fill="#fff"/><path d="M325 135l10 10 19-21" fill="none" stroke="#00d183" stroke-width="8" stroke-linecap="round"/></g>
     <g fill="#00d183"><circle cx="54" cy="84" r="6"/><circle cx="222" cy="40" r="6"/><circle cx="382" cy="84" r="5"/><path d="M300 34l12 5-5 11-12-5z"/></g><g fill="#ff4435"><circle cx="40" cy="126" r="5"/><circle cx="268" cy="54" r="6"/><path d="M62 42l12-5 4 11-11 5zM366 58l11-5 4 11-11 5z"/></g><g fill="#000791"><circle cx="205" cy="70" r="5"/><circle cx="336" cy="64" r="5"/><path d="M34 100l9 3-3 9-9-3z"/></g>`],
 };
-function tekening(naam, klas = "") {
+function tekening(naam) {
   const [alt, vak, inhoud] = TEKENING[naam], t = document.createElement("template");
-  t.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vak}" role="img" class="tekening ${klas}">${inhoud}</svg>`;
+  t.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vak}" role="img" class="tekening">${inhoud}</svg>`;
   const el = t.content.firstChild; if (alt) el.setAttribute("aria-label", alt); else { el.removeAttribute("role"); el.setAttribute("aria-hidden", "true"); }
   return el;
 }

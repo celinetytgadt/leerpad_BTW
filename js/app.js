@@ -16,7 +16,7 @@ const mijnTicket = (nieuw) => {
 const lesKlaar = (les) => ONDERDELEN.filter((o) => o.les === les).every((o) => S().klaar[o.id]);
 const eersteVan = (les) => ONDERDELEN.find((o) => o.les === les);
 /* Wat de leerling op het einde van de vorige les koos om te herhalen. */
-const eerstHerhalen = (les) => les > 1 && les < 4 && herhaalGekozen(les - 1).length > 0 && h("section", { class: "kaart eerstherhalen" }, h("h2", {}, "Eerst herhalen"), p(`Dit wilde je na les ${les - 1} nog herhalen: **${herhaalGekozen(les - 1).map(([, naam]) => naam.toLowerCase()).join(", ")}**.`), h("button", { type: "button", class: "knop tweede", onclick: () => App.ga("herhaal/" + (les - 1)) }, "Toon de oefeningen"));
+const eerstHerhalen = (les) => les > 1 && les < 4 && herhaalGekozen(les - 1).length > 0 && h("section", { class: "kaart" }, h("h2", {}, "Eerst herhalen"), p(`Dit wilde je na les ${les - 1} nog herhalen: **${herhaalGekozen(les - 1).map(([, naam]) => naam.toLowerCase()).join(", ")}**.`), maakKnop("knop tweede", () => App.ga("herhaal/" + (les - 1)), "Toon de oefeningen"));
 const GEDICHT = [
   ["Welkom! Wat mag het zijn vandaag?", "Een portie btw, met een slimme vraag?"],
   ["We doen er wat toegevoegde waarde bij", "en vier tarieven, netjes op een rij."],
@@ -58,7 +58,7 @@ const App = {
     leeg(App.hoofd, h("h1", {}, "Leerpad btw"),
       kaart({ klas: "welkom" }, tekening("start"), h("div", { class: "gedicht" }, GEDICHT.map((s) => h("p", {}, s.flatMap((r, i) => (i ? [h("br"), r] : [r])))), h("p", { class: "belofte" }, "In 3 lessen leer je zien waarom btw geen kost of opbrengst is voor de winkel."))),
       kaart({ titel: "Opgelet!", klas: "gekozen" }, h("p", {}, "Voor dit leerpad heb je toegang nodig tot het ", h("a", naarBuiten("https://onderwijs.hetarchief.be/"), "Archief voor Onderwijs", nieuwTabblad()), ". Check nu al of je kunt inloggen. Lukt dat niet? Contacteer dan het secretariaat om je account te resetten. Als je dat nu doet, is dat in orde tegen dat je de site nodig hebt.")),
-      h("div", { class: "knoppen" }, h("button", { type: "button", class: "knop", onclick: () => (bezig ? App.verder() : App.naar("start")) }, bezig ? "Ga verder" : "Begin"), bezig && h("button", { type: "button", class: "knop tweede", onclick: () => App.ga("pad") }, "Bekijk het pad"), h("button", { type: "button", class: "knop tweede", onclick: App.kiesBestand }, "Open mijn werk")));
+      h("div", { class: "knoppen" }, maakKnop("knop", () => (bezig ? App.verder() : App.naar("start")), bezig ? "Ga verder" : "Begin"), bezig && maakKnop("knop tweede", () => App.ga("pad"), "Bekijk het pad"), maakKnop("knop tweede", App.kiesBestand, "Open mijn werk")));
   },
 
   stand(o) { return S().klaar[o.id] ? "klaar" : !App.open(o) ? "dicht" : S().scherm[o.id] != null || S().check[o.id] ? "bezig" : "nog niet"; },
@@ -70,8 +70,8 @@ const App = {
         h("span", {}, o.nr && h("b", {}, o.nr + " "), o.titel), h("span", {}, `${o.min} min`), h("span", { class: "stand" }, s === "klaar" ? icoon("juist") : s === "dicht" ? icoon("slot") : "", { klaar: "Klaar", bezig: "Bezig", "nog niet": "Nog niet begonnen", dicht: "Nog niet open" }[s])));
     };
     leeg(App.hoofd, h("h1", {}, "Jouw pad"), p("Een onderdeel gaat open als het vorige klaar is. Teruggaan kan altijd. De minuten zijn een richtlijn."),
-      nu && h("div", { class: "knoppen verder" }, h("button", { type: "button", class: "knop", onclick: App.verder }, `Ga verder met ${naamVan(nu)}`)),
-      (S().klaar.quiz || KIJK) && kaart({ titel: "Alles is klaar", klas: "gekozen" }, p("Knap gedaan! Bewaar je werk nu een laatste keer en stuur het door in Classroom."), lijst(["Klik op **Bewaar mijn werk**.", "Open de opdracht in Google Classroom.", "Voeg het bestand **leerpad-btw.json** toe en lever het in."], "ol"), h("button", { type: "button", class: "knop", onclick: () => App.download() }, "Bewaar mijn werk")),
+      nu && h("div", { class: "knoppen verder" }, maakKnop("knop", App.verder, `Ga verder met ${naamVan(nu)}`)),
+      (S().klaar.quiz || KIJK) && kaart({ titel: "Alles is klaar", klas: "gekozen" }, p("Knap gedaan! Bewaar je werk nu een laatste keer en stuur het door in Classroom."), lijst(["Klik op **Bewaar mijn werk**.", "Open de opdracht in Google Classroom.", "Voeg het bestand **leerpad-btw.json** toe en lever het in."], "ol"), maakKnop("knop", () => App.download(), "Bewaar mijn werk")),
       h("div", { class: "padvak" }, h("div", {}, [1, 2, 3].map((l) => h("details", { class: "les", open: KIJK || l === (nu ? Math.min(nu.les, 3) : 3) }, h("summary", { class: "leskop" }, h("h2", {}, "Les " + l), h("span", {}, `${lesKlaar(l) ? "Klaar · " : ""}${ONDERDELEN.reduce((t, o) => t + (o.les === l ? o.min : 0), 0)} min`)), eerstHerhalen(l), h("ul", { class: "padlijst" }, ONDERDELEN.filter((o) => o.les === l).map(kaartje))))), mijnTicket()),
       (S().klaar.quiz || KIJK) && h("section", { class: "kaart" }, h("h2", {}, "Een week later"), h("ul", { class: "padlijst" }, kaartje(deel("week")))));
   },
@@ -100,12 +100,12 @@ const App = {
       if (opTicket(o.id).length) App.ga("klaar/" + o.id); else App.verderNa(o);
     };
     const wat = () => {
-      const zin = [s.als].filter(Boolean).join(" ");
+      const zin = s.als || "";
       if (wijsLeeg(inhoud)) { melding.textContent = "Vul dit nog in. " + zin; return; }
       const knop = [".knop:not(.tweede)", ".knop"].map((k) => [...inhoud.querySelectorAll(k)].find((x) => !x.disabled && x.checkVisibility() && !x.closest("[data-mag], details:not([open])"))).find(Boolean);
       melding.textContent = knop ? `Klik nog op “${knop.textContent}”. ${zin}` : zin; knop?.focus();
     };
-    const verder = h("button", { type: "button", class: "knop", onclick: volgende }, "Volgende"), help = h("button", { type: "button", class: "knop tweede", onclick: wat }, "Wat moet ik nog doen?");
+    const verder = maakKnop("knop", volgende, "Volgende"), help = maakKnop("knop tweede", wat, "Wat moet ik nog doen?");
     /* Bij de routekeuze gaat de leerling verder met de startknop van een route. */
     const tekenKnoppen = () => { const ok = af(); verder.hidden = !ok || !!s.kiestRoute; help.hidden = ok; };
     inhoud.addEventListener("voortgang", () => { if (snel) { if (S().klaar[o.id]) App.teken(".feedback"); return; } tekenKop(); melding.textContent = ""; tekenKnoppen(); });
@@ -114,13 +114,13 @@ const App = {
     const vorig = ONDERDELEN[ONDERDELEN.indexOf(o) - 1], begin = !snel && i === 0 && !S().klaar[o.id], nieuwDeel = begin && vorig?.les === o.les && !opTicket(vorig.id).length;
     /* "Als je iets niet weet" staat één keer onderaan, op schermen waar je dat ook kunt aanduiden. */
     const troost = s.soort !== "Test" && o.id !== "quiz" && inhoud.querySelector(".weetniet, input[value=weetniet]");
-    leeg(App.hoofd, h("div", { class: "boven" }, h("button", { type: "button", class: "tekstknop", onclick: () => App.ga("pad") }, "Naar het pad"), h("div", { class: "knoppen" },
-        o.snel && !snel && !S().klaar[o.id] && s.id !== "check" && h("button", { type: "button", class: "knop tweede", onclick: () => App.naar(o.id, "snel") }, "Ken je deze stap al? Test het meteen"),
+    leeg(App.hoofd, h("div", { class: "boven" }, maakKnop("tekstknop", () => App.ga("pad"), "Naar het pad"), h("div", { class: "knoppen" },
+        o.snel && !snel && !S().klaar[o.id] && s.id !== "check" && maakKnop("knop tweede", () => App.naar(o.id, "snel"), "Ken je deze stap al? Test het meteen"),
         h("button", { type: "button", class: "knop tweede focusknop", "aria-pressed": String(App.focus), title: "Verberg alles wat afleidt", onclick: (e) => { App.focus = !App.focus; document.body.classList.toggle("focus", App.focus); const b = e.currentTarget; b.setAttribute("aria-pressed", String(App.focus)); b.lastChild.textContent = App.focus ? "Stop focus" : "Focus"; } }, icoon("focus"), h("span", {}, App.focus ? "Stop focus" : "Focus")))),
       nieuwDeel && h("p", { class: "nieuwdeelmelding" }, icoon("juist"), h("span", {}, `“${naamVan(vorig)}” is klaar. `, vet("Nu begint een nieuw deel."))),
       h("h1", {}, naamVan(o)), !snel && kop, begin && o === eersteVan(o.les) && eerstHerhalen(o.les), App.hulpUit && h("p", { class: "zonderhulp" }, "Hier werk je even zonder hulp."), inhoud, troost && h("p", { class: "troost" }, "Als je iets niet weet, is dat oké. Je leert het hier in dit pad!"), melding,
-      snel && !S().klaar[o.id] ? h("div", { class: "navigatie" }, h("button", { type: "button", class: "knop tweede", onclick: () => App.naar(o.id, lijstje[0].id) }, "Liever eerst de stap doorlopen"))
-        : h("div", { class: "navigatie" }, i > 0 ? h("button", { type: "button", class: "knop tweede", onclick: () => App.naar(o.id, lijstje[i - 1].id) }, "Vorige") : h("span"), help, verder));
+      snel && !S().klaar[o.id] ? h("div", { class: "navigatie" }, maakKnop("knop tweede", () => App.naar(o.id, lijstje[0].id), "Liever eerst de stap doorlopen"))
+        : h("div", { class: "navigatie" }, i > 0 ? maakKnop("knop tweede", () => App.naar(o.id, lijstje[i - 1].id), "Vorige") : h("span"), help, verder));
     tekenKnoppen();
   },
 
@@ -130,27 +130,27 @@ const App = {
   klaar(o) {
     const n = opTicket(o.id).length;
     leeg(App.hoofd, h("h1", {}, `Stap ${o.nr} is klaar!`), h("div", { class: "klaarvak" }, mascotte([p(`**Goed gewerkt.** Er ${n === 1 ? "staat een nieuwe regel" : `staan ${n} nieuwe regels`} op je ticket.`), PAUZE.includes(o.id) && p("Goed moment voor een pauze. Je werk staat nog in deze browser.")]), mijnTicket(o.id)),
-      h("div", { class: "navigatie" }, h("span"), h("button", { type: "button", class: "knop", onclick: () => App.verderNa(o) }, "Volgende")));
+      h("div", { class: "navigatie" }, h("span"), maakKnop("knop", () => App.verderNa(o), "Volgende")));
   },
   /* Het einde van een les: een beeld en de raad om te pauzeren. */
   lesklaar(les) {
     leeg(App.hoofd, h("h1", {}, `Les ${les} is klaar!`), kaart({ klas: "welkom" }, tekening("pauze"), h("div", { class: "gedicht" }, p("**Knap gedaan, dit deel is af!**"),
         p(les < 3 ? `Neem nu een pauze. Start best pas over een week met les ${les + 1}: zo onthoud je het beter.` : "Je hebt alle lessen afgewerkt. Neem een pauze, en test jezelf over een week met vijf vragen."))),
-      h("div", { class: "navigatie" }, h("span"), h("button", { type: "button", class: "knop", onclick: () => (les < 3 ? App.naar(eersteVan(les + 1).id) : App.ga("pad")) }, "Volgende")));
+      h("div", { class: "navigatie" }, h("span"), maakKnop("knop", () => (les < 3 ? App.naar(eersteVan(les + 1).id) : App.ga("pad")), "Volgende")));
   },
 
   herhaal(les) {
-    leeg(App.hoofd, h("div", { class: "boven" }, h("button", { type: "button", class: "tekstknop", onclick: () => App.ga("pad") }, "Naar het pad")), h("h1", {}, "Herhalen"),
+    leeg(App.hoofd, h("div", { class: "boven" }, maakKnop("tekstknop", () => App.ga("pad"), "Naar het pad")), h("h1", {}, "Herhalen"),
       herhaalGekozen(les).map(([k, naam]) => [h("h2", {}, naam), herhaalBlok(HERHAALSTAP[k], herhaalOefeningen(`herhaal${les}.${k}`, k))]),
-      h("div", { class: "navigatie" }, h("span"), h("button", { type: "button", class: "knop", onclick: () => { const o = eersteVan(les + 1); if (App.open(o)) App.naar(o.id); else App.verder(); } }, "Volgende")));
+      h("div", { class: "navigatie" }, h("span"), maakKnop("knop", () => { const o = eersteVan(les + 1); if (App.open(o)) App.naar(o.id); else App.verder(); }, "Volgende")));
   },
 
   overzicht() {
     const ruit = (q, a) => h("div", { style: "margin-bottom:.7rem" }, h("strong", {}, q), h("div", { style: "white-space:pre-wrap" }, a));
     const van = (o) => {
-      const regels = [], uniekeIds = new Set(), voor = (id) => { const x = id.split(".")[0]; return ({ gok: "start", voorspel: "voorspel", tb1: "terugblik1", tb2: "terugblik2", fr2: "fris2", fr3: "fris3", slot: "quiz" })[x] || (x.startsWith("nieuws") ? "start" : x); };
+      const regels = [], voor = (id) => { const x = id.split(".")[0]; return ({ gok: "start", voorspel: "voorspel", tb1: "terugblik1", tb2: "terugblik2", fr2: "fris2", fr3: "fris3", slot: "quiz" })[x] || (x.startsWith("nieuws") ? "start" : x); };
       for (const [id, a] of Object.entries(S().antw)) if (!a.stil && voor(id) === o.id && a.v.trim()) regels.push(ruit(a.q || "", a.t || a.v));
-      for (const [id, a] of Object.entries(S().oef)) if (voor(id) === o.id && a.t && !uniekeIds.has(id)) regels.push(ruit(a.q || "", a.t + (a.s === "juist" ? " (juist)" : a.s === "getoond" ? " (oplossing bekeken)" : " (nog bezig)")));
+      for (const [id, a] of Object.entries(S().oef)) if (voor(id) === o.id && a.t) regels.push(ruit(a.q || "", a.t + (a.s === "juist" ? " (juist)" : a.s === "getoond" ? " (oplossing bekeken)" : " (nog bezig)")));
       for (const [id, a] of Object.entries(S().toets)) if (!id.startsWith("start.") && voor(id) === o.id && a.t) regels.push(ruit(a.q || "", a.t + (toetsJuist(id) ? " (juist)" : " (nog eens bekijken)") + (a.zeker ? `. Zekerheid: ${ZEKER[a.zeker].toLowerCase()}` : "")));
       const c = S().check[o.id]; if (c?.t) regels.push(ruit(`${KEN} ${c.q || ""}`, c.t + (c.uit === "juist" ? " (juist)" : " (nog eens bekijken)")));
       const r = S().route[o.id], st = S().toets["start." + o.id], z = S().zeker["check." + o.id];
@@ -187,7 +187,7 @@ const App = {
     const zet = (x, y) => { const r = d.getBoundingClientRect(), k = document.documentElement, op = (w, max) => Math.max(0, Math.min(w, max)); App.plek = [op(x, k.clientWidth - r.width), op(y, innerHeight - r.height)]; d.style.inset = `${App.plek[1]}px auto auto ${App.plek[0]}px`; };
     let hoek = 0;
     const naarHoek = () => { hoek = (hoek + 1) % 4; zet(hoek === 1 || hoek === 2 ? 0 : 1e5, hoek === 0 || hoek === 1 ? 1e5 : 0); };
-    const g = h("div", { class: "greep", title: "Versleep dit venster" }, h("h2", {}, titel), h("button", { type: "button", class: "tekstknop", onclick: naarHoek }, "Verplaats"), sluitknop);
+    const g = h("div", { class: "greep", title: "Versleep dit venster" }, h("h2", {}, titel), maakKnop("tekstknop", naarHoek, "Verplaats"), sluitknop);
     g.addEventListener("pointerdown", (e) => {
       if (e.target.closest("button")) return;
       e.preventDefault(); g.setPointerCapture(e.pointerId);
@@ -205,8 +205,8 @@ const App = {
   stappenplan() {
     const doos = h("div", {}), toon = (n, focus) => {
       const x = Inhoud.plannen[n];
-      leeg(doos, x ? [h("h3", { tabindex: "-1" }, x.titel), h("ol", { class: "grootplan" }, x.stappen.map((t) => h("li", {}, h("span", {}, rijk(t))))), h("button", { type: "button", class: "knop tweede", onclick: () => toon(null, true) }, "Kies een ander stappenplan")]
-        : [h("h3", { tabindex: "-1" }, "Wat wil je doen?"), h("div", { class: "plankeuze" }, Object.entries(Inhoud.plannen).map(([k, pl]) => h("button", { type: "button", class: "knop tweede", onclick: () => toon(k, true) }, pl.titel)))]);
+      leeg(doos, x ? [h("h3", { tabindex: "-1" }, x.titel), h("ol", { class: "grootplan" }, x.stappen.map((t) => h("li", {}, h("span", {}, rijk(t))))), maakKnop("knop tweede", () => toon(null, true), "Kies een ander stappenplan")]
+        : [h("h3", { tabindex: "-1" }, "Wat wil je doen?"), h("div", { class: "plankeuze" }, Object.entries(Inhoud.plannen).map(([k, pl]) => maakKnop("knop tweede", () => toon(k, true), pl.titel)))]);
       if (focus) doos.querySelector("h3").focus();
     };
     toon(deel(location.hash.split("/")[2])?.plan);
@@ -237,7 +237,7 @@ const App = {
       App.zeg("Je werk is bewaard", `Alles staat in het bestand **${App.bewaarplek.name}**.`);
     } catch (e) { App.bewaarplek = null; if (e.name !== "AbortError") download(naam, tekst); }
   },
-  zeg(titel, tekst, knoppen = []) { const d = App.venster("v-zeg", titel, [p(tekst), h("div", { class: "knoppen" }, knoppen.map(([t, doe], i) => h("button", { type: "button", class: "knop" + (i ? " tweede" : ""), onclick: () => { d.close(); doe(); } }, t)))]); },
+  zeg(titel, tekst, knoppen = []) { const d = App.venster("v-zeg", titel, [p(tekst), h("div", { class: "knoppen" }, knoppen.map(([t, doe], i) => maakKnop("knop" + (i ? " tweede" : ""), () => { d.close(); doe(); }, t)))]); },
   kiesBestand() { const f = document.getElementById("bestand"); f.value = ""; f.click(); },
   async openBestand(bestand) {
     let nieuw = null;
