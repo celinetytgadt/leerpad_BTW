@@ -41,6 +41,7 @@
   /* ---------- Het werk van een leerling bekijken ---------- */
   /* Leest enkel het gekozen bestand. Er wordt niets bewaard, dus het werk in deze browser verandert niet. */
   const ZEKER = { zeker: "zeker", twijfel: "twijfel", gok: "gok" };
+  const CHECKVRAAG = { som: "de berekening", tarieven: "de vier tarieven", prijs: "het tarief en de prijs", bedragen: "de bedragen op de factuur", begrippen: "de begrippen op de factuur", fout: "de foute factuur", door: "het bedrag", wie: "van wie de btw kwam" };
   const werkVan = (s) => {
     const thuis = (id) => { const x = id.split(".")[0]; return { gok: "start", tb1: "terugblik1", fr2: "fris2", slot: "quiz" }[x] || (x.startsWith("nieuws") ? "start" : x); };
     const rij = (o) => {
@@ -50,7 +51,7 @@
       for (const [id, x] of van("toets")) if (!id.startsWith("start.") && x.uit) pogingen.push([x.q || id, x.n || 1, x.uit === "open" ? `zelf nagekeken: ${{ juist: "juist", bijna: "bijna", niet: "nog niet" }[x.zelf] || "nog niet"}` : x.uit === "juist" ? "juist" : "nog niet juist", x.t]);
       if (s.route[o.id]) stukken.push(h("p", {}, h("strong", {}, "Route: "), Inhoud.routes[s.route[o.id]].naam));
       if (start?.uit) stukken.push(h("p", {}, h("strong", {}, "Startvraag: "), `${start.uit === "juist" ? "juist" : "nog niet juist"}, zekerheid: ${ZEKER[start.zeker] || "niet ingevuld"}`));
-      if (check?.hist.length) stukken.push(h("p", {}, h("strong", {}, "Stapcheck: ")), h("ul", {}, check.hist.map((r) => h("li", {}, `Versie ${"ABC"[r.versie]}${r.snel ? " (snelle test)" : ""}: ${r.fout.length ? "nog niet juist" : "juist"}`, r.fout.length > 0 && r.fout.length + r.goed.length > 1 && ` bij ${r.fout.join(", ")}`))));
+      if (check?.hist.length) stukken.push(h("p", {}, h("strong", {}, "Stapcheck: ")), h("ul", {}, check.hist.map((r) => h("li", {}, `Versie ${"ABC"[r.versie]}${r.snel ? " (snelle test)" : ""}: ${r.fout.length ? "nog niet juist" : "juist"}`, r.fout.length > 0 && r.fout.length + r.goed.length > 1 && ` bij ${r.fout.map((k) => CHECKVRAAG[k] || k).join(", ")}`))));
       if (pogingen.length) stukken.push(h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Oefening", "Pogingen", "Resultaat", "Laatste antwoord"].map((t) => h("th", { scope: "col" }, t)))), h("tbody", {}, pogingen.map((r) => h("tr", {}, r.map((c) => h("td", {}, String(c ?? "")))))))));
       const open = van("antw").filter(([, a]) => !a.stil && a.v.trim());
       if (open.length) stukken.push(h("h3", {}, "Antwoorden"), open.map(([, a]) => h("div", { class: "leerlingantwoord" }, h("strong", {}, a.q || ""), h("div", {}, a.t || a.v))));
