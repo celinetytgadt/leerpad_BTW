@@ -11,10 +11,10 @@ const nogTeHerhalen = () => h("em", { class: "herhalen" }, "nog te herhalen");
 /* De docent ziet het ticket zoals een leerling het op die plaats ziet: alles tot en met de stap van daarnet, of op het pad de volledige les. */
 const mijnTicket = (nieuw, dezeLes) => {
   const les = nieuw ? deel(nieuw).les : dezeLes || Math.min(App.volgendDeel()?.les || LESSEN, LESSEN), alle = Inhoud.ticket.filter((r) => r.les === les), tot = nieuw ? alle.findLastIndex((r) => r.stap === nieuw) : alle.length - 1;
-  const af = alle.filter((r, i) => (KIJK ? i <= tot : S().klaar[r.stap])), rest = alle.length - af.length;
+  const af = alle.filter((r, i) => (KIJK ? i <= tot : S().klaar[r.stap])), rest = alle.filter((r) => !r.geenDoel && !af.includes(r)).length;
   return h("section", { class: "ticket", "aria-label": "Mijn ticket" }, h("h2", {}, `Mijn ticket les ${les}`),
     af.length ? h("ul", {}, af.map((r) => h("li", { class: r.stap === nieuw ? "nieuweregel" : "" }, h("span", {}, "Stap " + r.nr), h("div", {}, h("strong", {}, r.tekst), r.details && h("ul", { class: "details" }, r.details.map((t) => h("li", {}, t))), S().nog[r.stap] && nogTeHerhalen())))) : h("p", {}, "Nog leeg. Na elke stap komen je doelen erbij."),
-    h("p", { class: "ticketvoet" }, rest ? `Nog ${rest} ${rest === 1 ? "doel" : "doelen"} te gaan in les ${les}` : `Alle doelen van les ${les} staan erop!${les === LESSEN ? " Bedankt en tot ziens!" : ""}`));
+    h("p", { class: "ticketvoet" }, rest ? `Nog ${rest} ${rest === 1 ? "doel" : "doelen"} te gaan in les ${les}` : `Alle doelen van les ${les} staan erop!${les === LESSEN && af.length === alle.length ? " Bedankt en tot ziens!" : ""}`));
 };
 const lesKlaar = (les) => ONDERDELEN.filter((o) => o.les === les).every((o) => S().klaar[o.id]);
 const eersteVan = (les) => ONDERDELEN.find((o) => o.les === les);
@@ -155,7 +155,7 @@ const App = {
   overzicht() {
     const ruit = (q, a) => h("div", { style: "margin-bottom:.7rem" }, h("strong", {}, q), h("div", { style: "white-space:pre-wrap" }, a));
     const van = (o) => {
-      const regels = [], voor = (id) => { const x = id.split(".")[0]; return ({ gok: "start", voorspel: "voorspel", tb1: "terugblik1", fr2: "fris2", slot: "quiz" })[x] || (x.startsWith("nieuws") ? "start" : x); };
+      const regels = [], voor = (id) => { const x = id.split(".")[0]; return ({ gok: "start", voorspel: "voorspel", tb1: "terugblik1", fr2: "fris2", slot: "quiz", stap4a: "stap4", stap4b: "stap4" })[x] || (x.startsWith("nieuws") ? "start" : x); };
       for (const [id, a] of Object.entries(S().antw)) if (!a.stil && voor(id) === o.id && a.v.trim()) regels.push(ruit(a.q || "", a.t || a.v));
       for (const [id, a] of Object.entries(S().oef)) if (voor(id) === o.id && a.t) regels.push(ruit(a.q || "", a.t + (a.s === "juist" ? " (juist)" : a.s === "getoond" ? " (oplossing bekeken)" : " (nog bezig)")));
       for (const [id, a] of Object.entries(S().toets)) if (!id.startsWith("start.") && voor(id) === o.id && a.t) regels.push(ruit(a.q || "", a.t + (toetsJuist(id) ? " (juist)" : " (nog eens bekijken)") + (a.zeker ? `. Zekerheid: ${ZEKER[a.zeker].toLowerCase()}` : "")));
@@ -207,7 +207,9 @@ const App = {
     addEventListener("resize", binnen); setTimeout(binnen);
     return g;
   },
-  woordenlijst: () => App.venster("v-woorden", "Woordenlijst", h("table", { class: "woorden" }, h("thead", {}, h("tr", {}, h("th", {}, "Woord"), h("th", {}, "Uitleg"))), h("tbody", {}, Object.entries(Inhoud.woorden).filter(([w]) => KIJK || !Inhoud.woordVanaf[w] || App.open(deel(Inhoud.woordVanaf[w]))).map(([w, [u, vb]]) => h("tr", {}, h("th", { scope: "row" }, w), h("td", {}, u + ".", vb && h("span", { class: "vb" }, "Bijvoorbeeld: ", rijk(vb), ".")))))), false, "breedvenster"),
+  /* "stap4" = zodra de stap open is, "stap4/wie" = zodra de leerling op dat scherm mag. */
+  magWoord(plek) { const [id, scherm] = plek.split("/"), o = deel(id), s = scherm ? o.schermen() : []; return App.open(o) && (!!S().klaar[id] || s.slice(0, Math.max(0, s.findIndex((x) => x.id === scherm))).every((x) => x.klaar())); },
+  woordenlijst: () => App.venster("v-woorden", "Woordenlijst", h("table", { class: "woorden" }, h("thead", {}, h("tr", {}, h("th", {}, "Woord"), h("th", {}, "Uitleg"))), h("tbody", {}, Object.entries(Inhoud.woorden).filter(([w]) => KIJK || !Inhoud.woordVanaf[w] || App.magWoord(Inhoud.woordVanaf[w])).map(([w, [u, vb]]) => h("tr", {}, h("th", { scope: "row" }, w), h("td", {}, u + ".", vb && h("span", { class: "vb" }, "Bijvoorbeeld: ", rijk(vb), ".")))))), false, "breedvenster"),
   tariefwijzer: () => App.venster("v-wijzer", "Tariefwijzer", wijzerTabel(), false, "breedvenster"),
   dicteren: () => App.venster("v-dicteer", "Dicteren: spreek je antwoord in", DICTEER.map((t) => p(t))),
   /* Eén stappenplan tegelijk: dat van de stap waar je zit, of het plan dat je kiest. */

@@ -166,6 +166,10 @@ const Werk = {
       if (oud.some(Boolean) && !s.antw[id + ".vink"]) s.antw[id + ".vink"] = { v: oud.flatMap((x, i) => (x?.v === "ja" ? [String(i)] : [])).join(","), stil: true };
       for (const i of [0, 1, 2]) delete s.antw[`${id}.crit${i}`];
     }
+    /* 2.0.0: stap 4a en 4b zijn nu één stap 4. Allebei klaar? Dan is stap 4 klaar. Anders begint de leerling stap 4 opnieuw. */
+    if (s.klaar.stap4a && s.klaar.stap4b) { s.klaar.stap4 = true; if (s.nog.stap4a) s.nog.stap4 = "stap4"; }
+    if (/^stap4[ab]$/.test(s.plek)) s.plek = "stap4";
+    for (const x of ["stap4a", "stap4b"]) for (const k of ["klaar", "nog", "check", "scherm", "route"]) delete s[k][x];
     return s;
   },
   laad() {

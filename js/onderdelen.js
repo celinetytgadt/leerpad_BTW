@@ -113,9 +113,9 @@ function denkvraag({ id, intro, q, opties: lijstje, juist, na }) {
 
 /* ---------- Velden ---------- */
 const Veld = {
-  geldig: (f, r) => f.soort === "keuze" ? !!r : f.soort === "manden" ? f.items.every(([n]) => r?.[n]) : f.soort === "plaats" ? !!r && f.begrippen.every((b) => r[b]) : f.soort === "vier" ? /\d/.test(r || "") : f.soort === "herstel" ? !!r && Object.keys(r).length > 0 && Object.values(r).every((x) => Reken.leesBedrag(x) !== null) : Reken.leesBedrag(r) !== null,
-  juist: (f, r) => f.soort === "manden" ? f.items.every(([n, t]) => r?.[n] === t + "%") : f.soort === "keuze" ? r === f.antw || (!!f.ook && r === f.ook) : f.soort === "plaats" ? f.begrippen.every((b) => r[b] === (b === "maatstaf" ? "excl" : b)) : f.soort === "vier" ? Reken.zijnVierTarieven(r) : f.soort === "herstel" ? ["excl", "btw", "incl"].every((k) => herstelMis(f.factuur).includes(k) ? Reken.leesBedrag(r?.[k]) === factuurJuist(f.factuur)[k] : r?.[k] === undefined) : Reken.leesBedrag(r) === f.antw,
-  leegZin: (f) => f.soort === "manden" ? "Leg elk product in een mandje." : f.soort === "keuze" ? "Kies bij elke vraag een antwoord." : f.soort === "plaats" ? "Zet elk begrip op de factuur." : f.soort === "vier" ? "Vul de tarieven in." : f.soort === "herstel" ? "Duid aan welk bedrag niet klopt en vul het juiste in." : f.eenheid && f.eenheid !== "€" ? "Vul een getal in." : "Vul een bedrag in.",
+  geldig: (f, r) => f.soort === "keuze" ? !!r : f.soort === "manden" ? f.items.every(([n]) => r?.[n]) : f.soort === "plaats" ? !!r && f.begrippen.every((b) => r[b]) : f.soort === "zin" ? !!r?.trim() : f.soort === "vier" ? /\d/.test(r || "") : f.soort === "herstel" ? !!r && Object.keys(r).length > 0 && Object.values(r).every((x) => Reken.leesBedrag(x) !== null) : Reken.leesBedrag(r) !== null,
+  juist: (f, r) => f.soort === "manden" ? f.items.every(([n, t]) => r?.[n] === t + "%") : f.soort === "keuze" ? r === f.antw || (!!f.ook && r === f.ook) : f.soort === "plaats" ? f.begrippen.every((b) => r[b] === (b === "maatstaf" ? "excl" : b)) : f.soort === "zin" ? true : f.soort === "vier" ? Reken.zijnVierTarieven(r) : f.soort === "herstel" ? ["excl", "btw", "incl"].every((k) => herstelMis(f.factuur).includes(k) ? Reken.leesBedrag(r?.[k]) === factuurJuist(f.factuur)[k] : r?.[k] === undefined) : Reken.leesBedrag(r) === f.antw,
+  leegZin: (f) => f.soort === "manden" ? "Leg elk product in een mandje." : f.soort === "keuze" ? "Kies bij elke vraag een antwoord." : f.soort === "plaats" ? "Zet elk begrip op de factuur." : f.soort === "zin" ? "Vul de zin aan." : f.soort === "vier" ? "Vul de tarieven in." : f.soort === "herstel" ? "Duid aan welk bedrag niet klopt en vul het juiste in." : f.eenheid && f.eenheid !== "€" ? "Vul een getal in." : "Vul een bedrag in.",
   waarde: (f, r) => f.soort || (f.eenheid && f.eenheid !== "€") ? r + (f.eenheid === "%" ? "%" : "") : euro(Reken.leesBedrag(r)),
   tekst: (f, r) => f.soort === "manden" ? f.items.map(([n]) => `${n}: ${r[n]}`).join(", ") : f.soort === "plaats" ? "begrippen op de factuur gezet" : f.soort === "herstel" ? Object.entries(r).map(([k, x]) => `${{ excl: "Bedrag", btw: "Btw", incl: "Te betalen" }[k]} verbeterd naar ${euro(Reken.leesBedrag(x))}`).join(", ") : (f.label ? plat(f.label) + ": " : "") + Veld.waarde(f, r),
   maak(f, v, bij, eerder, merk, laatst) {
@@ -127,6 +127,8 @@ const Veld = {
       const id = uniek("kies");
       return h("div", { class: "veld" }, h("label", { for: id }, f.label), h("span", { class: "met" }, h("select", { id, onchange: (e) => zet(e.target.value) }, h("option", { value: "" }, "Kies"), f.opties.map((o) => h("option", { value: o, selected: v[f.k] === o }, o))), teken));
     }
+    /* Een zin kijkt de app niet na: de leerling vergelijkt zelf met een voorbeeld. */
+    if (f.soort === "zin") { const id = uniek("zin"), ta = h("textarea", { id, rows: 2, value: v[f.k] || "", oninput: () => zet(ta.value) }); return h("div", { class: "vraagblok" }, h("label", { for: id }, h("strong", {}, f.label)), tekstvak(ta)); }
     if (f.soort === "keuze") return opties(f.k, f.label, f.opties.map((o) => [o, o]), v[f.k], zet, f.onder, { teken });
     const id = uniek("veld"), eenheid = f.eenheid || (f.soort === "vier" ? "" : "€");
     const inp = h("input", { id, type: "text", class: f.soort === "vier" ? "" : "getal", inputmode: f.soort === "vier" ? null : "decimal", autocomplete: "off", value: v[f.k] || "", "aria-label": f.kort ? f.label : null, oninput: () => zet(inp.value) });
@@ -322,7 +324,7 @@ function poging({ velden, opmaak, v, metZeker, zeker, knop = "Kijk na", op, bijT
   const el = h("form", { novalidate: true }), els = {}, melding = h("p", { class: "melding", role: "status" }); let z = zeker;
   for (const f of velden) els[f.k] = Veld.maak(f, v, () => bijTypen?.(v), els, merk, laatst);
   el.append(opmaak ? opmaak(els) : h("div", { class: "velden" }, Object.values(els)), metZeker ? zekerheid(z, (x) => { z = x; }) : "");
-  if (af) { el.classList.add("af"); el.querySelectorAll("input, select, button").forEach((x) => { x.disabled = true; }); }
+  if (af) { el.classList.add("af"); el.querySelectorAll("input, select, textarea, button").forEach((x) => { x.disabled = true; }); }
   else if (knop || metGetal(velden)) el.append(h("div", { class: "knoppen" }, knop && h("button", { class: "knop" }, knop), metGetal(velden) ? rekenKnop() : ""), melding);
   el.onsubmit = (e) => {
     e.preventDefault();
@@ -372,11 +374,16 @@ function routewissel(id, start) {
 /* ---------- Stapcheck: versie A, daarna B, daarna opnieuw oefenen en C ---------- */
 const uitwerking = (o) => h("div", { class: "uitwerking zonder" }, h("h3", {}, "Zo los je deze vraag op"), o.uitwerking());
 /* Bewaard per check: versie (0 = A, 1 = B, 2 = C), beurt = de antwoorden van deze versie, juist = welke vragen al lukten (en in welke versie),
+   goed = bij een vraag met perVeld: welke velden in een vorige versie al juist waren,
    klad = wat er getypt is maar nog niet nagekeken, hist = elke afgewerkte versie, voor de leerkracht, uit = "juist" of "fout" zodra de versie af is. */
 const nieuweCheck = () => ({ versie: 0, beurt: {}, klad: {}, juist: {}, hist: [] });
 const checkJuist = (id) => S().check[id]?.uit === "juist";
 const checkAf = (id) => checkJuist(id) || (S().check[id]?.uit === "fout" && S().check[id].versie === 2);
-function volgendeVersie(id, versie) { const c = S().check[id]; S().check[id] = { ...nieuweCheck(), versie: versie ?? c.versie + 1, juist: c.juist, hist: c.hist }; }
+function volgendeVersie(id, versie) {
+  const c = S().check[id], goed = { ...c.goed };
+  for (const [k, b] of Object.entries(c.beurt)) if (b.goed) goed[k] = [...new Set([...(goed[k] || []), ...b.goed])];
+  S().check[id] = { ...nieuweCheck(), versie: versie ?? c.versie + 1, juist: c.juist, hist: c.hist, ...(Object.keys(goed).length && { goed }) };
+}
 /* Na een foute versie B: de oefeningen van dat onderdeel worden leeggemaakt. Het aantal pogingen blijft bewaard voor de leerkracht. Open antwoorden blijven staan. */
 function wisOefeningen(id) {
   for (const [k, x] of Object.entries(S().oef)) if (k.startsWith(id + ".")) { if (x.n) S().eerder[k] = (S().eerder[k] || 0) + x.n; delete S().oef[k]; }
@@ -384,26 +391,27 @@ function wisOefeningen(id) {
   for (const k of Object.keys(S().antw)) if (k.startsWith(id + ".pad.")) delete S().antw[k];
   if (S().route[id]) S().route[id] = "samen";
 }
-/* delen: [{ k, versies: [A, B, C] }], elke versie = { vraag, velden, opmaak, uitwerking, tip }. Een vraag verschijnt pas als de vorige nagekeken is.
+/* delen: [{ k, versies: [A, B, C] }], elke versie = { vraag, velden, opmaak, uitwerking, tip, na }, of een functie die dat geeft. na = wat er na het nakijken altijd bij staat.
+   perVeld: elk juist veld blijft bewaard, ook als de rest van de vraag fout is. slot() = wat er onder de vragen komt zodra de versie af is. De uitwerking komt dan ook pas op het einde. Een vraag verschijnt pas als de vorige nagekeken is.
    Wat juist is, blijft bewaard: enkel de foute vragen komen terug in de volgende versie. herhaal(beurt) = [onderdeel, scherm] om opnieuw te oefenen, met true erachter als de leerling daar enkel leest. */
-function stapcheck(id, delen, herhaal, snel) {
-  const el = h("div", {});
+function stapcheck(id, delen, herhaal, snel, slotBeeld) {
+  const el = h("div", {}), van = (d, i) => (typeof d.versies[i] === "function" ? d.versies[i]() : d.versies[i]);
   if (!KIJK && !snel && S().check[id]?.snel && S().check[id].uit === "fout") { volgendeVersie(id); Werk.bewaar(); }
   if (!S().check[id] && !S().een.geenhulp) S().een.geenhulp = id;
   const nummer = (d) => delen.length > 1 && h("p", { class: "klein" }, vet(`Vraag ${delen.indexOf(d) + 1}`));
   const teken = (focus) => {
-    if (KIJK) return leeg(el, [0, 1, 2].map((i) => kaart({ titel: `Test jezelf. Versie ${"ABC"[i]}` }, delen.map((d) => { const o = d.versies[i]; return h("div", { class: "checkvraag" }, nummer(d), o.vraag && p(o.vraag), poging({ velden: o.velden, opmaak: o.opmaak, v: {}, op: () => {} }), h("p", { class: "klein" }, "Na een fout ziet de leerling dit:"), uitwerking(o)); }))));
+    if (KIJK) return leeg(el, [0, 1, 2].map((i) => kaart({ titel: `Test jezelf. Versie ${"ABC"[i]}` }, delen.map((d) => { const o = van(d, i); return h("div", { class: "checkvraag" }, nummer(d), o.vraag && p(o.vraag), poging({ velden: o.velden, opmaak: o.opmaak, v: {}, op: () => {} }), h("p", { class: "klein" }, "Na een fout ziet de leerling dit:"), uitwerking(o), o.na?.()); }), slotBeeld?.(i))));
     const c = S().check[id] || nieuweCheck(), st = () => (S().check[id] ||= c), vragen = delen.filter((d) => c.beurt[d.k] || (!c.uit && c.juist[d.k] === undefined)), stukken = [];
     for (const d of vragen) {
-      const o = d.versies[c.versie], b = c.beurt[d.k];
+      const o = van(d, c.versie), b = c.beurt[d.k];
       if (b) {
-        const mis = b.uit === "fout", tip = mis && (o.tip?.(b.v) || gerichteVraag(o.velden, b.v, null));
-        stukken.push(h("div", { class: "checkvraag" }, nummer(d), o.vraag && p(o.vraag), gegeven({ ...o, merk: antwoordMerk(b.v), laatst: b.v }, b.v, b.t), feedback(!mis, tip && tipje(p(tip)), mis && uitwerking(o))));
+        const mis = b.uit === "fout", leg = mis && (!slotBeeld || !!c.uit), tip = leg && (o.tip?.(b.v) || gerichteVraag(o.velden, b.v, null));
+        stukken.push(h("div", { class: "checkvraag" }, nummer(d), o.vraag && p(o.vraag), gegeven({ ...o, merk: antwoordMerk(b.v), laatst: b.v }, b.v, b.t), feedback(!mis, tip && tipje(p(tip)), leg && uitwerking(o)), o.na?.()));
         continue;
       }
       const v = structuredClone(c.klad[d.k] || {});
       stukken.push(h("div", { class: "checkvraag" }, nummer(d), o.vraag && p(o.vraag), poging({ velden: o.velden, opmaak: o.opmaak, v, bijTypen: () => { st().klad[d.k] = v; Werk.bewaar(); }, op: (ok) => {
-        st().beurt[d.k] = { v, uit: ok ? "juist" : "fout", q: plat(o.q || o.vraag), t: o.velden.map((f) => Veld.tekst(f, v[f.k])).join(" · ") };
+        st().beurt[d.k] = { v, uit: ok ? "juist" : "fout", q: plat(o.q || o.vraag), t: o.velden.map((f) => Veld.tekst(f, v[f.k])).join(" · "), ...(d.perVeld && !ok && { goed: o.velden.filter((f) => Veld.juist(f, v[f.k])).map((f) => f.k) }) };
         delete c.klad[d.k];
         if (ok) c.juist[d.k] = c.versie;
         if (vragen.every((x) => c.beurt[x.k])) {
@@ -427,7 +435,7 @@ function stapcheck(id, delen, herhaal, snel) {
       }, "Oefen opnieuw"))]
       : S().klaar[id] ? h("div", { class: "knoppen" }, maakKnop("knop tweede", () => ga(() => volgendeVersie(id, 0)), "Doe de test opnieuw"))
       : p("**Spreek de expert aan. Je mag ondertussen verder werken.**");
-    leeg(el, S().een.geenhulp === id && !c.hist.length && p("Je krijgt hier geen hulp. Want wat je zelf uit je hoofd haalt, onthoud je langer."), kaart({ titel: "Test jezelf" }, stukken, slot));
+    leeg(el, S().een.geenhulp === id && !c.hist.length && p("Je krijgt hier geen hulp. Want wat je zelf uit je hoofd haalt, onthoud je langer."), kaart({ titel: "Test jezelf" }, stukken, c.uit && slotBeeld?.(c.versie), slot));
     if (focus) [...el.querySelectorAll(".feedback")].at(-1)?.focus();
   };
   teken();

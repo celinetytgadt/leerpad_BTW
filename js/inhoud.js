@@ -77,7 +77,7 @@
     },
   };
 
-  /* Het voorbeeld voor iedereen in stap 4a. De houthakker betaalt niets voor het hout. */
+  /* Het voorbeeld voor iedereen in stap 4. De houthakker betaalt niets voor het hout. */
   const skateboard = [{ naam: "Hout\u00adhakker", wie: "de houthakker", tarief: 21, verkoop: 2000 }, { naam: "Fabri\u00adkant", wie: "de fabrikant", tarief: 21, verkoop: 5000 }, { naam: "Winkel", wie: "de winkel", tarief: 21, verkoop: 10000 }];
   const skateverhaal = {
     intro: "We doorlopen alle stappen van grondstof tot consument door het geld te volgen. Stel dat iedereen start met € 200 in de kassa of portefeuille.",
@@ -105,7 +105,7 @@
   /* Bijlage B */
   const woorden = {
     "aftrekken": ["De btw die je betaalde, van de ontvangen btw afhalen", "€ 15 ontvangen, € 6 betaald: je stort € 9 door"],
-    "bedrijfskolom": ["Alle ondernemingen na elkaar, van grondstof tot klant", "Houthakker, skateboardfabrikant, winkelier"],
+    "bedrijfskolom": ["Alle ondernemingen na elkaar, tot bij de klant", "Houthakker, skateboardfabrikant, winkelier"],
     "btw": ["Belasting op de toegevoegde waarde", null],
     "consument": ["Wie iets koopt om het zelf te gebruiken", "Jij, als je een skateboard koopt"],
     "directe belasting": ["Belasting die je rechtstreeks aan de overheid betaalt", "De personenbelasting"],
@@ -141,8 +141,7 @@
     { id: "stap3b", nr: "3b", les: 1, min: 12, titel: "Facturen", plan: 4 },
     { id: "terugblik1", les: 1, min: 5, titel: "Terugblik" },
     { id: "fris2", les: 2, min: 5, titel: "Even opfrissen!" },
-    { id: "stap4a", nr: "4a", les: 2, min: 12, titel: "Het geld volgen", plan: 5, snel: "stap4a" },
-    { id: "stap4b", nr: "4b", les: 2, min: 10, titel: "Het geld in jouw nieuws", plan: 5 },
+    { id: "stap4", nr: "4", les: 2, min: 22, titel: "Het geld volgen", plan: 5, snel: "stap4" },
     { id: "stap5", nr: "5", les: 2, min: 12, titel: "De kassa en de portemonnee", plan: 6 },
     { id: "stap6", nr: "6", les: 2, min: 8, titel: "Terug naar het nieuws" },
     { id: "quiz", les: 2, min: 9, titel: "Eindquiz en slotreflectie" },
@@ -150,17 +149,16 @@
   ];
 
   /* Per stap: wat de leerling daarna kan. stappen = de onderdelen die samen bij dit doel horen. Het doel komt op het ticket na het laatste.
-     groot = de grote zin (les 1), zodat = waarvoor (les 2, voorlopig). */
+     groot = de grote zin, kan = de details eronder. */
   const doelen = [
     { les: 1, nr: "1", stappen: ["stap1"], groot: "Ik leg uit waarom de verkoopprijs van een winkel hoger ligt dan de aankoopprijs", kan: ["Ik geef 2 voorbeelden van toegevoegde waarde", "Ik bereken de toegevoegde waarde"] },
     { les: 1, nr: "2", stappen: ["stap2a", "stap2b"], groot: "Ik reken elk kasticket na", kan: ["Ik noem de 4 btw-tarieven", "Ik zoek het btw-tarief van goederen en diensten op", "Ik bereken het btw-bedrag en de prijs incl. btw"] },
     { les: 1, nr: "3", stappen: ["stap3a", "stap3b"], groot: "Ik controleer of een factuur klopt", kan: ["Ik bereken de prijs excl. btw als ik de prijs incl. btw ken", "Ik duid de maatstaf van heffing, het bedrag excl. btw, het btw-bedrag en het bedrag incl. btw aan", "Ik vind een rekenfout en verbeter ze"] },
-    { les: 2, nr: "4a", stappen: ["stap4a"], kan: ["Ik bereken hoeveel btw een onderneming doorstort"], zodat: "Zo weet ik waar het geld naartoe gaat" },
-    { les: 2, nr: "4b", stappen: ["stap4b"], kan: ["Ik volg de btw in mijn eigen nieuws, van de eerste onderneming tot bij mij"], zodat: "Zo weet ik wie de btw echt betaalt" },
-    { les: 2, nr: "5", stappen: ["stap5"], kan: ["Ik leg uit voor wie btw een kost is, en voor wie niet"], zodat: "Zo weet ik wie het voelt als een tarief verandert" },
+    { les: 2, nr: "4", stappen: ["stap4"], groot: "Ik volg het geld van de klant tot bij de overheid", kan: ["Ik bereken hoeveel btw een onderneming doorstort", "Ik leg uit wie de btw betaalt in een bedrijfskolom"] },
+    { les: 2, nr: "5", stappen: ["stap5"], groot: "Ik bewijs voor wie btw een kost is", kan: ["Ik leg met bedragen uit voor wie btw een kost is, en voor wie niet"] },
   ];
-  /* De regels op "Mijn ticket": in les 1 de grote zin met de details eronder, in les 2 elk doel apart. Stap 6 heeft geen eigen doel, maar wel een regel. */
-  const ticket = [...doelen.flatMap((d) => { const basis = { les: d.les, nr: d.nr, stap: d.stappen.at(-1) }; return d.groot ? [{ ...basis, tekst: d.groot, details: d.kan }] : d.kan.map((tekst) => ({ ...basis, tekst })); }), { les: 2, nr: "6", stap: "stap6", tekst: "Ik begrijp het nieuws over btw" }];
+  /* De regels op "Mijn ticket": de grote zin met de details eronder. Stap 6 heeft geen eigen doel, maar wel een regel (geenDoel): die telt niet mee bij "Nog ... doelen te gaan". */
+  const ticket = [...doelen.map((d) => ({ les: d.les, nr: d.nr, stap: d.stappen.at(-1), tekst: d.groot, details: d.kan })), { les: 2, nr: "6", stap: "stap6", tekst: "Ik begrijp het nieuws over btw", geenDoel: true }];
 
   /* Verkopers en kopers op de facturen: [naam, btw-nummer]. Alles is verzonnen. */
   const partijen = {
@@ -175,8 +173,8 @@
     "Bakkerij": ["Bakkerij Kruimel bv", "BE 0412.301.559"], "Lampenfabriek": ["Lichtpunt bv", "BE 0412.301.660"], "Winkel": ["Winkel Allerlei bv", "BE 0412.301.761"],
   };
 
-  /* Deze woorden verklappen wie de btw echt betaalt. Ze staan pas in de woordenlijst vanaf de stap waar ze aan bod komen. */
-  const woordVanaf = { "aftrekken": "stap4a", "drager van de btw": "stap4b", "doorgeefluik": "stap5" };
+  /* Deze woorden verklappen wie de btw echt betaalt. Ze staan pas in de woordenlijst vanaf de stap, of het scherm van die stap, waar ze aan bod komen. */
+  const woordVanaf = { "aftrekken": "stap4", "drager van de btw": "stap4/wie", "doorgeefluik": "stap5" };
 
   const tarieven = [
     [0, "Enkele uitzonderingen", "Kranten en nieuwsweekbladen"],
@@ -245,11 +243,6 @@
       { vraag: "Btw is een ... belasting", opties: ["directe", "indirecte"], juist: "indirecte" },
       { vraag: "De personenbelasting is een ... belasting", opties: ["directe", "indirecte"], juist: "directe" },
       { vraag: "Waarom is btw een indirecte belasting?", opties: ["Omdat je ze via de winkel betaalt", "Omdat er vier tarieven zijn", "Omdat niet iedereen evenveel betaalt"], juist: "Omdat je ze via de winkel betaalt" }],
-    start4b: { vraag: "Een winkel ontvangt € 30 btw van de klanten en betaalde € 12 btw aan de leverancier. Hoeveel btw stort de winkel door?", ontvangen: 3000, betaald: 1200 },
-    check4a: [
-      { vraag: "Een bakker betaalt € 6 btw bij de aankoop en ontvangt € 15 btw van klanten.", door: "Hoeveel stort de bakker door?", droeg: "Wie betaalde die € 15 btw echt?", ontvangen: 1500, betaald: 600, wie: "de bakker" },
-      { vraag: "Een kledingwinkel betaalt € 12,60 btw bij de aankoop en ontvangt € 21 btw van klanten.", door: "Hoeveel stort de winkel door?", droeg: "Wie betaalde die € 21 btw echt?", ontvangen: 2100, betaald: 1260, wie: "de kledingwinkel" },
-      { vraag: "Een viswinkel betaalt € 14 btw bij de aankoop en ontvangt € 32 btw van klanten.", door: "Hoeveel stort de winkel door?", droeg: "Van wie kwam die € 32?", ontvangen: 3200, betaald: 1400, wie: "de viswinkel" }],
     lamp: { prijs: 7000, tarief: 21 },
     strip: { totaal: 1272, tarief: 6 },
     terugfactuur: [14000, 2940, 16940],

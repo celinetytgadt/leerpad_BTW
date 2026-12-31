@@ -28,21 +28,28 @@ const tweeVakken = (wie, eigen, btw, noot) => h("div", { class: "tweevak" },
 /* De zes betalingen van een bedrijfskolom: elke verkoop, en daarna de btw naar de overheid. */
 const betalingen = (schakels) => Reken.keten(schakels).rijen.flatMap((r, i) => [{ van: i + 1, naar: i, bedrag: r.vIncl, btw: r.vBtw, r }, { van: i, naar: "o", bedrag: r.door, btw: r.door, r }]);
 /* Elke schakel met een kassa. n = hoeveel betalingen er al gebeurd zijn. nu = de betaling waar de leerling mee bezig is. vers = net juist: enkel dan beweegt het bedrag.
+   Onder de streep staat enkel de btw: + komt binnen, − gaat buiten. De btw naar de overheid is rood.
    Alles staat er ook zonder beweging: op pc's waar Windows animaties uitzet, ziet de leerling dezelfde pijl en dezelfde bedragen. */
 function kassaBord(schakels, n, nu = null, vers = false) {
   const alle = betalingen(schakels), wie = [...schakels.map((s) => s.naam), "Jij"], start = 20000, b = nu === null ? null : alle[nu], af = nu !== null && n > nu;
-  const regel = (teken, bedrag, klein, klas) => h("li", { class: klas }, h("b", {}, teken + " " + bedrag), h("small", {}, klein));
   const vak = (naam, i) => {
     const mee = alle.slice(0, n).map((x, k) => ({ ...x, k })).filter((x) => x.van === i || x.naar === i), saldo = mee.reduce((t, x) => t + (x.naar === i ? x.bedrag : -x.bedrag), start), bezig = b && (b.van === i || b.naar === i);
+    const regels = [...mee.map((x) => [x, euro(x.btw), x.k === nu]), ...(bezig && !af ? [[b, "€ ...", true]] : [])];
     return h("div", { class: "kassa" + (bezig ? " nu" : "") }, tekening(i === schakels.length ? "portemonnee" : "kassa"), h("strong", {}, naam), h("span", { class: "saldo" + (bezig && af ? " anders" : "") }, euro(saldo)),
-      h("ul", {}, h("li", { class: "begin" }, h("small", {}, "start: " + euro(start))),
-        mee.map((x) => regel(x.naar === i ? "+" : "−", euro(x.bedrag), x.naar === "o" ? [h("em", {}, "btw"), " naar de overheid"] : ["waarvan btw ", h("em", {}, euro(x.btw))], x.k === nu ? "laatste" : "")),
-        bezig && !af && regel(b.naar === i ? "+" : "−", "€ …", b.naar === "o" ? "btw naar de overheid" : "waarvan btw …", "laatste")));
+      h("ul", {}, regels.map(([x, bedrag, laatste], j) => h("li", { class: (laatste ? "laatste" : "") + (x.naar === "o" ? " overheid" : "") }, h("span", {}, j ? "" : "btw "), h("b", {}, (x.naar === i ? "+ " : "− ") + bedrag)))));
   };
   const pijl = b && h("div", { class: "geldpijl " + (b.naar === "o" ? "neer" : "links") + (vers ? " vers" : ""), style: `grid-column:${b.naar === "o" ? b.van + 1 : `${b.naar + 1} / span 2`}` }, h("span", {}, af ? euro(b.bedrag) : "€ …"));
   const gestort = alle.slice(0, n).filter((x) => x.naar === "o"), som = gestort.reduce((t, x) => t + x.bedrag, 0);
   return h("div", { class: "kassabord" }, b?.naar !== "o" && pijl, wie.map(vak), b?.naar === "o" && pijl,
     h("div", { class: "staat" + (b?.naar === "o" ? " nu" : "") }, tekening("overheid"), h("strong", {}, "De overheid"), h("span", {}, gestort.length > 1 && gestort.map((x) => euro(x.bedrag)).join(" + ") + " = ", h("b", { class: b?.naar === "o" && af ? "anders" : "" }, euro(som)))));
+}
+/* Hoe product, geld en btw bewegen in een bedrijfskolom. Zonder bedragen. Op een gsm staan de vakjes onder elkaar. */
+function kolomSchema() {
+  const vakken = ["Eerste onderneming", "Volgende onderneming", "Winkel", "Klant"], pijl = (soort, tekst) => h("div", { class: "kpijl " + soort }, h("span", {}, tekst));
+  return h("figure", { class: "kolomschema", role: "img", "aria-label": "Schema met vier vakjes na elkaar: eerste onderneming, volgende onderneming, winkel en klant. Het product gaat telkens naar het volgende vakje, tot bij de klant. Het geld, met btw, gaat telkens terug naar het vorige vakje. Vanuit de drie ondernemingen gaat er btw naar de overheid. Vanuit de klant gaat er geen pijl naar de overheid." },
+    vakken.map((naam, i) => [h("div", { class: "kvak", style: `--i:${i}` }, tekening(i === 3 ? "portemonnee" : "kassa"), h("strong", {}, naam)),
+      i < 3 && h("div", { class: "ktussen", style: `--i:${i}` }, pijl("product", "product"), pijl("geld", "geld, met btw")), i < 3 && h("div", { class: "kneer", style: `--i:${i}` }, pijl("btw", "btw"))]),
+    h("div", { class: "kstaat" }, tekening("overheid"), h("strong", {}, "De overheid")));
 }
 const hoofd = (t) => t[0].toUpperCase() + t.slice(1);
 /* Berekeningen onder elkaar: [naam, berekening] */

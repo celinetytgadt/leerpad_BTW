@@ -7,6 +7,7 @@
   --blauw: #000791; --groen: #00875a; --rood: #ff4435;
   --licht-blauw: #e9eaf7; --licht-groen: #e3faf1; --licht-rood: #ffece9;
   --achtergrond: #f4f5fa; --rand: #d9dbee; --lijn: #c3c7e2; --vink: var(--groen); --rond: 10px;
+  --rood-tekst: #c62214; /* donkerder rood: leesbaar als tekst op wit en op lichtblauw */
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -442,11 +443,39 @@ main:has(.kassabord) { max-width: 64rem; }
 .kassa .saldo { font-size: 1.35rem; font-weight: 700; line-height: 1.4; padding: 0 .5rem; border-radius: 6px; }
 .kassabord .nu { border: 3px solid var(--blauw); background: var(--licht-blauw); }
 .kassabord .anders { background: var(--blauw); color: #fff; border-radius: 6px; padding: 0 .5rem; }
-.kassa ul { list-style: none; width: 100%; margin: .4rem 0 0; padding: 0; border-top: 2px dashed var(--lijn); }
-.kassa li { margin: 0; padding: .2rem 0; line-height: 1.35; }
-.kassa li b, .kassa li small { display: block; }
+/* Onder de streep enkel de btw. Er is altijd plaats voor drie regels: zo verspringt er niets. */
+.kassa ul { list-style: none; width: 100%; margin: .4rem 0 0; padding: .3rem 0 0; border-top: 2px dashed var(--lijn); min-height: 6rem; }
+.kassa li { margin: 0; padding: .1rem .4rem; line-height: 1.6; display: flex; justify-content: space-between; gap: .3rem; }
+.kassa li b { white-space: nowrap; font-weight: 600; }
 .kassa li.laatste { background: #fff; border-radius: 6px; }
-.kassa em { font-style: normal; font-weight: 700; box-shadow: inset 0 -.45em var(--licht-rood), 0 2px var(--rood); }
+.kassa li.overheid b { color: var(--rood-tekst); font-weight: 700; }
+/* Bedrijfskolom zonder bedragen */
+.kolomschema { display: grid; grid-template-columns: minmax(0, 1fr) 5rem minmax(0, 1fr) 5rem minmax(0, 1fr) 5rem minmax(0, 1fr); align-items: center; }
+.kvak { grid-row: 1; grid-column: calc(var(--i) * 2 + 1); align-self: stretch; display: grid; justify-items: center; align-content: center; text-align: center; line-height: 1.3; border: 2px solid var(--blauw); border-radius: var(--rond); padding: .5rem .3rem; background: #fff; }
+.kvak .tekening { width: 3.4rem; }
+.kvak strong { font-size: .95rem; }
+.ktussen { grid-row: 1; grid-column: calc(var(--i) * 2 + 2); display: grid; gap: .8rem; padding: 0 .3rem; }
+.kpijl.geld span { display: block; }
+.kneer { grid-row: 2; grid-column: calc(var(--i) * 2 + 1); justify-self: center; }
+.kstaat { grid-row: 3; grid-column: 1 / 6; display: flex; justify-content: center; align-items: center; gap: .8rem; border: 2px solid var(--rood); border-radius: var(--rond); background: var(--licht-rood); padding: .4rem .8rem; }
+.kstaat .tekening { width: 2.8rem; }
+.kpijl { position: relative; text-align: center; font-size: .85rem; font-weight: 600; line-height: 1.2; padding-bottom: 1rem; }
+.kpijl::before, .kpijl::after { content: ""; position: absolute; }
+.kpijl::before { left: 0; right: 0; bottom: .35rem; height: 4px; background: var(--blauw); }
+.kpijl::after { bottom: calc(.35rem - 6px); border: 8px solid transparent; }
+.kpijl.product::before { right: 8px; } .kpijl.product::after { right: 0; border-left: 12px solid var(--blauw); border-right: 0; }
+.kpijl.geld::before { left: 8px; } .kpijl.geld::after { left: 0; border-right: 12px solid var(--blauw); border-left: 0; }
+.kpijl.btw { padding: .9rem 0 .9rem 1.4rem; color: var(--rood-tekst); }
+.kpijl.btw::before { left: .4rem; right: auto; top: 0; bottom: 8px; width: 4px; height: auto; background: var(--rood); }
+.kpijl.btw::after { left: calc(.4rem - 6px); bottom: 0; border-top: 12px solid var(--rood); border-bottom: 0; }
+/* De zes betalingen in de test van stap 4 */
+.betalingen { list-style: none; margin: 0 0 1rem; padding: 0; }
+.betalingen li { margin: 0; padding: .55rem 0; border-bottom: 1px solid var(--rand); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: .2rem 1rem; align-items: center; }
+.betalingen .cellen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem .6rem; }
+.betalingen .cel > small { display: block; font-size: .8rem; }
+.betalingen .cel:only-child { grid-column: 1 / -1; }
+.betalingen .bedrag { font-weight: 600; }
+.betalingen input.getal { width: 4.8rem; }
 .geldpijl { position: relative; display: flex; justify-content: center; align-items: center; color: #fff; }
 .geldpijl span { position: relative; z-index: 1; background: var(--blauw); border-radius: 99px; padding: .1rem 1rem; font-weight: 700; font-size: 1.15rem; white-space: nowrap; }
 .geldpijl::before, .geldpijl::after { content: ""; position: absolute; }
@@ -468,3 +497,22 @@ main:has(.kassabord) { max-width: 64rem; }
 }
 @keyframes geldlinks { from { transform: translateX(7rem); } to { transform: none; } }
 @keyframes geldneer { from { transform: translateY(-2.5rem); } to { transform: none; } }
+
+@media (max-width: 40rem) {
+  .betalingen li { grid-template-columns: 1fr; }
+  .betalingen input.getal { width: 3.9rem; padding-inline: .25rem; }
+  .kolomschema { grid-template-columns: minmax(0, 1fr) 3.6rem 5.6rem; }
+  .kvak { grid-column: 1; grid-row: calc(var(--i) * 2 + 1); }
+  .ktussen { grid-column: 1; grid-row: calc(var(--i) * 2 + 2); grid-template-columns: 1fr 1fr; padding: .3rem 0; }
+  .kpijl:is(.product, .geld) { padding: .9rem 0 .9rem 1.2rem; text-align: left; }
+  .kpijl:is(.product, .geld)::before { left: .3rem; right: auto; width: 4px; height: auto; top: 0; bottom: 0; }
+  .kpijl.product::before { bottom: 8px; } .kpijl.geld::before { top: 8px; }
+  .kpijl:is(.product, .geld)::after { left: calc(.3rem - 6px); right: auto; border: 8px solid transparent; }
+  .kpijl.product::after { bottom: 0; border-top: 12px solid var(--blauw); border-bottom: 0; }
+  .kpijl.geld::after { top: 0; bottom: auto; border-bottom: 12px solid var(--blauw); border-top: 0; }
+  .kneer { grid-column: 2; grid-row: calc(var(--i) * 2 + 1); justify-self: stretch; }
+  .kpijl.btw { padding: 0 .2rem 1rem; }
+  .kpijl.btw::before { left: 0; right: 8px; top: auto; bottom: .35rem; width: auto; height: 4px; }
+  .kpijl.btw::after { left: auto; right: 0; bottom: calc(.35rem - 6px); border: 8px solid transparent; border-left: 12px solid var(--rood); border-right: 0; }
+  .kstaat { grid-column: 3; grid-row: 1 / 6; align-self: stretch; flex-direction: column; text-align: center; padding: .4rem .2rem; }
+}

@@ -111,6 +111,15 @@
     return { rijen, waarde: som("waarde"), door: som("door"), laatste: vorige };
   }
 
+  /* De test van stap 4: drie lege bedragen en één fout bedrag in de zes betalingen. versie 0 = A, 1 = B, 2 = C. De fout staat in elke versie bij een andere betaling. */
+  function testketen(schakels, versie) {
+    const { rijen: [een, twee, drie] } = keten(schakels), inB = versie === 1;
+    return {
+      leeg: [{ k: "l1", betaling: 3, soort: "incl", bedrag: twee.vIncl }, { k: "l2", betaling: 5, soort: "btw", bedrag: drie.vBtw }, inB ? { k: "l3", betaling: 6, soort: "door", bedrag: drie.door } : { k: "l3", betaling: 4, soort: "door", bedrag: twee.door }],
+      fout: [{ betaling: 6, staat: drie.vBtw, juist: drie.door }, { betaling: 4, staat: twee.vBtw, juist: twee.door }, { betaling: 2, staat: 0, juist: een.door }][versie],
+    };
+  }
+
   /* Rekenmachine: + − × ÷ en haakjes, zonder eval. Geeft een getal of null. */
   function bereken(tekst) {
     const t = String(tekst).replace(/\s|€/g, "").replace(/,/g, ".").replace(/[×x]/g, "*").replace(/[÷:]/g, "/").replace(/−/g, "-");
@@ -129,5 +138,5 @@
     try { const v = som(); return i === t.length && Number.isFinite(v) ? Number(v.toPrecision(12)) : null; } catch { return null; }
   }
 
-  return { btw, incl, excl, euro, getal, leesBedrag, zijnVierTarieven, fouten, keten, bereken };
+  return { btw, incl, excl, euro, getal, leesBedrag, zijnVierTarieven, fouten, keten, testketen, bereken };
 });
