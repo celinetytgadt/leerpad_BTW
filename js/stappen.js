@@ -3,7 +3,8 @@
 const C = () => Inhoud.contexten[S().context || "hotel"];
 const A = () => Instel.nu.artikels[S().context || "hotel"];
 const G = Inhoud.samen;
-const R = (id) => S().route[id] || "samen";
+/* Stap 3b heeft geen startvraag: de leerling start met de route van 3a. */
+const R = (id) => S().route[id] || (id === "stap3b" && S().route.stap3a) || "samen";
 const { btw: btwVan, incl: inclVan, excl: exclVan } = Reken;
 const altijd = () => true;
 
@@ -82,7 +83,7 @@ const schermOefenen = (id, stukken) => ({ id: "oefenen", soort: "Oefen", titel: 
   maak: () => [routewissel(id), stapper(`${id}.oefenen.${R(id)}`, stukken().map(alsStap), "Oefening")] });
 /* Alles op één scherm: een volgend deel verschijnt pas onderaan als het vorige klaar is. */
 const schermStapel = (id, stukken, meer) => ({ id: "oefenen", soort: "Oefen", titel: "Jouw oefeningen", als: "Klaar als alle oefeningen af zijn.", klaar: () => stukken().map(alsStap).every((s) => s.klaar()),
-  maak: () => [routewissel(id), achtereen(stukken().map(alsStap))], ...meer });
+  maak: () => [routewissel(id, R(id)), achtereen(stukken().map(alsStap))], ...meer });
 /* Eén oefening in een eigen kader, voor schermStapel. */
 const kaartStuk = (o) => ({ maak: () => kaart({}, oefening(o)), klaar: () => oefAf(o.id) });
 /* De stapcheck. id = de stap waar de check bij hoort, delen = de vragen (zie stapcheck), herhaal = wat de leerling opnieuw oefent na een foute versie B.

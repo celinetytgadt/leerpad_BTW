@@ -212,7 +212,7 @@ const App = {
   stappenplan() {
     const doos = h("div", {}), toon = (n, focus) => {
       const x = Inhoud.plannen[n];
-      leeg(doos, x ? [h("h3", { tabindex: "-1" }, x.titel), h("ol", { class: "grootplan" }, x.stappen.map((t) => h("li", {}, h("span", {}, rijk(t))))), maakKnop("knop tweede", () => toon(null, true), "Kies een ander stappenplan")]
+      leeg(doos, x ? [h("h3", { tabindex: "-1" }, x.titel), x.intro && p(x.intro), h("ol", { class: "grootplan" }, x.stappen.map((t) => h("li", {}, h("span", {}, rijk(t))))), x.slot && p(x.slot), maakKnop("knop tweede", () => toon(null, true), "Kies een ander stappenplan")]
         : [h("h3", { tabindex: "-1" }, "Wat wil je doen?"), h("div", { class: "plankeuze" }, Object.entries(Inhoud.plannen).map(([k, pl]) => maakKnop("knop tweede", () => toon(k, true), pl.titel)))]);
       if (focus) doos.querySelector("h3").focus();
     };

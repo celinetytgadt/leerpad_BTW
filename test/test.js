@@ -79,13 +79,16 @@ gelijk("check 2", S.check2.map((x) => [x.tarief, R.incl(x.prijs, x.tarief)]), [[
 gelijk("zwembril", R.excl(S.zwembril3.totaal, 21), c(20));
 const fact = (x) => [x.excl, R.btw(x.excl, x.tarief), R.incl(x.excl, x.tarief)];
 gelijk("check 3, vraag 1 en 2", S.check3.map(fact), [[150, 31.5, 181.5], [450, 27, 477], [220, 46.2, 266.2]].map((r) => r.map(c)));
+gelijk("stap 3b, vlekkenfactuur", [S.vlek3, ...S.extra4].map(fact), [[440, 92.4, 532.4], [200, 12, 212], [400, 84, 484]].map((r) => r.map(c)));
+gelijk("stap 3b, foute facturen", [S.fout3, S.foutefactuur].map((x) => [x.excl, x.fouteBtw ?? R.btw(x.excl, x.tarief), x.foutTotaal, ...fact(x).slice(1)]), [[250, 15, 235, 15, 265], [100, 25.41, 125.41, 21, 121]].map((r) => r.map(c)));
+gelijk("stap 3b, twee tarieven", S.tweetarieven3.lijnen.map(([, e, t]) => R.btw(e, t)).concat(S.tweetarieven3.lijnen.reduce((s, [, e, t]) => s + R.incl(e, t), 0)), [c(6), c(10.5), c(166.5)]);
 gelijk("check 3, terugrekenen", S.check3.map((x) => R.excl(R.incl(x.excl, x.tarief), x.tarief)), S.check3.map((x) => x.excl));
 gelijk("check 3, foute factuur juist", S.check3fout.map(fact), [[500, 105, 605], [200, 12, 212], [80, 16.8, 96.8]].map((r) => r.map(c)));
 gelijk("check 3, foute factuur zoals ze er staat", S.check3fout.map((x) => [x.fouteBtw ?? R.btw(x.excl, x.tarief), x.foutTotaal]), [[21, 521], [12.72, 212.72], [16.8, 63.2]].map((r) => r.map(c)));
 gelijk("12,72 = 6% van 212", R.btw(c(212), 6), c(12.72));
 /* Verzonnen btw-nummers: de controlecijfers mogen niet kloppen, zodat het nooit een echt nummer is. */
 for (const [rol, [naam, nr]] of Object.entries(I.partijen)) { const n = nr.replace(/\D/g, ""); gelijk("btw-nummer van " + naam, [n.length, 97 - (Number(n.slice(0, 8)) % 97) !== Number(n.slice(8))], [10, true]); }
-for (const f of [...Object.values(I.contexten).map((x) => x.factuur), ...S.check3, ...S.check3fout, S.skatefactuur, ...S.extra4]) gelijk("factuur volledig: " + f.lijn, [!!I.partijen[f.verkoper], !!I.partijen[f.koper], !!f.nr, !!f.datum], [true, true, true, true]);
+for (const f of [...Object.values(I.contexten).map((x) => x.factuur), ...S.check3, ...S.check3fout, S.skatefactuur, S.vlek3, S.fout3, S.foutefactuur, ...S.extra4]) gelijk("factuur volledig: " + f.lijn, [!!I.partijen[f.verkoper], !!I.partijen[f.koper], !!f.nr, !!f.datum], [true, true, true, true]);
 // Stap 4 en 5
 gelijk("skatefactuur", [R.btw(5000, 21), R.incl(S.skatefactuur.excl, 21)], [c(10.5), c(60.5)]);
 gelijk("extra 4", S.extra4.map((x) => [R.btw(x.excl, x.tarief), R.incl(x.excl, x.tarief)]), [[c(12), c(212)], [c(84), c(484)]]);

@@ -216,7 +216,7 @@ function gerichteVraag(velden, v, algemeen) {
   for (const f of fout) { const t = f.fout?.(f.soort ? v[f.k] : Reken.leesBedrag(v[f.k])); if (t) return t; }
   return algemeen;
 }
-const stappenplan = (n) => h("div", {}, h("strong", {}, "Stappenplan: " + Inhoud.plannen[n].titel.toLowerCase()), lijst(Inhoud.plannen[n].stappen, "ol"));
+const stappenplan = (n) => h("div", {}, h("strong", {}, "Stappenplan: " + Inhoud.plannen[n].titel.toLowerCase()), Inhoud.plannen[n].intro && p(Inhoud.plannen[n].intro), lijst(Inhoud.plannen[n].stappen, "ol"), Inhoud.plannen[n].slot && p(Inhoud.plannen[n].slot));
 
 /* ---------- Oefening met feedbacklus ---------- */
 /* boven(els): een tabel die boven de vraag staat. tip: verschijnt na een eerste fout. Na drie fouten komt de oplossing. */
@@ -257,6 +257,7 @@ function oefening(o) {
       const mis = o.velden.find((f) => !Veld.geldig(f, v[f.k]));
       if (mis) { melding.textContent = vulIn(mis); springNaar(els[mis.k]); return; }
       const x = st();
+      if (o.route) x.r = o.route; // de vorm van deze oefening hangt af van de route: wisselen verandert niets aan wat al klaar is
       x.v = v; x.l = structuredClone(v); x.n++; x.q = plat(o.q || o.vraag || o.titel); x.t = o.velden.map((f) => Veld.tekst(f, v[f.k])).join(" · ");
       if (o.velden.every((f) => Veld.juist(f, v[f.k]))) x.s = "juist"; else if (x.n >= 3) x.s = "getoond";
       wis(x); teken(true); meld(el);
@@ -361,7 +362,8 @@ function routekeuze(id, vorige) {
       Object.entries(Inhoud.routes).filter(([r]) => r !== tip).map(([r, x]) => maakKnop("knop tweede routeoptie", () => start(r), vet(x.naam), h("span", {}, x.wat + ".")))));
 }
 /* Tijdens het oefenen van route wisselen. Staat dichtgeklapt. */
-function routewissel(id) {
+function routewissel(id, start) {
+  if (start && !S().route[id] && !KIJK) { S().route[id] = start; Werk.bewaar(); }
   const n = uniek("wissel"), nu = S().route[id] || "samen";
   return h("details", { class: "geenlees routewissel", "data-mag": "" }, h("summary", {}, `Jouw route: ${Inhoud.routes[nu].naam}`), h("fieldset", {}, h("legend", { class: "gewoon" }, "Wisselen mag altijd."), h("div", { class: "opties" }, Object.entries(Inhoud.routes).map(([r, x]) => h("label", { class: "optie" },
     h("input", { type: "radio", name: n, value: r, checked: nu === r, onchange: () => { S().route[id] = r; Werk.bewaar(); App.teken(".routewissel summary"); } }), x.naam)))));

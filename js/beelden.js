@@ -73,8 +73,17 @@ function factuur(f, { cel, naast, kleur, doorstreept } = {}) {
     f.lijn && h("div", { class: "lijn" }, h("span", {}, f.lijn), !cel?.("excl") && h("span", {}, euro(f.excl, true))),
     rij("excl", "g", "Bedrag"), rij("btw", "r", `Btw ${f.tarief}%`), rij("incl", "", "Te betalen"));
 }
-const factuurMetUitleg = (f) => factuur(f, { kleur: true, naast: (k) => ({
-  excl: ["← ", BEGRIP.excl, h("small", {}, "ook: maatstaf van heffing")], btw: ["← ", BEGRIP.btw], incl: ["← ", BEGRIP.incl] })[k] });
+function factuurMetUitleg(f) {
+  const el = factuur(f, { kleur: true, naast: (k) => ({ excl: ["← bedrag excl. btw", h("br"), "= maatstaf van heffing"], btw: "← btw-bedrag", incl: "← bedrag incl. btw" })[k] }), b = Reken.btw(f.excl, f.tarief);
+  el.setAttribute("role", "img");
+  el.setAttribute("aria-label", `Factuur van ${f.verkoper.toLowerCase()} aan ${f.koper.toLowerCase()}. Bedrag ${euro(f.excl)}: dat is het bedrag excl. btw en ook de maatstaf van heffing. Btw ${f.tarief}%, ${euro(b)}: dat is het btw-bedrag. Te betalen ${euro(f.excl + b)}: dat is het bedrag incl. btw.`);
+  return el;
+}
+const vlek = () => h("span", { class: "vlek" }, h("span", { class: "vh" }, "onleesbaar"));
+/* Een factuur met twee tarieven: per lijn een eigen btw-bedrag. e = de invulvelden. */
+const factuurTwee = (f, e) => h("div", { class: "factuur" }, h("div", { class: "hoofd" }, h("div", {}, vet("FACTUUR"), h("span", {}, "Nr. " + f.nr), h("span", {}, "Datum: " + f.datum))), h("div", { class: "partijen" }, partij("Verkoper", f.verkoper), partij("Koper", f.koper)),
+  f.lijnen.map(([naam, excl, t]) => [h("div", { class: "rij" }, h("div", { class: "vak w" }, h("span", {}, `Bedrag: ${naam.toLowerCase()}`), vet(euro(excl, true)))), h("div", { class: "rij" }, h("div", { class: "vak w" }, h("span", {}, `Btw ${t}%`), e["b" + t]))]),
+  h("div", { class: "rij" }, h("div", { class: "vak w" }, h("span", {}, "Te betalen"), e.t)));
 
 function tariefTabel() {
   return h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Tarief", "Voor", "Voorbeelden"].map((t) => h("th", {}, t)))),

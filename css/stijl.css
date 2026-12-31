@@ -345,6 +345,7 @@ figcaption { font-weight: 700; margin-bottom: .5rem; font-size: 1.1rem; }
 .factuur .hoofd span, .partijen > div > * { display: block; }
 .factuur .hoofd span, .partijen { font-size: .95rem; }
 .partijen { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.vlek { display: inline-block; width: 6.5rem; height: 1.7rem; background: #7a5a3a; border-radius: 48% 52% 60% 40% / 55% 45% 58% 42%; }
 .factuur s { font-weight: 700; }
 .factuur .foutknop { display: block; }
 .factuur .naast { font-weight: 700; }

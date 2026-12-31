@@ -97,7 +97,7 @@
     1: { titel: "Toegevoegde waarde", vraag: "Wat betaalt de klant, en wat betaalde de onderneming zelf?", stappen: ["Zoek wat de klant betaalt: de verkoopprijs.", "Zoek wat de onderneming zelf betaalde: de aankoopprijs.", "Verkoopprijs − aankoopprijs."] },
     2: { titel: "Btw berekenen", vraag: "Welke prijs is hier 100%?", stappen: ["Zoek de prijs excl. btw.", btwformule + ".", "Prijs incl. btw = prijs excl. btw + btw-bedrag."] },
     3: { titel: "Terugrekenen", vraag: "Hoeveel procent is de prijs mét btw?", stappen: ["Zoek de prijs incl. btw.", "Prijs excl. btw = prijs incl. btw / (1 + btw-tarief). Bij 6% is dat / 1,06.", "Btw-bedrag = prijs incl. btw − prijs excl. btw."] },
-    4: { titel: "Factuur", vraag: "Op welk bedrag is de btw berekend?", stappen: ["Zoek het bedrag zonder btw. Dat is ook de maatstaf van heffing.", "Zoek het tarief (%) en het btw-bedrag (€).", "Tel op. Dat is het bedrag met btw."] },
+    4: { titel: "Factuur", vraag: "Op welk bedrag is de btw berekend?", intro: "Zo controleer je de factuur van de skateboardfabrikant:", stappen: ["Reken de btw na: € 50 * 0,21 = € 10,50", "Tel op: € 50 + € 10,50 = € 60,50", "Reken terug: € 60,50 / 1,21 = € 50"], slot: "Kom je bij 3 weer uit op de maatstaf van heffing? Dan kloppen de bedragen." },
     5: { titel: "Doorstorten", vraag: "Van wie ontvangt deze onderneming btw? Aan wie betaalt deze onderneming btw?", stappen: ["Welke btw kreeg de onderneming van de klant?", "Welke btw betaalde de onderneming aan de leverancier?", "Ontvangen btw − betaalde btw."] },
     6: { titel: "Kassa", vraag: "Welk deel van dit bedrag is btw?", stappen: ["Aankoop: haal het bedrag incl. btw af van het saldo.", "Verkoop: tel het bedrag incl. btw op bij het saldo.", "Btw naar overheid: haal ontvangen btw − betaalde btw af van het saldo."] },
   };
@@ -171,6 +171,7 @@
     "Meubelfabriek": ["Stoel en Co bv", "BE 0412.300.953"], "Meubelwinkel": ["Zit Goed bv", "BE 0412.301.054"],
     "Uitgeverij": ["Uitgeverij Ezelsoor bv", "BE 0412.301.155"], "Boekhandel": ["Boekhandel De Leeslamp bv", "BE 0412.301.256"],
     "Kledingfabriek": ["Naald en Draad bv", "BE 0412.301.357"], "Kledingwinkel": ["De Volle Kleerkast bv", "BE 0412.301.458"],
+    "Fietsenfabriek": ["Trap Door bv", "BE 0412.301.862"], "Fietsenwinkel": ["De Blije Bel bv", "BE 0412.301.964"], "Drukkerij": ["Drukkerij Inktvlek bv", "BE 0412.302.064"],
     "Bakkerij": ["Bakkerij Kruimel bv", "BE 0412.301.559"], "Lampenfabriek": ["Lichtpunt bv", "BE 0412.301.660"], "Winkel": ["Winkel Allerlei bv", "BE 0412.301.761"],
   };
 
@@ -225,7 +226,13 @@
       { verkoper: "Uitgeverij", koper: "Boekhandel", lijn: "20 stripverhalen", nr: "2026-0482", datum: "18 november 2026", excl: 20000, tarief: 6, fouteBtw: 1272, foutTotaal: 21272, mis: "De btw is berekend op het totaal, in plaats van op de maatstaf van heffing." },
       { verkoper: "Kledingfabriek", koper: "Kledingwinkel", lijn: "4 broeken", nr: "2026-268", datum: "26 november 2026", excl: 8000, tarief: 21, foutTotaal: 6320, mis: "De btw is afgetrokken in plaats van opgeteld." }],
     skatefactuur: { verkoper: "Skateboardfabrikant", koper: "Skateboardwinkel", lijn: "1 skateboard", nr: "2026-041", datum: "5 oktober 2026", excl: 5000, tarief: 21 },
-    foutefactuur: { excl: 10000, tarief: 21, fouteBtw: 2541, foutTotaal: 12541 },
+    /* Oefening 2 van stap 3b: de vlekkenfactuur. De extra oefeningen zijn extra4. */
+    vlek3: { verkoper: "Fietsenfabriek", koper: "Fietsenwinkel", lijn: "2 fietsen", nr: "2026-0093", datum: "6 oktober 2026", excl: 44000, tarief: 21 },
+    /* Oefening 3: een factuur met een fout. Eerst voor Samen op weg en Met een duwtje, dan voor Op eigen kracht. */
+    fout3: { verkoper: "Uitgeverij", koper: "Boekhandel", lijn: "25 kookboeken", nr: "2026-0455", datum: "7 oktober 2026", excl: 25000, tarief: 6, foutTotaal: 23500, mis: "De btw is afgetrokken in plaats van opgeteld." },
+    foutefactuur: { verkoper: "Lampenfabriek", koper: "Hotel", lijn: "5 bureaulampen", nr: "2026-321", datum: "9 oktober 2026", excl: 10000, tarief: 21, fouteBtw: 2541, foutTotaal: 12541, mis: "De btw is berekend op € 121 in plaats van op € 100." },
+    /* Extra bij Op eigen kracht: één factuur met twee tarieven. */
+    tweetarieven3: { verkoper: "Drukkerij", koper: "Boekhandel", nr: "2026-1088", datum: "13 oktober 2026", lijnen: [["Boeken", 10000, 6], ["Pennen", 5000, 21]] },
     extra4: [
       { verkoper: "Bakkerij", koper: "Hotel", lijn: "Brood", nr: "2026-877", datum: "2 oktober 2026", excl: 20000, tarief: 6 },
       { verkoper: "Lampenfabriek", koper: "Winkel", lijn: "Lampen", nr: "2026-309", datum: "8 oktober 2026", excl: 40000, tarief: 21 }],
