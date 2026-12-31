@@ -158,8 +158,7 @@ function nieuwsScherm() {
 }
 
 /* Scherm 4: de bedragen, leg het uit aan iemand, de inschaling. */
-const CHECK5 = [["Een speelgoedwinkel", "de speelgoedwinkel", 900, 2400], ["Een meubelwinkel", "de meubelwinkel", 1600, 4000], ["Een fietsenmaker", "de fietsenmaker", 500, 1800]];
-const check5Delen = () => [{ k: "bedragen", perVeld: true, versies: CHECK5.map(([een, wie, betaald, ontvangen]) => () => {
+const check5Delen = () => [{ k: "bedragen", perVeld: true, versies: G.check5.map(({ een, wie, betaald, ontvangen }) => () => {
   const stand = S().check.stap5, al = (k) => !KIJK && !!stand?.goed?.bedragen?.includes(k), door = ontvangen - betaald;
   const alle = [{ k: "door", label: `Hoeveel stort ${wie} door?`, antw: door, fout: (w) => Reken.fouten.doorstorten(w, { ontvangen, betaald, wie }) }, { k: "kost", label: `Hoeveel kostte de btw ${wie}?`, antw: 0, fout: () => kostTip }, { k: "klant", label: "Hoeveel btw betaalden de klanten?", antw: ontvangen }];
   const som = { door: `${euro(ontvangen)} − ${euro(betaald)}`, kost: `${euro(ontvangen)} − ${euro(betaald)} − ${euro(door)}`, klant: `btw die ${wie} ontving` }, velden = alle.filter((f) => !al(f.k));

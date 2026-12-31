@@ -98,6 +98,9 @@ gelijk("skateboard keten", sn.rijen.map(rij), [[0, 0, 0, 20, 4.2, 24.2, 20, 4.2]
 gelijk("skateboard totaal: precies 21% van de toegevoegde waarde", [sn.waarde, sn.door, R.btw(sn.waarde, 21)], [c(100), c(21), c(21)]);
 const door = (x) => x.ontvangen - x.betaald;
 gelijk("gok bij de start", [R.excl(S.gok.prijs, S.gok.tarief), R.btw(R.excl(S.gok.prijs, S.gok.tarief), S.gok.tarief)], [c(107.44), c(22.56)]);
+gelijk("stap 5: doorstorten en wat de btw de onderneming kost", S.check5.map((x) => [x.ontvangen - x.betaald, x.ontvangen - x.betaald - door(x)]), [[15, 0], [24, 0], [13, 0]].map((r) => r.map(c)));
+{ const w = R.keten(I.skateboard).laatste; gelijk("stap 5: de skateboardwinkel", [20000 - w.aIncl + w.vIncl, w.door, w.waarde, w.aBtw, w.vBtw], [260.5, 10.5, 50, 10.5, 21].map(c)); }
+for (const [id, w] of [["hotel", [8.4, 12, 3.6]], ["pukkelpop", [4.2, 6, 1.8]], ["game", [8.4, 12.6, 4.2]]]) { const k = R.keten(I.contexten[id].keten).laatste; gelijk("stap 5, oefening " + id, [k.aBtw, k.vBtw, k.door], w.map(c)); }
 /* De test van stap 4: totaal bij betaling 3, btw bij betaling 5, dan het derde lege bedrag en de fout (fout → juist) in versie A, B en C. */
 const test4 = { hotel: [48.4, 12, [[4, 4.2], [6, 3.6], [4, 4.2]], [[6, 12, 3.6], [4, 8.4, 4.2], [2, 0, 4.2]]], pukkelpop: [24.2, 6, [[4, 2.1], [6, 1.8], [4, 2.1]], [[6, 6, 1.8], [4, 4.2, 2.1], [2, 0, 2.1]]], game: [48.4, 12.6, [[4, 2.1], [6, 4.2], [4, 2.1]], [[6, 12.6, 4.2], [4, 8.4, 2.1], [2, 0, 6.3]]] };
 for (const [id, [l1, l2, l3, fouten]] of Object.entries(test4)) for (const i of [0, 1, 2]) { const t = R.testketen(I.contexten[id].keten, i);
@@ -179,7 +182,7 @@ gelijk("werkbestand uit 2.0.0: 4a en 4b klaar = stap 4 klaar", (({ klaar, nog, p
 gelijk("werkbestand uit 2.0.0: enkel 4a klaar = stap 4 opnieuw", oud4(false).klaar, { start: true });
 gelijk("werkbestand: foute check valt weg", kopie(U.Werk.keur({ ...kopie(werk), check: { stap1: { versie: 5, v: {} } } })).check, {});
 gelijk("werkbestand: verkeerd bestand geweigerd", [U.Werk.keur({ hallo: 1 }), U.Werk.keur(null), U.Werk.keur({ ...werk, formaat: "x" })], [null, null, null]);
-gelijk("minuten", [1, 2].map((l) => I.pad.filter((o) => o.les === l).reduce((t, o) => t + o.min, 0)), [81, 56]);
+gelijk("minuten", [1, 2].map((l) => I.pad.filter((o) => o.les === l).reduce((t, o) => t + o.min, 0)), [81, 63]);
 
 // Taal: geen gedachtestreepjes in de teksten voor de leerling
 for (const b of ["js/inhoud.js", "js/les1.js", "js/les2.js", "js/stappen.js", "js/onderdelen.js", "js/beelden.js", "js/app.js", "js/ui.js", "js/instellingen.js", "instellingen.json"]) gelijk(b + ": geen gedachtestreepjes", /[\u2013\u2014]/.test(fs.readFileSync(path.join(map, b), "utf8")), false);

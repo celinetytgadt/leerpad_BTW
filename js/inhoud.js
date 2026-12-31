@@ -253,6 +253,8 @@
     lamp: { prijs: 7000, tarief: 21 },
     strip: { totaal: 1272, tarief: 6 },
     terugfactuur: [14000, 2940, 16940],
+    /* Test jezelf van stap 5: versie A, B en C */
+    check5: [{ een: "Een speelgoedwinkel", wie: "de speelgoedwinkel", betaald: 900, ontvangen: 2400 }, { een: "Een meubelwinkel", wie: "de meubelwinkel", betaald: 1600, ontvangen: 4000 }, { een: "Een fietsenmaker", wie: "de fietsenmaker", betaald: 500, ontvangen: 1800 }],
     fris2: { verkoop: 10000, aankoop: 4500, jas: 5000, totaal: 10890, factuur: [8000, 1680, 9680] },
     fiets: { aankoop: 20000, verkoop: 30000, tarief: 21, helm: 3630, kassa: 50000 },
     week: { sleutelhanger: 1210, betaald: 1000, ontvangen: 2500, factuur: [5000, 1050, 6050] },
