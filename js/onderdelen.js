@@ -466,8 +466,7 @@ function toetsvraag(o) {
       el.append(poging({ velden, opmaak, v, laatst: t.uit === "fout" ? t.v : null, knop: samen ? null : "Kijk na", bijTypen: klad, op: () => { S().toets[id] = toetsUit(o, v, (t.n || 0) + 1); teken(true); meld(el); } }));
       if (t.uit === "fout") el.append(feedback(false, bijFout ? bijFout() : tweedeKans && t.n === 1 ? p("Kijk je antwoord nog eens na. Je mag het nu nog één keer verbeteren.") : stapLink()));
     } else {
-      const tid = uniek("t"), ta = h("textarea", { id: tid, rows: 3, value: v.tekst || "", oninput: () => { v.tekst = ta.value; weet.hidden = !!ta.value.trim(); klad(); } });
-      const weet = h("button", { type: "button", class: "tekstknop weetniet geenlees", hidden: !!v.tekst?.trim(), onclick: () => { ta.value = v.tekst = WEETNIET; weet.hidden = true; klad(); } }, WEETNIET);
+      const tid = uniek("t"), ta = h("textarea", { id: tid, rows: 3, value: v.tekst || "", oninput: () => { v.tekst = ta.value; klad(); } });
       const melding = h("p", { class: "melding", role: "status" });
       const els = {}; velden.forEach((f) => { els[f.k] = Veld.maak(f, v, klad, els, veldMerk(t.uit === "open" ? t.v : null)); });
       el.append(h("form", { novalidate: true, onsubmit: (e) => {
@@ -477,9 +476,9 @@ function toetsvraag(o) {
         melding.textContent = mis ? Veld.leegZin(mis) : !v.tekst?.trim() ? "Schrijf eerst zelf een antwoord." : "";
         if (melding.textContent) return;
         S().toets[id] = toetsUit(o, v); teken(true); meld(el);
-      } }, Object.values(els), h("label", { for: tid }, h("strong", {}, "Jouw antwoord")), tekstvak(ta), weet, !samen && h("div", { class: "knoppen" }, h("button", { class: "knop" }, "Vergelijk met de oplossing")), melding));
+      } }, Object.values(els), h("label", { for: tid }, h("strong", {}, "Jouw antwoord")), tekstvak(ta), !samen && h("div", { class: "knoppen" }, h("button", { class: "knop" }, "Vergelijk met de oplossing")), melding));
       if (t.uit === "open" || KIJK) el.append(h("div", { class: "feedback", tabindex: "-1" }, h("p", {}, h("strong", {}, "Oplossing: "), rijk(model)),
-        opties("zelf", "Vergelijk. Hoe zit jouw antwoord?", [["juist", "Juist"], ["bijna", "Bijna"], ["niet", "Nog niet"]], t.zelf, (x) => { S().toets[id].zelf = x; teken(true); meld(el); }), t.zelf && !toetsJuist(id) && [p("Vul je antwoord aan of verbeter het, en vergelijk opnieuw."), stapLink()]));
+        opties("zelf", "Vergelijk. Hoe zit jouw antwoord?", [["juist", "Juist"], ["bijna", "Bijna"], ["niet", "Nog niet"]], t.zelf, (x) => { S().toets[id].zelf = x; teken(true); meld(el); }), t.zelf && !toetsJuist(id) && [p("Vul je antwoord aan of verbeter het, en vergelijk opnieuw."), bijFout?.(), stapLink()]));
     }
     if (focus) el.querySelector(".feedback")?.focus();
   };
