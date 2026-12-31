@@ -143,9 +143,10 @@ const App = {
   },
   /* Het einde van een les: een beeld en de raad om te pauzeren. */
   lesklaar(les) {
-    leeg(App.hoofd, h("h1", {}, `Les ${les} is klaar!`), kaart({ klas: "welkom" }, tekening("pauze"), h("div", { class: "gedicht" }, p("**Knap gedaan, dit deel is af!**"),
-        p(les < LESSEN ? `Neem nu een pauze. Start best pas over een week met les ${les + 1}: zo onthoud je het beter.` : "Je hebt alle lessen afgewerkt. Neem een pauze, en test jezelf over een week met vijf vragen."))),
-      h("div", { class: "navigatie" }, h("span"), maakKnop("knop", () => (les < LESSEN ? App.naar(eersteVan(les + 1).id) : App.ga("pad")), les < LESSEN ? `Start les ${les + 1}` : "Volgende")));
+    const slot = les === LESSEN;
+    leeg(App.hoofd, h("h1", {}, slot ? "Het leerpad is klaar!" : `Les ${les} is klaar!`), kaart({ klas: "welkom" }, tekening("pauze"), h("div", { class: "gedicht" }, p(slot ? "**Knap gedaan, je hebt het hele leerpad afgewerkt!**" : "**Knap gedaan, dit deel is af!**"),
+        p(!slot ? `Neem nu een pauze. Start best pas over een week met les ${les + 1}: zo onthoud je het beter.` : "Klik op “Volgende” om je werk te bewaren en in te leveren. Test jezelf over een week nog eens met vijf vragen."))),
+      h("div", { class: "navigatie" }, h("span"), maakKnop("knop", () => (!slot ? App.naar(eersteVan(les + 1).id) : App.ga("pad")), !slot ? `Start les ${les + 1}` : "Volgende")));
   },
 
   herhaal(les) {
@@ -165,7 +166,7 @@ const App = {
       const r = S().route[o.id], st = S().toets["start." + o.id];
       if (!regels.length && !S().klaar[o.id]) return null;
       return kaart({ titel: naamVan(o), lees: false }, h("p", {}, h("strong", {}, S().klaar[o.id] ? "Klaar" : "Bezig"), S().nog[o.id] && [", ", nogTeHerhalen()], r && `. Route: ${Inhoud.routes[r].naam}`, st?.zeker && `. Zekerheid bij de startvraag: ${ZEKER[st.zeker].toLowerCase()}`),
-        o.id === "quiz" && Object.keys(S().toets).some((id) => id.startsWith("quiz.")) && h("ul", {}, ["Gevorderd", "In ontwikkeling", "Starter"].map((n) => h("li", {}, `${n}: ${niveauGehaald(n) ? "gehaald" : "nog niet gehaald"}`))), regels);
+        o.id === "quiz" && Object.keys(S().toets).some((id) => id.startsWith("quiz.")) && h("ul", {}, ["Competent", "In ontwikkeling", "Starter"].map((n) => h("li", {}, `${n}: ${niveauGehaald(n) ? "gehaald" : "nog niet gehaald"}`))), regels);
     };
     const blokken = ONDERDELEN.map(van).filter(Boolean);
     leeg(App.hoofd, h("h1", {}, "Mijn overzicht"), S().context && kaart({ lees: false }, h("p", {}, "Gekozen nieuws: ", h("strong", {}, A().titel)), h("p", {}, "Klaar: ", ONDERDELEN.filter((o) => S().klaar[o.id]).map(naamVan).join(", ") || "nog niets")),

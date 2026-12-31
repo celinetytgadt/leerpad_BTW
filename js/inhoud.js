@@ -124,7 +124,7 @@
   };
 
   const quizniveaus = [
-    ["Gevorderd", "vraag 10 en 11", "je volgt het geld in de kassa en bewijst met bedragen voor wie btw een kost is."],
+    ["Competent", "vraag 10 en 11", "je volgt het geld in de kassa en bewijst met bedragen voor wie btw een kost is."],
     ["In ontwikkeling", "vraag 7 tot 9", "je rekent terug, berekent wat de winkel doorstort en legt uit hoe de winkel waarde toevoegt."],
     ["Starter", "vraag 1 tot 6", "je kent de tarieven, berekent btw, leest een factuur en weet voor wie btw een kost is."],
   ];
@@ -150,8 +150,8 @@
     { id: "fris2", les: 2, min: 5, titel: "Even opfrissen!" },
     { id: "stap4", nr: "4", les: 2, min: 22, titel: "Het geld volgen", plan: 5, snel: "stap4" },
     { id: "stap5", nr: "5", les: 2, min: 12, titel: "De kassa en de portemonnee", plan: 6 },
-    { id: "stap6", nr: "6", les: 2, min: 8, titel: "Terug naar het nieuws" },
-    { id: "quiz", les: 2, min: 9, titel: "Eindquiz en slotreflectie" },
+    { id: "stap6", nr: "6", les: 2, min: 10, titel: "Terug naar het nieuws" },
+    { id: "quiz", les: 2, min: 14, titel: "Eindquiz en slotreflectie" },
     { id: "week", les: 3, min: 5, titel: "Een week later: vijf vragen" },
   ];
 
