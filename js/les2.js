@@ -43,7 +43,7 @@ function wieScherm() {
   return achtereen({ klaar: () => wieKlaar("terug")() && wieKlaar("zelfde")(), maak: () => kaart({ titel: "Na de zes betalingen" }, kassaBord(sk, 6), achtereen(
     { klaar: wieKlaar("terug"), maak: () => keuze({ id: "stap4.terug", q: `En jij? Krijg jij de ${euro(door)} btw terug?`, opties: [["ja", "Ja, alles"], ["deel", "Ja, een deel"], ["nee", "Nee, niets"]], juist: JUIST4.terug, fout: "Een onderneming trekt de btw af die ze zelf betaalde. Ben jij een onderneming?", onder: true }) },
     () => keuze({ id: "stap4.zelfde", q: `De overheid krijgt ${euro(door)}. Waar zie je dat bedrag nog?`, opties: [["jij", "Het is de btw die jij betaalde aan de winkel"], ["winkel", "Het is wat de winkel verdient"], ["prijs", "Het is de prijs zonder btw"]], juist: JUIST4.zelfde, fout: "Kijk terug naar wat jij betaalde.", onder: true }))) },
-  () => kaart({ titel: "Wie betaalt de btw echt?", klas: "uitleg" }, p("Elke onderneming betaalt een stukje aan de overheid. De [[consument]] betaalt het volledige bedrag en krijgt niets terug. De consument is de [[drager van de btw]]."),
+  () => kaart({ titel: "Wie draagt de btw?", klas: "uitleg" }, p("Elke onderneming betaalt een stukje aan de overheid. De [[consument]] betaalt het volledige bedrag en krijgt niets terug. De consument is de [[drager van de btw]]."),
     p(`Kijk naar het geld. Jij betaalde de ${euro(door)} btw aan de winkel, niet aan de overheid. De ondernemingen betaalden die btw daarna in stukken aan de overheid: ${rijen.map((r) => euro(r.door)).join(" + ")} = ${euro(door)}.`), p("Daarom is btw een **[[indirecte belasting]]**.")));
 }
 
@@ -95,7 +95,7 @@ const STAP4 = { id: "stap4", schermen: () => [
   denkScherm("stap4.denk", { intro: "Je betaalt € 121 voor een skateboard: € 100 voor het skateboard en € 21 btw. De winkel betaalde zelf ook btw bij de aankoop.", q: "Betaalt de winkel die € 21 helemaal aan de overheid, denk je?", opties: [["alles", "Ja, de volledige € 21"], ["deel", "Nee, maar een deel"], ["niets", "Nee, de winkel houdt de € 21"]], juist: "deel", na: "Een deel. De winkel trekt de btw af die de winkel zelf al betaalde." }),
   { id: "uitleg", soort: "Uitleg", titel: "Uitleg", klaar: altijd, maak: bedrijfskolomUitleg },
   { id: "skate", soort: "Oefen", titel: "Het skateboard", als: "Klaar als je de zes betalingen deed.", klaar: () => KIJK || stapperKlaar(skateStappen()), maak: skateScherm },
-  { id: "wie", soort: "Denk", titel: "Wie betaalt echt?", als: "Klaar als je de twee vragen juist hebt.", klaar: () => wieKlaar("terug")() && wieKlaar("zelfde")(), maak: wieScherm },
+  { id: "wie", soort: "Denk", titel: "Wie draagt de btw?", als: "Klaar als je de twee vragen juist hebt.", klaar: () => wieKlaar("terug")() && wieKlaar("zelfde")(), maak: wieScherm },
   checkStap4()] };
 /* ---------- Stap 5: de kassa en de portemonnee ---------- */
 const voorspelde = () => S().antw.voorspel?.t || "...";

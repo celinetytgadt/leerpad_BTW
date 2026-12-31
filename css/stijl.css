@@ -361,7 +361,6 @@ figcaption { font-weight: 700; margin-bottom: .5rem; font-size: 1.1rem; }
 .doel .begrip { cursor: pointer; padding: .15rem .5rem; }
 .chat { border: 2px solid var(--blauw); border-radius: 18px 18px 18px 4px; padding: 1rem; background: #fff; margin-bottom: 1rem; max-width: 42rem; }
 .chat mark { background: var(--licht-blauw); color: inherit; text-decoration: underline; text-decoration-thickness: 2px; }
-.sketch b { display: inline-block; min-width: 6rem; }
 
 /* Hulpvensters */
 dialog { border: 3px solid var(--blauw); border-radius: var(--rond); color: var(--blauw); padding: 1.2rem; max-width: min(34rem, calc(100vw - 1.5rem)); max-height: 85vh; overflow: auto; }
