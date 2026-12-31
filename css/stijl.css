@@ -1,11 +1,12 @@
-/* Huisstijl De MET. Kleurbetekenis: groen = zonder btw, rood = btw, blauw = met btw. */
+/* Huisstijl De MET. Kleurbetekenis: groen = zonder btw, rood = btw, blauw = met btw.
+   Ook zonder kleur te herkennen: volle rand = zonder btw, stippen = btw, dubbele rand = met btw. */
 @font-face { font-family: "Open Sans"; font-weight: 400; font-display: swap; src: url("../fonts/open-sans-latin-400-normal.woff2") format("woff2"); }
 @font-face { font-family: "Open Sans"; font-weight: 600; font-display: swap; src: url("../fonts/open-sans-latin-600-normal.woff2") format("woff2"); }
 @font-face { font-family: "Open Sans"; font-weight: 700; font-display: swap; src: url("../fonts/open-sans-latin-700-normal.woff2") format("woff2"); }
 :root {
-  --blauw: #000791; --groen: #00d183; --rood: #ff4435;
+  --blauw: #000791; --groen: #00875a; --rood: #ff4435;
   --licht-blauw: #e9eaf7; --licht-groen: #e3faf1; --licht-rood: #ffece9;
-  --achtergrond: #f4f5fa; --rand: #d9dbee; --lijn: #c3c7e2; --vink: #00875a; --rond: 10px;
+  --achtergrond: #f4f5fa; --rand: #d9dbee; --lijn: #c3c7e2; --vink: var(--groen); --rond: 10px;
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -125,9 +126,9 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline-widt
 .veld { display: flex; flex-direction: column; gap: .2rem; font-weight: 600; }
 .kort { display: block; }
 .met { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; }
-.kl { border-left: 4px solid var(--blauw); padding-left: .6rem; }
-.kl.groen { border-color: var(--groen); }
-.kl.rood { border-color: var(--rood); }
+.kl { border-left: 6px double var(--blauw); padding-left: .6rem; }
+.kl.groen { border-left: 6px solid var(--groen); }
+.kl.rood { border-left: 6px dotted var(--rood); }
 .merk { position: relative; font-size: .85rem; font-weight: 700; display: inline-flex; gap: .2rem; align-items: center; }
 .merk svg { width: 1.6em; height: 1.6em; stroke-width: 3.4; }
 .merk.goed svg, .optie .merk.goed { color: var(--vink); }
@@ -304,6 +305,9 @@ td.b { background: var(--licht-blauw); }
 .vak.g { border-color: var(--groen); background: var(--licht-groen); }
 .vak.r { border-color: var(--rood); background: var(--licht-rood); }
 .vak.w { background: #fff; }
+:is(.strook, .factuur, .tweevak) .vak { border-width: 3px; }
+:is(.strook, .factuur, .tweevak) .vak.r { border-style: dotted; }
+:is(.strook, .factuur) .vak:not(.g, .r) { border: 6px double var(--blauw); }
 figure { margin: 0 0 1rem; }
 figcaption { font-weight: 700; margin-bottom: .5rem; font-size: 1.1rem; }
 .strook { display: grid; grid-template-columns: 1.15fr auto 1.15fr auto 1.15fr; align-items: stretch; margin-bottom: .6rem; }
