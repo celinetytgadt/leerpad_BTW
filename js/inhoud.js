@@ -110,7 +110,7 @@
     "consument": ["Wie iets koopt om het zelf te gebruiken", "Jij, als je een skateboard koopt"],
     "directe belasting": ["Belasting die je rechtstreeks aan de overheid betaalt", "De personenbelasting"],
     "doorgeefluik": ["Wie geld krijgt en het gewoon doorgeeft", "De winkel geeft de btw door aan de overheid"],
-    "drager van de btw": ["Wie de btw echt betaalt en niet terugkrijgt", "De consument"],
+    "drager van de btw": ["Wie de btw draagt en niet terugkrijgt", "De consument"],
     "exclusief btw": ["Zonder btw", "€ 100"],
     "inclusief btw": ["Met btw", "€ 121"],
     "factuur": ["Document met wat er verkocht is, de prijs en de btw", null],
@@ -172,7 +172,7 @@
     "Bakkerij": ["Bakkerij Kruimel bv", "BE 0412.301.559"], "Lampenfabriek": ["Lichtpunt bv", "BE 0412.301.660"], "Winkel": ["Winkel Allerlei bv", "BE 0412.301.761"],
   };
 
-  /* Deze woorden verklappen wie de btw echt betaalt. Ze staan pas in de woordenlijst vanaf de stap, of het scherm van die stap, waar ze aan bod komen. */
+  /* Deze woorden verklappen wie de btw draagt. Ze staan pas in de woordenlijst vanaf de stap, of het scherm van die stap, waar ze aan bod komen. */
   const woordVanaf = { "aftrekken": "stap4", "drager van de btw": "stap4/wie", "doorgeefluik": "stap5/uitleg" };
 
   const tarieven = [

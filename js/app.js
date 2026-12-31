@@ -58,7 +58,7 @@ const App = {
   start() {
     const bezig = Werk.heeftWerk();
     leeg(App.hoofd, h("h1", {}, "Leerpad btw"),
-      kaart({ klas: "welkom" }, tekening("start"), h("div", { class: "gedicht" }, GEDICHT.map((s) => h("p", {}, s.flatMap((r, i) => (i ? [h("br"), r] : [r])))), h("p", { class: "belofte" }, "In dit leerpad volg je het geld van een aankoop. Zo ontdek je wie de btw echt betaalt."))),
+      kaart({ klas: "welkom" }, tekening("start"), h("div", { class: "gedicht" }, GEDICHT.map((s) => h("p", {}, s.flatMap((r, i) => (i ? [h("br"), r] : [r])))), h("p", { class: "belofte" }, "In dit leerpad volg je het geld van een aankoop. Zo ontdek je wie de btw draagt."))),
       kaart({ klas: "gekozen" }, h("p", {}, "In dit pad zit een filmpje op het ", h("a", naarBuiten(FILMPJE), "Archief van Onderwijs", nieuwTabblad()), ". Lukt inloggen niet? Contacteer dan het secretariaat.")),
       h("div", { class: "knoppen" }, maakKnop("knop", () => (bezig ? App.verder() : App.naar("start")), bezig ? "Ga verder" : "Begin"), bezig && maakKnop("knop tweede", () => App.ga("pad"), "Bekijk het pad"), maakKnop("knop tweede", App.kiesBestand, "Open mijn werk")));
   },
