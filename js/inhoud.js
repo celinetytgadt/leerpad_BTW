@@ -197,6 +197,8 @@
     extra1: [
       { vraag: "Een pizzeria koopt ingrediënten voor € 30 en verkoopt de pizza’s voor € 80. Bereken de toegevoegde waarde.", verkoop: 8000, aankoop: 3000, was: "waren de ingrediënten" },
       { vraag: "Een juwelier koopt zilver voor € 60 en verkoopt ringen voor € 150. Bereken de toegevoegde waarde.", verkoop: 15000, aankoop: 6000, was: "was het zilver" }],
+    /* De gok bij de start: de prijs is mét 21% btw. */
+    gok: { prijs: 13000, tarief: 21 },
     procent2: { prijs: 20000, tarieven: [10, 1, 21] },
     start2: { vraag: "Hoeveel is 6% van € 400?", prijs: 40000, tarief: 6 },
     zoektarief2: { excl: 5000, incl: 5600, tarief: 12 },

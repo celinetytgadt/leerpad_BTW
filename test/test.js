@@ -94,6 +94,7 @@ const sn = R.keten(I.skateboard);
 gelijk("skateboard keten", sn.rijen.map(rij), [[0, 0, 0, 20, 4.2, 24.2, 20, 4.2], [20, 4.2, 24.2, 50, 10.5, 60.5, 30, 6.3], [50, 10.5, 60.5, 100, 21, 121, 50, 10.5]].map((r) => r.map(c)));
 gelijk("skateboard totaal: precies 21% van de toegevoegde waarde", [sn.waarde, sn.door, R.btw(sn.waarde, 21)], [c(100), c(21), c(21)]);
 const door = (x) => x.ontvangen - x.betaald;
+gelijk("gok bij de start", [R.excl(S.gok.prijs, S.gok.tarief), R.btw(R.excl(S.gok.prijs, S.gok.tarief), S.gok.tarief)], [c(107.44), c(22.56)]);
 gelijk("doorstorten", [S.start4b, ...S.check4a].map(door), [18, 9, 8.4, 18].map(c));
 // Terugblik, opfrissen, quiz, een week later
 gelijk("lamp", R.incl(S.lamp.prijs, 21), c(84.7));

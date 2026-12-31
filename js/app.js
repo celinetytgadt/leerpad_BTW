@@ -56,8 +56,8 @@ const App = {
   start() {
     const bezig = Werk.heeftWerk();
     leeg(App.hoofd, h("h1", {}, "Leerpad btw"),
-      kaart({ klas: "welkom" }, tekening("start"), h("div", { class: "gedicht" }, GEDICHT.map((s) => h("p", {}, s.flatMap((r, i) => (i ? [h("br"), r] : [r])))), h("p", { class: "belofte" }, "In 2 lessen leer je zien waarom btw geen kost of opbrengst is voor de winkel."))),
-      kaart({ titel: "Opgelet!", klas: "gekozen" }, h("p", {}, "Voor dit leerpad heb je toegang nodig tot het ", h("a", naarBuiten("https://onderwijs.hetarchief.be/"), "Archief voor Onderwijs", nieuwTabblad()), ". Check nu al of je kunt inloggen. Lukt dat niet? Contacteer dan het secretariaat om je account te resetten. Als je dat nu doet, is dat in orde tegen dat je de site nodig hebt.")),
+      kaart({ klas: "welkom" }, tekening("start"), h("div", { class: "gedicht" }, GEDICHT.map((s) => h("p", {}, s.flatMap((r, i) => (i ? [h("br"), r] : [r])))), h("p", { class: "belofte" }, "In dit leerpad volg je het geld van een aankoop. Zo ontdek je wie de btw echt betaalt."))),
+      kaart({ klas: "gekozen" }, p("In dit pad zit een extra filmpje. Daarvoor heb je je LeerID nodig. Heb je die niet? Dan mis je niets.")),
       h("div", { class: "knoppen" }, maakKnop("knop", () => (bezig ? App.verder() : App.naar("start")), bezig ? "Ga verder" : "Begin"), bezig && maakKnop("knop tweede", () => App.ga("pad"), "Bekijk het pad"), maakKnop("knop tweede", App.kiesBestand, "Open mijn werk")));
   },
 

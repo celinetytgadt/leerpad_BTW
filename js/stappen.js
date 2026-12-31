@@ -228,11 +228,11 @@ const ONDERDELEN = [
       h("div", { class: "drie" }, Object.keys(Inhoud.contexten).map((id) => kaart({ klas: id === S().context ? "gekozen" : "" }, nieuwsbeeld(id), h("h2", {}, Instel.nu.artikels[id].titel),
         h("button", { type: "button", class: "knop", "data-c": id, "aria-pressed": String(id === S().context), onclick: () => { S().context = id; Werk.bewaar(); App.teken(`[data-c=${id}]`); } }, id === S().context ? "Gekozen" : "Kies dit nieuws"))))] },
     { id: "nieuws", soort: "Lees", titel: "Je nieuws", klaar: altijd, maak: () => [nieuwskaart(productNaam(), A()),
-      kaart({ titel: "Drie vragen" }, NIEUWSVRAGEN.map((q, i) => open({ id: "nieuws" + i, q, rijen: 2, optioneel: true })))] }] },
+      kaart({ titel: "Drie vragen" }, p("Weet je dit nog niet? Doe gerust een gokje."), NIEUWSVRAGEN.map((q, i) => open({ id: "nieuws" + i, q, rijen: 2, optioneel: true, weetniet: false })))] }] },
 
   { id: "voorspel", schermen: () => [
     { id: "voorspel", soort: "Denk", titel: "Voorspel", als: "Klaar als je iets hebt gekozen.", klaar: gekozen("voorspel"), maak: () => kaart({}, p("Bijna alles wat je koopt, bevat [[btw]]. Jij betaalt die aan de kassa. Maar ook de winkel betaalt btw bij een aankoop."),
-      keuze({ id: "voorspel", q: "Is btw een kost voor de onderneming?", noot: "In stap 5 kijk je of je voorspelling klopt.", opties: [["ja", "Ja"], ["nee", "Nee"], ["weetniet", "Ik weet het niet"]] }), open({ id: "voorspel.waarom", q: "Waarom denk je dat?", rijen: 2, optioneel: true })) },
+      keuze({ id: "voorspel", q: "Is btw een kost voor de onderneming?", noot: "In stap 5 kijk je of je voorspelling klopt.", opties: [["ja", "Ja"], ["nee", "Nee"]] }), open({ id: "voorspel.waarom", q: "Waarom denk je dat?", rijen: 2, optioneel: true })) },
     { id: "doelen", soort: "Lees", titel: "Je doelen", klaar: altijd, maak: () => doelenScherm() }] },
 
   ...LES1,
@@ -302,20 +302,20 @@ const ONDERDELEN = [
 ].map((o) => ({ ...Inhoud.pad.find((x) => x.id === o.id), ...o }));
 
 /* ---------- Grotere schermen ---------- */
-/* Het eerste scherm: een gok met een schuiver. Het bedrag komt uit de echte Pukkelpopprijzen van opdracht A. */
+/* Het eerste scherm: een gok met een schuiver. */
 function gokScherm() {
-  const { incl: prijs, tarief, excl } = Inhoud.contexten.pukkelpop.opdrachtA.echt[0], btw = prijs - excl, uit = h("div", {}), waarde = h("strong", {}), id = uniek("gok"), vorige = Number(S().antw.gok?.v) || 0;
+  const { prijs, tarief } = G.gok, excl = exclVan(prijs, tarief), btw = prijs - excl, uit = h("div", {}), waarde = h("strong", {}), id = uniek("gok"), vorige = Number(S().antw.gok?.v) || 0;
   const inp = h("input", { type: "range", id, min: 0, max: prijs / 100, step: 1, oninput: () => zet() }); inp.value = vorige;
   const zet = () => { waarde.textContent = euro(inp.value * 100); inp.setAttribute("aria-valuetext", waarde.textContent); };
   const el = h("div", {}), toon = (focus) => {
     const g = S().antw.gok; inp.disabled = !!g?.gezien;
-    leeg(uit, !g?.gezien && !KIJK ? maakKnop("knop", () => { S().antw.gok = { v: String(inp.value), q: `Hoeveel van een dagticket van ${plat(euro(prijs))} mag het festival niet houden?`, t: "Mijn gok: " + euro(inp.value * 100), gezien: true }; toon(true); meld(el); }, "Toon het antwoord")
-      : h("div", { class: "feedback", tabindex: "-1" }, mascotte([p(`Het festival mag **${euro(btw)}** niet houden. Dat is btw, voor de overheid.`), p(`In de ${euro(prijs)} zit namelijk ${tarief}% btw. In dit leerpad leer je hoe je dat zelf berekent.`)])));
+    leeg(uit, !g?.gezien && !KIJK ? maakKnop("knop", () => { S().antw.gok = { v: String(inp.value), q: `De winkel verkoopt een skateboard voor ${plat(euro(prijs))}. Hoeveel daarvan mag de winkel zelf houden?`, t: "Mijn gok: " + euro(inp.value * 100), gezien: true }; toon(true); meld(el); }, "Toon het antwoord")
+      : h("div", { class: "feedback", tabindex: "-1" }, mascotte([p(`De winkel mag **${euro(excl)}** houden. De andere **${euro(btw)}** is btw, voor de overheid.`), p(`In de ${euro(prijs)} zit namelijk ${tarief}% btw. In dit leerpad leer je hoe je dat zelf berekent.`)])));
     if (focus) uit.firstChild.focus();
   };
   zet(); toon();
-  el.append(kaart({ titel: `Dit ticket kost ${euro(prijs)}.` }, h("div", { class: "gok" }, h("div", { class: "gokticket" }, h("span", {}, "DAGTICKET"), h("strong", {}, euro(prijs))),
-    h("div", {}, h("label", { for: id }, "Hoeveel daarvan mag het festival ", vet("niet"), " houden?"), inp, h("p", {}, "Mijn gok: ", waarde), uit))));
+  el.append(kaart({}, h("div", { class: "gok" }, h("div", { class: "gokticket" }, h("span", {}, "SKATEBOARD"), h("strong", {}, euro(prijs))),
+    h("div", {}, h("label", { for: id }, `De winkel verkoopt een skateboard voor ${euro(prijs)}. Hoeveel daarvan mag de winkel zelf houden?`), inp, h("p", {}, "Mijn gok: ", waarde), uit))));
   return el;
 }
 /* De doelen als tekstballonnen, per les. */
@@ -388,10 +388,9 @@ const juistVoorspeld = () => S().antw.voorspel?.v === "nee";
 const voorspellingAf = () => juistVoorspeld() || S().antw["stap5.blijf"]?.v === "nee";
 const legUitAf = () => { const k = S().antw["stap5.kies"]?.v; return k === "ai" ? openKlaar("stap5.chat", true)() : k === "uitleg" && gekozen("stap5.vorm")() && openKlaar("stap5.uitleg", true)(); };
 function voorspellingKaart() {
-  const v = S().antw.voorspel?.v, ja = v === "ja" || (KIJK && !v);
   if (juistVoorspeld()) return kaart({ titel: "Jouw voorspelling" }, p("Is btw een kost voor de onderneming? Bij de start koos je: **Nee**. Dat klopt!"));
-  return kaart({ titel: "Jouw voorspelling" }, ja && p("Is btw een kost voor de onderneming? Bij de start koos je: **Ja**."),
-    keuze({ id: "stap5.blijf", q: ja ? "Blijf je bij dit antwoord?" : "Is btw een kost voor de onderneming?", opties: [["ja", "Ja"], ["nee", "Nee"]], juist: "nee", fout: "Denk terug aan jouw kassa. Bleef er btw over, of kwam er btw te kort?" }));
+  return kaart({ titel: "Jouw voorspelling" }, p("Is btw een kost voor de onderneming? Bij de start koos je: **Ja**."),
+    keuze({ id: "stap5.blijf", q: "Blijf je bij dit antwoord?", opties: [["ja", "Ja"], ["nee", "Nee"]], juist: "nee", fout: "Denk terug aan jouw kassa. Bleef er btw over, of kwam er btw te kort?" }));
 }
 function legUitScherm(r) {
   const vorm = h("div", {}), doos = h("div", {});

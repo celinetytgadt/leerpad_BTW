@@ -17,14 +17,14 @@
       "filmpje": false,
       "woorden": {
         "sector": "alle ondernemingen die hetzelfde soort werk doen",
-        "incasseren": "hier: het verlies zelf dragen",
+        "incasseren": "het verlies zelf dragen",
         "prijsgevoelig": "snel afhaken als iets duurder wordt",
         "prijsvoordeel": "goedkoper zijn dan een ander"
       },
       "extraZin": "",
       "label": "We rekenen met 12%. Dit nieuwe tarief geldt sinds 1 maart 2026.",
       "afloop": "Ingevoerd op 1 maart 2026, van 6% naar 12%.",
-      "luistertip": "Liever luisteren? Klik op de pagina van VRT op Artikel luisteren."
+      "luistertip": ""
     },
     "pukkelpop": {
       "titel": "Pukkelpop verkocht tickets met 2 prijzen. Niemand wist nog hoeveel btw erbij kwam.",
@@ -43,7 +43,7 @@
       "extraZin": "",
       "label": "We rekenen met 6%. De verhoging naar 12% uit het nieuws ging niet door voor festivaltickets. Enkel een losse camping staat sinds 1 maart 2026 op 12%.",
       "afloop": "Niet ingevoerd voor festivaltickets. Die staan nog op 6%.",
-      "luistertip": "Liever luisteren? Klik op de pagina van VRT op Artikel luisteren."
+      "luistertip": ""
     },
     "game": {
       "titel": "Er is een voorstel om het btw-tarief van 21% te verhogen naar 22%",
@@ -62,7 +62,7 @@
       "extraZin": "Dit artikel gaat vooral over politiek. Zoek de zin over 21 en 22 procent.",
       "label": "",
       "afloop": "In december 2026 was er nog niets beslist. Op een game betaal je nog altijd 21%.",
-      "luistertip": "Liever luisteren? Klik op de pagina van VRT op Artikel luisteren."
+      "luistertip": ""
     }
   },
   "tariefwijzer": {
