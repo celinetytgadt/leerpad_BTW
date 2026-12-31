@@ -130,7 +130,7 @@ const App = {
   },
 
   /* Bij het begin van een stap: enkel het doel van deze stap. */
-  doelballon(o) { const d = Inhoud.doelen.find((x) => x.stappen.includes(o.id)); return d && mascotte([h("p", { class: "klein" }, "Dit kun je na deze stap:"), doelTekst(d)]); },
+  doelballon(o) { const d = Inhoud.doelen.find((x) => x.stappen.includes(o.id)); return d && mascotte([p("**Dit kun je na deze stap:**"), doelTekst(d)]); },
   verderNa(o) { const k = ONDERDELEN[ONDERDELEN.indexOf(o) + 1]; if (k && k.les === o.les) App.naar(k.id, k.schermen()[0].id); else App.ga(o.les <= LESSEN ? "lesklaar/" + o.les : "pad"); },
   klaar(o) {
     const n = opTicket(o.id).length;

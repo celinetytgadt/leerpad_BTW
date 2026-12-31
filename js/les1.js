@@ -1,6 +1,24 @@
 /* De schermen van stap 1 tot 3. */
 "use strict";
 
+/* Stap 1: het eerste eigen voorbeeld, bij het oefenen. Met zinsstarter en overleg. */
+const CRITERIA = ["Staat er een aankoop in?", "Doet de onderneming er iets mee?", "Staat er waarom jij betaalt?"];
+const eersteVoorbeeld = () => [kaart({ titel: "Kies een onderneming die je zelf kent" }, p("Liefst uit je buurt, en niet uit je gekozen nieuws.\nWat koopt de onderneming aan? Wat doet de onderneming ermee? Waarom wil jij daarvoor betalen?"),
+  open({ id: "stap1.eigen0", q: "Jouw voorbeeld", hulp: "… koopt …, … dat, en daarom betaal ik graag meer." })),
+  kaart({ titel: "Overleg", klas: "uitleg" }, p("Lees je voorbeeld voor aan iemand. Is iets niet duidelijk? Pas het aan. Is er niemand vrij? Kijk dan zelf na:"), lijst(CRITERIA))];
+/* Een eigen voorbeeld bij Test jezelf: zonder starter en zonder overleg. Eerst schrijven, dan zelf nakijken met de drie criteria. Aanpassen mag altijd. */
+const critId = (id, i) => `${id}.crit${i}`;
+const voorbeeldAf = (id) => !!antwoord(id) && CRITERIA.every((_, i) => S().antw[critId(id, i)]?.v);
+function eigenVoorbeeld(id, titel, vraag) {
+  const doos = h("div", {}), melding = h("p", { class: "melding", role: "status" }), bezig = () => CRITERIA.some((_, i) => S().antw[critId(id, i)]);
+  const veld = open({ id, q: vraag, weetniet: false });
+  const toon = () => { const tip = h("div", { role: "status" }), nietAf = () => leeg(tip, CRITERIA.some((_, i) => S().antw[critId(id, i)]?.v === "nee") && p("Pas je voorbeeld hierboven gerust nog aan."));
+    leeg(doos, CRITERIA.map((q, i) => opties("crit", q, [["ja", "Ja"], ["nee", "Nog niet"]], S().antw[critId(id, i)]?.v, (v) => { S().antw[critId(id, i)] = { v, stil: true }; nietAf(); meld(doos); })), tip); nietAf(); };
+  const knop = h("div", { class: "knoppen" }, maakKnop("knop tweede", () => { if (!antwoord(id)) { melding.textContent = "Schrijf eerst zelf een voorbeeld."; veld.querySelector("textarea").focus(); return; } knop.hidden = true; melding.textContent = ""; toon(); doos.querySelector("input").focus(); }, "Kijk je voorbeeld na"));
+  if (KIJK || bezig()) { knop.hidden = true; toon(); }
+  return kaart({ titel }, veld, knop, melding, doos);
+}
+
 /* Stapcheck van 2a en 2b samen. Vraag 2 is pas juist als het tarief én de prijs kloppen. */
 const checkStap2 = () => schermCheck("stap2b", () => [
   { k: "tarieven", versies: [0, 1, 2].map(() => ({ vraag: "Som de vier btw-tarieven op.", velden: VIER_TARIEVEN, uitwerking: () => p("De vier btw-tarieven zijn **0%, 6%, 12% en 21%**.") })) },
@@ -27,20 +45,22 @@ const checkStap3 = () => schermCheck("stap3b", () => [
 
 const LES1 = [
   { id: "stap1", schermen: () => [
-    denkScherm("stap1.denk", () => ({ intro: "Alle prijzen in stap 1 zijn zonder btw.", q: C().denk1, opties: [["waarde", C().denkwaarde], ["btw", "Omdat er btw op zit"], ["zomaar", "Omdat een onderneming zomaar elke prijs vraagt"]], juist: "waarde", na: "Klanten betalen meer als een onderneming iets toevoegt. Hoe dat heet, lees je op het volgende scherm." })),
-    { id: "uitleg", soort: "Lees", titel: "Uitleg", klaar: altijd, maak: () => kaart({ titel: "Wat is toegevoegde waarde?", klas: "uitleg" }, p("De onderneming doet iets waardoor het product meer waard wordt voor jou. " + C().doet), p("Die extra waarde heet de **toegevoegde waarde**."),
-      h("h2", {}, "Zo bereken je dat"), p("**Toegevoegde waarde = verkoopprijs − aankoopprijs**"), waardeSom(C().stap1, C().som), h("p", { class: "klein tussenkop" }, "We doen alsof dit de enige aankoop is.")) },
+    denkScherm("stap1.denk", () => ({ q: C().denk1, opties: [["waarde", C().denkwaarde], ["btw", "Omdat er btw op zit"], ["zomaar", "Omdat een onderneming zomaar elke prijs vraagt"]], juist: "waarde", na: "Klanten betalen meer als een onderneming iets toevoegt. Hoe dat heet, lees je op het volgende scherm." })),
+    { id: "uitleg", soort: "Lees", titel: "Uitleg", klaar: altijd, maak: () => kaart({ titel: "Waarom betaal je meer?", klas: "uitleg" }, p("De onderneming doet iets waardoor het product meer waard wordt voor jou. " + C().doet), p("Die extra waarde heet de **toegevoegde waarde**."),
+      h("h2", {}, "Zo bereken je dat"), p("**Toegevoegde waarde = verkoopprijs − aankoopprijs**"), waardeSom(C().stap1, C().som), h("p", { class: "klein tussenkop" }, `Dit is een vereenvoudigd voorbeeld. We doen alsof ${C().alsof}.`)) },
     schermStart("stap1", G.start1.vraag, [{ k: "w", label: "Toegevoegde waarde", kleur: "groen", antw: G.start1.verkoop - G.start1.aankoop }], `toegevoegde waarde = verkoopprijs − aankoopprijs = ${euro(G.start1.verkoop)} − ${euro(G.start1.aankoop)} = ${euro(G.start1.verkoop - G.start1.aankoop)}`),
     schermOefenen("stap1", () => { const r = R("stap1"), x = C().stap1, n = G.naaister1, o = G.omgekeerd1; return [
       r === "samen" && voorbeelden[1],
       r === "samen" && stuk(mk.waarde("stap1.naaister", n, { titel: "Half ingevuld", vraag: `Een naaister koopt stof voor ${euro(n.aankoop)} en verkoopt een jurk voor ${euro(n.verkoop)}. Vul aan.`, opmaak: (e) => h("div", { class: "somrij" }, h("span", {}, euro(n.verkoop)), "−", e.a, "=", e.w),
         velden: [{ k: "a", label: "Aankoopprijs", kort: true, antw: n.aankoop }, { k: "w", label: "Toegevoegde waarde", kort: true, antw: n.verkoop - n.aankoop, fout: (w) => Reken.fouten.waarde(w, n) }] })),
       r === "kracht" && stuk({ id: "stap1.omgekeerd", plan: 1, titel: "Omgekeerd probleem", vraag: `Een onderneming voegt ${euro(o.waarde)} waarde toe en verkoopt voor ${euro(o.verkoop)}. Voor hoeveel kocht de onderneming aan?`, velden: [{ k: "a", label: "Aankoopprijs", kleur: "groen", antw: o.verkoop - o.waarde }], oplossing: [`Verkoopprijs − aankoopprijs = toegevoegde waarde`, `${euro(o.verkoop)} − aankoopprijs = ${euro(o.waarde)}`, `Aankoopprijs: ${euro(o.verkoop)} − ${euro(o.waarde)} = **${euro(o.verkoop - o.waarde)}**`] }),
-      reeksStuk(mk.waarde(`stap1.${productNaam()}`, x, { titel: C().naam, hints: r === "duwtje" ? ["Welke prijs betaalt de onderneming? Welke prijs betaalt de klant?"] : null }), G.extra1.map((e, i) => mk.waarde(`stap1.extra${i}`, e)), "stap1")].filter(Boolean); }),
-    { id: "eigen", soort: "Oefen", titel: "Eigen voorbeelden", als: "Klaar als je bij allebei iets hebt geschreven.", klaar: () => ["stap1.eigen0", "stap1.eigen1"].every((i) => antwoord(i)), maak: () => [kaart({ titel: "Kies twee ondernemingen die je zelf kent" }, p("Liefst uit je buurt, en niet uit je gekozen nieuws.\nWat koopt de onderneming aan? Wat doet de onderneming ermee? Waarom wil jij daarvoor betalen?"),
-      [0, 1].map((i) => open({ id: "stap1.eigen" + i, q: `Voorbeeld ${i + 1}`, hulp: "… koopt …, … dat, en daarom betaal ik graag meer." }))),
-      kaart({ titel: "Overleg", klas: "uitleg" }, p("Lees je voorbeelden voor aan iemand. Is iets niet duidelijk? Pas het aan. Is er niemand vrij? Kijk dan zelf na:"), lijst(["Staat er een aankoop in?", "Doet de onderneming er iets mee?", "Staat er waarom jij betaalt?"]))] },
-    schermCheck("stap1", () => [{ k: "som", versies: G.check1.map((x) => ({ vraag: x.vraag, velden: mk.waarde("", x).velden, uitwerking: () => lijst(mk.waarde("", x).oplossing, "ol") })) }], () => ["stap1", "oefenen"])] },
+      reeksStuk(mk.waarde(`stap1.${productNaam()}`, x, { titel: C().naam, hints: r === "duwtje" ? ["Welke prijs betaalt de onderneming? Welke prijs betaalt de klant?", "Toegevoegde waarde = verkoopprijs − aankoopprijs"] : null }), G.extra1.map((e, i) => mk.waarde(`stap1.extra${i}`, e)), "stap1"),
+      { maak: eersteVoorbeeld, klaar: () => !!antwoord("stap1.eigen0") }].filter(Boolean); }),
+    schermCheck("stap1", () => [{ k: "som", versies: G.check1.map((x) => ({ vraag: x.vraag, velden: mk.waarde("", x).velden, uitwerking: () => lijst(mk.waarde("", x).oplossing, "ol") })) }], () => ["stap1", "oefenen"], {
+      als: "Klaar als de berekening is nagekeken en je je voorbeeld zelf hebt nagekeken.",
+      erbij: (snel) => snel ? [eigenVoorbeeld("stap1.eigen0", "Een voorbeeld van toegevoegde waarde", "Kies een onderneming die je zelf kent."), eigenVoorbeeld("stap1.eigen1", "Een tweede voorbeeld van toegevoegde waarde", "Kies een andere onderneming.")]
+        : eigenVoorbeeld("stap1.eigen1", "Een tweede voorbeeld van toegevoegde waarde", "Kies een andere onderneming dan bij het oefenen."),
+      bijAf: () => voorbeeldAf("stap1.eigen1") && (!S().check.stap1?.snel || voorbeeldAf("stap1.eigen0")) })] },
 
   { id: "stap2a", schermen: () => [
     denkScherm("stap2a.denk", { q: "Je koopt een brood en een smartphone. Wat heeft het laagste btw-tarief, denk je?", opties: [["brood", "Het brood"], ["smartphone", "De smartphone"], ["gelijk", "Allebei hetzelfde"]], juist: "brood", na: "Het brood. Wat je echt nodig hebt (= basisbehoefte), zoals brood, krijgt vaak een laag tarief." }),
