@@ -182,7 +182,8 @@ gelijk("werkbestand uit 2.0.0: 4a en 4b klaar = stap 4 klaar", (({ klaar, nog, p
 gelijk("werkbestand uit 2.0.0: enkel 4a klaar = stap 4 opnieuw", oud4(false).klaar, { start: true });
 gelijk("werkbestand: foute check valt weg", kopie(U.Werk.keur({ ...kopie(werk), check: { stap1: { versie: 5, v: {} } } })).check, {});
 gelijk("werkbestand: verkeerd bestand geweigerd", [U.Werk.keur({ hallo: 1 }), U.Werk.keur(null), U.Werk.keur({ ...werk, formaat: "x" })], [null, null, null]);
-gelijk("minuten", [1, 2].map((l) => I.pad.filter((o) => o.les === l).reduce((t, o) => t + o.min, 0)), [81, 63]);
+gelijk("elk scherm heet Denk, Uitleg, Oefen of Test jezelf", ["les1", "les2", "stappen"].flatMap((f) => [...require("fs").readFileSync(__dirname + "/../js/" + f + ".js", "utf8").matchAll(/soort: "([A-Z][^"]*)"/g)].map((m) => m[1])).filter((x) => !["Denk", "Uitleg", "Oefen", "Test jezelf"].includes(x)), []);
+gelijk("minuten", [1, 2].map((l) => I.pad.filter((o) => o.les === l).reduce((t, o) => t + o.min, 0)), [60, 50]);
 
 // Taal: geen gedachtestreepjes in de teksten voor de leerling
 for (const b of ["js/inhoud.js", "js/les1.js", "js/les2.js", "js/stappen.js", "js/onderdelen.js", "js/beelden.js", "js/app.js", "js/ui.js", "js/instellingen.js", "instellingen.json"]) gelijk(b + ": geen gedachtestreepjes", /[\u2013\u2014]/.test(fs.readFileSync(path.join(map, b), "utf8")), false);

@@ -23,11 +23,11 @@
       factuur: { verkoper: "Linnenverhuurder", koper: "Hotel", lijn: "Huur van linnen", nr: "2026-214", datum: "14 september 2026", excl: 4000, tarief: 21 },
       keten: [{ naam: "Linnen\u00adfabri\u00adkant", wie: "de linnenfabrikant", tarief: 21, verkoop: 2000 }, { naam: "Linnen\u00adver\u00adhuur\u00adder", wie: "de linnenverhuurder", tarief: 21, verkoop: 4000 }, { naam: "Hotel", wie: "het hotel", tarief: 12, verkoop: 10000 }],
       ketenTitel: "Hotel: 1 nacht",
-      extra5: { vraag: "Het hotel voegt de meeste waarde toe, maar stort de minste btw door. Hoe komt dat?", model: "Het hotel betaalde 21% btw op de aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
+      extra5: { vraag: "Het hotel voegt de meeste waarde toe, maar betaalt de minste btw aan de overheid. Hoe komt dat?", model: "Het hotel betaalde 21% btw op de aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
       vraag21: "Waarom staat er 21% op de factuur van de linnenverhuurder, terwijl de klant van het hotel een ander tarief betaalt?",
       waarom21: "Het tarief hangt af van wat er verkocht wordt. Hier is dat de huur van linnen, geen overnachting.",
       onderneming: "het hotel", klant: "de hotelgast",
-      model6: (b) => [`Het hotel betaalt ${b.betaald} btw bij de aankoop. Die mag het aftrekken. Van zijn klanten ontvangt het ${b.ontvangen} btw. Daarvan stort het ${b.door} door. Er blijft geen btw over in de kassa, dus btw is voor het hotel geen kost en ook geen opbrengst.`,
+      model6: (b) => [`Het hotel betaalt ${b.betaald} btw bij de aankoop. Die mag het aftrekken. Van zijn klanten ontvangt het ${b.ontvangen} btw. Daarvan betaalt het ${b.door} aan de overheid. Er blijft geen btw over in de kassa, dus btw is voor het hotel geen kost en ook geen opbrengst.`,
         `Jij betaalt ${b.ontvangen} btw en kunt niets aftrekken, want je verkoopt de overnachting niet door. Voor jou is btw wel een kost.`],
       opdrachtA: { van: 6, naar: 12, nu: 10600, straks: 11200, zelfdeExcl: 9464, was: 10000, noot: "vóór 1 maart 2026" },
     },
@@ -45,11 +45,11 @@
       factuur: { verkoper: "Verhuurder van geluidsinstallaties", koper: "Festivalorganisator", lijn: "Huur van een geluidsinstallatie", nr: "2026-066", datum: "17 augustus 2026", excl: 2000, tarief: 21 },
       keten: [{ naam: "Luid\u00adspreker\u00adfabri\u00adkant", wie: "de luidsprekerfabrikant", tarief: 21, verkoop: 1000 }, { naam: "Ver\u00adhuur\u00adder geluid", wie: "de verhuurder geluid", tarief: 21, verkoop: 2000 }, { naam: "Festival\u00adorgani\u00adsator", wie: "de festivalorganisator", tarief: 6, verkoop: 10000 }],
       ketenTitel: "Pukkelpop: 1 ticket",
-      extra5: { vraag: "De festivalorganisator voegt de meeste waarde toe, maar stort de minste btw door. Hoe komt dat?", model: "De festivalorganisator betaalde 21% btw op de aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
+      extra5: { vraag: "De festivalorganisator voegt de meeste waarde toe, maar betaalt de minste btw aan de overheid. Hoe komt dat?", model: "De festivalorganisator betaalde 21% btw op de aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
       vraag21: "Waarom staat er 21% op de factuur van de verhuurder van geluidsinstallaties, terwijl de klant van het festival een ander tarief betaalt?",
       waarom21: "Het tarief hangt af van wat er verkocht wordt. Hier is dat de huur van een geluidsinstallatie, geen ticket.",
       onderneming: "de festivalorganisator", klant: "de festivalganger",
-      model6: (b) => [`De festivalorganisator betaalt ${b.betaald} btw bij de aankoop. Die mag ze aftrekken. Van haar klanten ontvangt ze ${b.ontvangen} btw. Daarvan stort ze ${b.door} door. Er blijft geen btw over in de kassa, dus btw is voor haar geen kost en ook geen opbrengst.`,
+      model6: (b) => [`De festivalorganisator betaalt ${b.betaald} btw bij de aankoop. Die mag ze aftrekken. Van haar klanten ontvangt ze ${b.ontvangen} btw. Daarvan betaalt ze ${b.door} aan de overheid. Er blijft geen btw over in de kassa, dus btw is voor haar geen kost en ook geen opbrengst.`,
         `Jij betaalt ${b.ontvangen} btw en kunt niets aftrekken, want je verkoopt het ticket niet door. Voor jou is btw wel een kost.`],
       opdrachtA: { van: 6, naar: 12, echt: [{ incl: 13400, tarief: 6, excl: 12642 }, { incl: 14200, tarief: 12, excl: 12679 }] },
     },
@@ -67,11 +67,11 @@
       factuur: { verkoper: "Groothandel in games", koper: "Gamewinkel", lijn: "1 game", nr: "2026-1520", datum: "21 september 2026", excl: 4000, tarief: 21 },
       keten: [{ naam: "Game\u00adstudio", wie: "de gamestudio", tarief: 21, verkoop: 3000 }, { naam: "Groot\u00adhandel", wie: "de groothandel", tarief: 21, verkoop: 4000 }, { naam: "Game\u00adwinkel", wie: "de gamewinkel", tarief: 21, verkoop: 6000 }],
       ketenTitel: "Game: 1 stuk",
-      extra5: { vraag: "Elke schakel stort hier precies 21% van de eigen toegevoegde waarde door. Hoe komt dat?", model: "Elke schakel koopt en verkoopt aan hetzelfde tarief, 21%. Zijn de tarieven verschillend, dan klopt dat niet meer per schakel." },
+      extra5: { vraag: "Elke schakel betaalt hier precies 21% van de eigen toegevoegde waarde aan de overheid. Hoe komt dat?", model: "Elke schakel koopt en verkoopt aan hetzelfde tarief, 21%. Zijn de tarieven verschillend, dan klopt dat niet meer per schakel." },
       vraag21: "Op de factuur van de groothandel staat 21%. Jij betaalt ook 21% als je de game koopt. Is dat toeval?",
       waarom21: "Nee. Het tarief hangt af van wat er verkocht wordt. Hier is dat twee keer een game.",
       onderneming: "de gamewinkel", klant: "de gamer",
-      model6: (b) => [`De gamewinkel betaalt ${b.betaald} btw bij de aankoop. Die mag de winkel aftrekken. Van de klanten ontvangt de winkel ${b.ontvangen} btw. Daarvan stort de winkel ${b.door} door. Er blijft geen btw over in de kassa, dus btw is voor de gamewinkel geen kost en ook geen opbrengst.`,
+      model6: (b) => [`De gamewinkel betaalt ${b.betaald} btw bij de aankoop. Die mag de winkel aftrekken. Van de klanten ontvangt de winkel ${b.ontvangen} btw. Daarvan betaalt de winkel ${b.door} aan de overheid. Er blijft geen btw over in de kassa, dus btw is voor de gamewinkel geen kost en ook geen opbrengst.`,
         `Jij betaalt ${b.ontvangen} btw en kunt niets aftrekken, want je verkoopt de game niet door. Voor jou is btw wel een kost.`],
       opdrachtA: { van: 21, naar: 22, nu: 7260, straks: 7320, zelfdeExcl: 5951, was: 6000, noot: "de prijs van nu" },
     },
@@ -98,19 +98,18 @@
     2: { titel: "Btw berekenen", vraag: "Welke prijs is hier 100%?", stappen: ["Zoek de prijs excl. btw.", btwformule + ".", "Prijs incl. btw = prijs excl. btw + btw-bedrag."] },
     3: { titel: "Terugrekenen", vraag: "Hoeveel procent is de prijs mét btw?", stappen: ["Zoek de prijs incl. btw.", "Prijs excl. btw = prijs incl. btw / (1 + btw-tarief). Bij 6% is dat / 1,06.", "Btw-bedrag = prijs incl. btw − prijs excl. btw."] },
     4: { titel: "Factuur", vraag: "Op welk bedrag is de btw berekend?", intro: "Zo controleer je de factuur van de skateboardfabrikant:", stappen: ["Reken de btw na: € 50 * 0,21 = € 10,50", "Tel op: € 50 + € 10,50 = € 60,50", "Reken terug: € 60,50 / 1,21 = € 50"], slot: "Kom je bij 3 weer uit op de maatstaf van heffing? Dan kloppen de bedragen." },
-    5: { titel: "Doorstorten", vraag: "Van wie ontvangt deze onderneming btw? Aan wie betaalt deze onderneming btw?", stappen: ["Welke btw kreeg de onderneming van de klant?", "Welke btw betaalde de onderneming aan de leverancier?", "Ontvangen btw − betaalde btw."] },
+    5: { titel: "Btw betalen aan de overheid", vraag: "Van wie ontvangt deze onderneming btw? Aan wie betaalt deze onderneming btw?", stappen: ["Welke btw kreeg de onderneming van de klant?", "Welke btw betaalde de onderneming aan de leverancier?", "Ontvangen btw − betaalde btw."] },
     6: { titel: "Kassa", vraag: "Welk deel van dit bedrag is btw?", stappen: ["Aankoop: haal het bedrag incl. btw af van het saldo.", "Verkoop: tel het bedrag incl. btw op bij het saldo.", "Btw naar overheid: haal ontvangen btw − betaalde btw af van het saldo."] },
   };
 
   /* Bijlage B */
   const woorden = {
-    "aftrekken": ["De btw die je betaalde, van de ontvangen btw afhalen", "€ 15 ontvangen, € 6 betaald: je stort € 9 door"],
+    "aftrekken": ["De btw die je betaalde, van de ontvangen btw afhalen", "€ 15 ontvangen, € 6 betaald: je betaalt € 9 aan de overheid"],
     "bedrijfskolom": ["Alle ondernemingen na elkaar, tot bij de klant", "Houthakker, skateboardfabrikant, winkelier"],
     "btw": ["Belasting op de toegevoegde waarde", null],
     "consument": ["Wie iets koopt om het zelf te gebruiken", "Jij, als je een skateboard koopt"],
     "directe belasting": ["Belasting die je rechtstreeks aan de overheid betaalt", "De personenbelasting"],
     "doorgeefluik": ["Wie geld krijgt en het gewoon doorgeeft", "De winkel geeft de btw door aan de overheid"],
-    "doorstorten": ["Geld dat je kreeg, doorgeven aan de overheid", "De winkel geeft de btw door"],
     "drager van de btw": ["Wie de btw echt betaalt en niet terugkrijgt", "De consument"],
     "exclusief btw": ["Zonder btw", "€ 100"],
     "inclusief btw": ["Met btw", "€ 121"],
@@ -125,33 +124,26 @@
 
   const quizniveaus = [
     ["Competent", "vraag 10 en 11", "je volgt het geld in de kassa en bewijst met bedragen voor wie btw een kost is."],
-    ["In ontwikkeling", "vraag 7 tot 9", "je rekent terug, berekent wat de winkel doorstort en legt uit hoe de winkel waarde toevoegt."],
+    ["In ontwikkeling", "vraag 7 tot 9", "je rekent terug, berekent wat de winkel aan de overheid betaalt en legt uit hoe de winkel waarde toevoegt."],
     ["Starter", "vraag 1 tot 6", "je kent de tarieven, berekent btw, leest een factuur en weet voor wie btw een kost is."],
-  ];
-
-  /* Stap 5: hoe goed is je uitleg? */
-  const uitlegniveaus = [
-    ["Competent", "Zoals In ontwikkeling, en je bewijst het met bedragen uit je nieuws, legt uit waarom het niet voor iedereen hetzelfde is, en kunt een extra vraag beantwoorden."],
-    ["In ontwikkeling", "Je zegt juist voor wie btw een kost is, en legt uit wat er gebeurt met de btw die de onderneming betaalt én met de btw die de onderneming ontvangt."],
-    ["Starter", "Je zegt juist voor wie btw een kost is, en voor wie niet."],
   ];
 
   /* Alle onderdelen, in volgorde. Pas de minuten enkel hier aan. nr = het nummer op het scherm, plan = het stappenplan onder Hulp,
      snel = de stap waar de check van "Ken je deze stap al?" bij hoort. */
   const pad = [
     { id: "start", les: 1, min: 7, titel: "Start" },
-    { id: "voorspel", les: 1, min: 4, titel: "Voorspel en bekijk je doelen" },
-    { id: "stap1", nr: "1", les: 1, min: 14, titel: "Toegevoegde waarde", plan: 1, snel: "stap1" },
-    { id: "stap2a", nr: "2a", les: 1, min: 10, titel: "De tarieven", plan: 2, snel: "stap2b" },
-    { id: "stap2b", nr: "2b", les: 1, min: 15, titel: "Btw berekenen", plan: 2 },
-    { id: "stap3a", nr: "3a", les: 1, min: 14, titel: "Terugrekenen", plan: 3, snel: "stap3b" },
-    { id: "stap3b", nr: "3b", les: 1, min: 12, titel: "Facturen", plan: 4 },
+    { id: "voorspel", les: 1, min: 3, titel: "Voorspel en bekijk je doelen" },
+    { id: "stap1", nr: "1", les: 1, min: 8, titel: "Toegevoegde waarde", plan: 1, snel: "stap1" },
+    { id: "stap2a", nr: "2a", les: 1, min: 8, titel: "De tarieven", plan: 2, snel: "stap2b" },
+    { id: "stap2b", nr: "2b", les: 1, min: 10, titel: "Btw berekenen", plan: 2 },
+    { id: "stap3a", nr: "3a", les: 1, min: 9, titel: "Terugrekenen", plan: 3, snel: "stap3b" },
+    { id: "stap3b", nr: "3b", les: 1, min: 10, titel: "Facturen", plan: 4 },
     { id: "terugblik1", les: 1, min: 5, titel: "Terugblik" },
     { id: "fris2", les: 2, min: 5, titel: "Even opfrissen!" },
-    { id: "stap4", nr: "4", les: 2, min: 22, titel: "Het geld volgen", plan: 5, snel: "stap4" },
-    { id: "stap5", nr: "5", les: 2, min: 12, titel: "De kassa en de portemonnee", plan: 6 },
+    { id: "stap4", nr: "4", les: 2, min: 15, titel: "Het geld volgen", plan: 5, snel: "stap4" },
+    { id: "stap5", nr: "5", les: 2, min: 10, titel: "De kassa en de portemonnee", plan: 6 },
     { id: "stap6", nr: "6", les: 2, min: 10, titel: "Terug naar het nieuws" },
-    { id: "quiz", les: 2, min: 14, titel: "Eindquiz en slotreflectie" },
+    { id: "quiz", les: 2, min: 10, titel: "Eindquiz en slotreflectie" },
     { id: "week", les: 3, min: 5, titel: "Een week later: vijf vragen" },
   ];
 
@@ -161,7 +153,7 @@
     { les: 1, nr: "1", stappen: ["stap1"], groot: "Ik leg uit waarom de verkoopprijs van een winkel hoger ligt dan de aankoopprijs", kan: ["Ik geef 2 voorbeelden van toegevoegde waarde", "Ik bereken de toegevoegde waarde"] },
     { les: 1, nr: "2", stappen: ["stap2a", "stap2b"], groot: "Ik reken elk kasticket na", kan: ["Ik noem de 4 btw-tarieven", "Ik zoek het btw-tarief van goederen en diensten op", "Ik bereken het btw-bedrag en de prijs incl. btw"] },
     { les: 1, nr: "3", stappen: ["stap3a", "stap3b"], groot: "Ik controleer of een factuur klopt", kan: ["Ik bereken de prijs excl. btw als ik de prijs incl. btw ken", "Ik duid de maatstaf van heffing, het bedrag excl. btw, het btw-bedrag en het bedrag incl. btw aan", "Ik vind een rekenfout en verbeter ze"] },
-    { les: 2, nr: "4", stappen: ["stap4"], groot: "Ik volg het geld van de klant tot bij de overheid", kan: ["Ik bereken hoeveel btw een onderneming doorstort", "Ik leg uit wie de btw betaalt in een bedrijfskolom"] },
+    { les: 2, nr: "4", stappen: ["stap4"], groot: "Ik volg het geld van de klant tot bij de overheid", kan: ["Ik bereken hoeveel btw een onderneming aan de overheid betaalt", "Ik leg uit wie de btw betaalt in een bedrijfskolom"] },
     { les: 2, nr: "5", stappen: ["stap5"], groot: "Ik bewijs voor wie btw een kost is", kan: ["Ik leg met bedragen uit voor wie btw een kost is, en voor wie niet"] },
   ];
   /* De regels op "Mijn ticket": de grote zin met de details eronder. Stap 6 heeft geen eigen doel, maar wel een regel (geenDoel): die telt niet mee bij "Nog ... doelen te gaan". */
@@ -260,5 +252,5 @@
     week: { sleutelhanger: 1210, betaald: 1000, ontvangen: 2500, factuur: [5000, 1050, 6050] },
   };
 
-  return { contexten, skateboard, skateverhaal, routes, btwformule, plannen, woorden, woordVanaf, partijen, pad, quizniveaus, uitlegniveaus, doelen, ticket, tarieven, samen };
+  return { contexten, skateboard, skateverhaal, routes, btwformule, plannen, woorden, woordVanaf, partijen, pad, quizniveaus, doelen, ticket, tarieven, samen };
 });

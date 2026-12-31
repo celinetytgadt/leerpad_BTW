@@ -36,7 +36,7 @@ const App = {
   teken(focus) {
     Stem.stop();
     const [soort, a, b] = location.hash.replace(/^#\/?/, "").split("/");
-    App.hulpUit = App.wijzerUit = false;
+    App.hulpUit = App.wijzerUit = false; App.bijWijzer = null;
     const m = App.hoofd; m.className = "";
     const o = soort === "o" && deel(a);
     if (!S().context && !(o && o.id === "start") && soort !== "pad" && soort !== "overzicht" && soort !== "") return App.ga("");
@@ -59,7 +59,7 @@ const App = {
     const bezig = Werk.heeftWerk();
     leeg(App.hoofd, h("h1", {}, "Leerpad btw"),
       kaart({ klas: "welkom" }, tekening("start"), h("div", { class: "gedicht" }, GEDICHT.map((s) => h("p", {}, s.flatMap((r, i) => (i ? [h("br"), r] : [r])))), h("p", { class: "belofte" }, "In dit leerpad volg je het geld van een aankoop. Zo ontdek je wie de btw echt betaalt."))),
-      kaart({ klas: "gekozen" }, p("In dit pad zit een extra filmpje. Daarvoor heb je je LeerID nodig. Heb je die niet? Dan mis je niets.")),
+      kaart({ klas: "gekozen" }, h("p", {}, "In dit pad zit een filmpje op het ", h("a", naarBuiten(FILMPJE), "Archief van Onderwijs", nieuwTabblad()), ". Lukt inloggen niet? Contacteer dan het secretariaat.")),
       h("div", { class: "knoppen" }, maakKnop("knop", () => (bezig ? App.verder() : App.naar("start")), bezig ? "Ga verder" : "Begin"), bezig && maakKnop("knop tweede", () => App.ga("pad"), "Bekijk het pad"), maakKnop("knop tweede", App.kiesBestand, "Open mijn werk")));
   },
 
@@ -88,10 +88,10 @@ const App = {
     const s = lijstje[i];
     /* Zonder hulp: het stappenplan is dicht, en de tariefwijzer ook, tenzij de vraag net gaat over opzoeken (s.wijzer). */
     const tekenHulp = () => { App.hulpUit = !!s.zonderHulp && !S().klaar[eig.id]; App.wijzerUit = (App.hulpUit || !!s.wijzerStreng) && !s.wijzer?.(); App.balk(); };
-    tekenHulp();
+    tekenHulp(); App.bijWijzer = s.bijWijzer;
     const kop = h("div", { class: "voortgang klein" }), bollen = h("ol", { class: "stappen", "aria-label": "Schermen van dit onderdeel" }), melding = h("p", { class: "melding", role: "status" });
     const tekenKop = () => { const nu = o.schermen(), n = nu.length, j = nu.findIndex((x) => x.id === s.id), min = Math.max(1, Math.round((o.min * (n - j)) / n));
-      leeg(kop, h("span", {}, vet(s.kop || s.soort), ` · nog ongeveer ${min} min`), o.snel && !S().klaar[o.id] && !S().check[o.snel]?.hist.length && s.id !== "check" && maakKnop("tekstknop", () => App.naar(o.id, "snel"), "Ken je deze stap al? Test het meteen"));
+      leeg(kop, h("span", {}, vet(s.soort), ` · nog ongeveer ${min} min`), o.snel && !S().klaar[o.id] && !S().check[o.snel]?.hist.length && s.id !== "check" && maakKnop("tekstknop", () => App.naar(o.id, "snel"), "Ken je deze stap al? Test het meteen"));
       leeg(bollen, nu.map((x, k) => h("li", {}, h("button", { type: "button", title: x.titel, "aria-label": `Scherm ${k + 1}: ${x.titel}`, disabled: !magNaar(k), "aria-current": k === j ? "step" : null, onclick: () => App.naar(o.id, x.id) }, k + 1)))); bollen.hidden = n < 2; };
     if (!snel) tekenKop();
     const inhoud = h("div", {}, !snel && i === 0 && App.doelballon(o), s.maak(snel));
@@ -121,7 +121,7 @@ const App = {
     /* Bij de routekeuze gaat de leerling verder met de startknop van een route. */
     const tekenKnoppen = () => { const ok = af() && !bezig(); verder.hidden = !ok || !!s.kiestRoute; help.hidden = ok || vrij; };
     inhoud.addEventListener("voortgang", () => { if (!snel) tekenKop(); tekenHulp(); melding.textContent = ""; tekenKnoppen(); });
-    inhoud.addEventListener("input", () => setTimeout(tekenKnoppen));
+    inhoud.addEventListener("input", () => setTimeout(() => { tekenHulp(); tekenKnoppen(); }));
     /* Na een deel zonder eigen slotscherm: zeg dat er een nieuw deel begint, want de bolletjes starten opnieuw bij 1. */
     const vorig = ONDERDELEN[ONDERDELEN.indexOf(o) - 1], begin = !snel && i === 0 && !S().klaar[o.id], nieuwDeel = begin && vorig?.les === o.les && !opTicket(vorig.id).length;
     /* "Als je iets niet weet" staat enkel bij de voorspelling. */
@@ -270,7 +270,7 @@ const App = {
   document.getElementById("versie").textContent = VERSIE;
   const klik = (id, doe) => document.getElementById(id).addEventListener("click", doe);
   klik("k-bewaar", App.download); klik("k-open", App.kiesBestand);
-  klik("k-woorden", App.woordenlijst); klik("k-plan", App.stappenplan); klik("k-wijzer", App.tariefwijzer); klik("k-dicteer", App.dicteren);
+  klik("k-woorden", App.woordenlijst); klik("k-plan", App.stappenplan); klik("k-wijzer", () => { App.bijWijzer?.(); App.tariefwijzer(); }); klik("k-dicteer", App.dicteren);
   /* De menu's Hulp en Meer sluiten na een keuze, een klik ernaast of Escape. */
   const menus = [...document.querySelectorAll("details.menu")], dicht = (m) => { m.open = false; };
   document.addEventListener("click", (e) => menus.forEach((m) => { if (!m.contains(e.target) || e.target.closest(".menulijst")) dicht(m); }));

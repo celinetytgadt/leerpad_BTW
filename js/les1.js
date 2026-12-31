@@ -13,14 +13,16 @@ const eigenVoorbeeld = (id, titel, vraag) => kaart({ titel }, open({ id, q: vraa
 
 /* Stapcheck van 2a en 2b samen. Vraag 2 is pas juist als het tarief én de prijs kloppen. Is enkel vraag 3 fout, dan leest de leerling "Wat is btw?" opnieuw. */
 const checkStap2 = () => schermCheck("stap2b", () => [
-  { k: "tarieven", versies: [0, 1, 2].map(() => ({ vraag: "Som de vier btw-tarieven op.", velden: VIER_TARIEVEN, uitwerking: () => p("De vier btw-tarieven zijn **0%, 6%, 12% en 21%**.") })) },
+  { k: "tarieven", versies: [0, 1, 2].map(() => ({ vraag: "Som de vier btw-tarieven op.", noot: "Is deze vraag ingevuld? Dan kun je onder Hulp de tariefwijzer openen voor de volgende vraag. Daarna verander je deze vraag niet meer.", velden: VIER_TARIEVEN, uitwerking: () => p("De vier btw-tarieven zijn **0%, 6%, 12% en 21%**.") })) },
   { k: "prijs", versies: G.check2.map((x) => ({ vraag: x.vraag, tip: (v) => Reken.fouten.tariefprijs(Reken.leesBedrag(v.t) / 100, Reken.leesBedrag(v.i), x),
     velden: [{ k: "t", label: "Tarief", eenheid: "%", kort: true, antw: x.tarief * 100 }, { k: "i", label: "Je betaalt", kort: true, antw: inclVan(x.prijs, x.tarief) }],
     opmaak: (e) => h("div", { class: "schema" }, h("div", {}, h("span", { class: "links" }, "Tarief ="), e.t), h("div", {}, h("span", { class: "links" }, "Je betaalt"), e.i)),
     uitwerking: () => [p(`Btw-tarief = **${x.tarief}%**`), schema(mk.btw("", x.prijs, x.tarief).oplossing)] })) },
   { k: "indirect", versies: G.indirect2.map((x) => ({ q: x.vraag, velden: [{ k: "b", soort: "keuze", label: x.vraag, opties: x.opties, antw: x.juist, onder: x.opties.length > 2 }], uitwerking: () => p("Btw betaal je via de winkel, dus indirect. De personenbelasting betaal je rechtstreeks aan de overheid, dus direct.") })) }],
   (beurt) => beurt.tarieven?.uit !== "fout" && beurt.prijs?.uit !== "fout" ? ["stap2a", "btw", true] : beurt.tarieven?.uit === "fout" || (beurt.prijs?.uit === "fout" && Reken.leesBedrag(beurt.prijs.v.t) !== G.check2[S().check.stap2b.versie].tarief * 100) ? ["stap2a", "tarieven"] : ["stap2b", "oefenen"],
-  { wijzer: () => S().check.stap2b?.juist.tarieven !== undefined || !!S().check.stap2b?.beurt.tarieven });
+  /* De tariefwijzer verklapt vraag 1. Ze gaat pas open als vraag 1 ingevuld is, en zet die vraag dan vast. */
+  { wijzer: () => { const c = S().check.stap2b; return !!c && (c.juist.tarieven !== undefined || !!c.beurt.tarieven || Veld.geldig(VIER_TARIEVEN[0], c.klad.tarieven?.v)); },
+    bijWijzer: () => { const c = S().check.stap2b; if (KIJK || !c || c.uit || c.vast || !c.klad.tarieven) return; c.vast = ["tarieven"]; Werk.bewaar(); App.teken(); } });
 
 /* Stap 2a: de leerling kiest de geschreven uitleg of het filmpje. De tabel met de tarieven staat er altijd onder. */
 const UITLEGKEUZE = "stap2a.vorm";
@@ -94,7 +96,7 @@ function factuurStukken() {
 const LES1 = [
   { id: "stap1", schermen: () => [
     denkScherm("stap1.denk", () => ({ q: C().denk1, opties: [["waarde", C().denkwaarde], ["btw", "Omdat er btw op zit"], ["zomaar", "Omdat een onderneming zomaar elke prijs vraagt"]], juist: "waarde", na: "Klanten betalen meer als een onderneming iets toevoegt. Hoe dat heet, lees je op het volgende scherm." })),
-    { id: "uitleg", soort: "Lees", titel: "Uitleg", klaar: altijd, maak: () => kaart({ titel: "Waarom betaal je meer?", klas: "uitleg" }, p("De onderneming doet iets waardoor het product meer waard wordt voor jou. " + C().doet), p("Die extra waarde heet de **toegevoegde waarde**."),
+    { id: "uitleg", soort: "Uitleg", titel: "Uitleg", klaar: altijd, maak: () => kaart({ titel: "Waarom betaal je meer?", klas: "uitleg" }, p("De onderneming doet iets waardoor het product meer waard wordt voor jou. " + C().doet), p("Die extra waarde heet de **toegevoegde waarde**."),
       h("h2", {}, "Zo bereken je dat"), p("**Toegevoegde waarde = verkoopprijs − aankoopprijs**"), waardeSom(C().stap1, C().som), h("p", { class: "klein tussenkop" }, `Dit is een vereenvoudigd voorbeeld. We doen alsof ${C().alsof}.`)) },
     schermStart("stap1", G.start1.vraag, [{ k: "w", label: "Toegevoegde waarde", kleur: "groen", antw: G.start1.verkoop - G.start1.aankoop }], `toegevoegde waarde = verkoopprijs − aankoopprijs = ${euro(G.start1.verkoop)} − ${euro(G.start1.aankoop)} = ${euro(G.start1.verkoop - G.start1.aankoop)}`),
     schermOefenen("stap1", () => { const r = R("stap1"), x = C().stap1, n = G.naaister1, o = G.omgekeerd1; return [
@@ -112,13 +114,13 @@ const LES1 = [
 
   { id: "stap2a", schermen: () => [
     denkScherm("stap2a.denk", { q: "Je koopt een brood en een smartphone. Wat heeft het laagste btw-tarief, denk je?", opties: [["brood", "Het brood"], ["smartphone", "De smartphone"], ["gelijk", "Allebei hetzelfde"]], juist: "brood", na: "Het brood. Wat je echt nodig hebt (= basisbehoefte), zoals brood, krijgt vaak een laag tarief." }),
-    { id: "btw", soort: "Lees", titel: "Wat is btw?", als: "Klaar als je de uitleg of het filmpje hebt gekozen.", klaar: () => !!S().antw[UITLEGKEUZE]?.v, maak: uitlegOfFilmpje },
-    { id: "tarieven", soort: "Oefen", titel: "Vul de mandjes", als: "Klaar als elk product juist ligt.", klaar: () => oefAf("stap2a.mand"), maak: () => [achtereen({ maak: () => kaart({ titel: "Vul de mandjes" }, oefening({ ...opzoekOefening("stap2a.mand", G.mandjes2), bijFout: null }), tariefwijzer()), klaar: () => oefAf("stap2a.mand") },
+    { id: "btw", soort: "Uitleg", titel: "Wat is btw?", als: "Klaar als je de uitleg of het filmpje hebt gekozen.", klaar: () => !!S().antw[UITLEGKEUZE]?.v, maak: uitlegOfFilmpje },
+    { id: "tarieven", soort: "Oefen", titel: "Vul de mandjes", als: "Klaar als elk product juist ligt.", klaar: () => oefAf("stap2a.mand"), maak: () => [tariefwijzer(), achtereen({ maak: () => kaart({ titel: "Vul de mandjes" }, oefening({ ...opzoekOefening("stap2a.mand", G.mandjes2), bijFout: null })), klaar: () => oefAf("stap2a.mand") },
       () => kaart({ titel: "Wat valt je op?", klas: "uitleg" }, p("Het tarief hangt af van wat je koopt. Zelfs hetzelfde eten kan een ander tarief krijgen: ter plaatse eten of meenemen maakt een verschil.")))] }] },
 
   { id: "stap2b", schermen: () => [
     denkScherm("stap2b.denk", { intro: "Een winkel wil € 50 ontvangen voor een rugzak, zonder btw. Het tarief is 21%.", q: "Hoeveel betaal jij aan de kassa?", opties: [["minder", "Minder dan € 50"], ["precies", "Precies € 50"], ["meer", "Meer dan € 50"]], juist: "meer", na: "Meer. De btw komt boven op de prijs." }),
-    { id: "uitleg", soort: "Lees", titel: "Uitleg", klaar: altijd, maak: () => { const { prijs, tarief: t } = G.uitleg2, b = btwVan(prijs, t); return [kaart({ klas: "uitleg", titel: "De btw komt boven op de prijs" },
+    { id: "uitleg", soort: "Uitleg", titel: "Uitleg", klaar: altijd, maak: () => { const { prijs, tarief: t } = G.uitleg2, b = btwVan(prijs, t); return [kaart({ klas: "uitleg", titel: "De btw komt boven op de prijs" },
       p(`Een concertticket kost ${euro(prijs)} excl. ${t}% btw.`), blokken(prijs, b, true), schema([`Btw-bedrag = ${euro(prijs)} * ${Reken.getal(t)} = **${euro(b)}**`, `Prijs incl. btw = ${euro(prijs)} + ${euro(b)} = **${euro(prijs + b)}**`]),
       p("**Excl.** = exclusief, zonder btw.\n**Incl.** = inclusief, met btw."), p(`Het bedrag waarop je de btw berekent, heet de **[[maatstaf van heffing]]**. Hier is dat ${euro(prijs)}, de prijs excl. btw.`), p("De prijzen in stap 1 waren zonder btw.", "klein")),
       kaart({ titel: "Wat doet het tarief met de prijs?" }, tariefVergelijker(), p("Dezelfde prijs voor de winkel, maar jij betaalt als klant niet evenveel."))]; } },
@@ -137,7 +139,7 @@ const LES1 = [
   { id: "stap3a", schermen: () => { const a = G.actie3; return [
     denkScherm("stap3a.denk", { intro: "Een winkel heeft een actie: **“Vandaag betalen wij je 21% btw!”**\nJe koopt iets van € 121 incl. btw. Je betaalt dus enkel de prijs zonder btw.", q: "Krijg je dan 21% korting?", opties: [["ja", "Ja, precies 21%"], ["minder", "Nee, minder dan 21%"], ["meer", "Nee, meer dan 21%"]], juist: "minder",
       na: "Minder. Je betaalt € 100 in plaats van € 121. Dat is maar **17,4%** korting." }, "Een winkelactie"),
-    { id: "uitleg", soort: "Lees", titel: "Uitleg", klaar: altijd, maak: () => { const { prijs, tarief: t } = G.uitleg2, incl = inclVan(prijs, t); return kaart({ titel: "Waarom niet gewoon 21% eraf?", klas: "uitleg" }, p(`21% van € 121 is ${euro(btwVan(a.incl, a.tarief))}. Dat is te veel. De 21% werd berekend op de prijs **zonder** btw: € 100.\nDe prijs met btw is dus 121%. Daarom deel je door 1,21.`),
+    { id: "uitleg", soort: "Uitleg", titel: "Uitleg", klaar: altijd, maak: () => { const { prijs, tarief: t } = G.uitleg2, incl = inclVan(prijs, t); return kaart({ titel: "Waarom niet gewoon 21% eraf?", klas: "uitleg" }, p(`21% van € 121 is ${euro(btwVan(a.incl, a.tarief))}. Dat is te veel. De 21% werd berekend op de prijs **zonder** btw: € 100.\nDe prijs met btw is dus 121%. Daarom deel je door 1,21.`),
       h("h2", {}, rijk(`Een concertticket kost ${euro(incl)} incl. ${t}% btw`)), blokken(prijs, incl - prijs), p(`De prijs incl. btw is ${100 + t}%. Daarom deel je door ${Reken.getal(100 + t)}.`), formule([["Prijs excl. btw", `${euro(incl)} / ${Reken.getal(100 + t)} = **${euro(prijs)}**`], ["Btw-bedrag", `${euro(incl)} − ${euro(prijs)} = **${euro(incl - prijs)}**`]])); } },
     schermStart("stap3a", G.start3.vraag, [{ k: "e", label: "Prijs excl. btw", kleur: "groen", antw: exclVan(G.start3.totaal, G.start3.tarief) }], "prijs excl. btw = prijs incl. btw / (1 + btw-tarief) = € 31,80 / 1,06 = € 30", "stap2b"),
     schermStapel("stap3a", () => { const r = R("stap3a"), t = C().tarief, x = C().stap3, id = productNaam(), z = G.zwembril3; return [
@@ -152,7 +154,7 @@ const LES1 = [
 
   { id: "stap3b", schermen: () => [
     denkScherm("stap3b.denk", { intro: "Koop jij iets, dan krijg je een kasticket. Koopt een winkel iets aan, dan krijgt die een ander document: de factuur.", q: "Welke bedragen verwacht je daarop?", opties: [["een", "Enkel de prijs met btw"], ["twee", "Enkel de prijs zonder btw"], ["drie", "De prijs zonder btw, de btw en de prijs met btw"]], juist: "drie", na: "Alle drie. Zo ziet de winkel precies hoeveel btw er betaald is." }),
-    { id: "uitleg", soort: "Lees", titel: "Uitleg", klaar: altijd, maak: () => [kaart({ titel: "Wat staat er op een factuur?", klas: "uitleg" }, p("Koopt een onderneming iets van een andere onderneming? Dan krijgt de koper een **[[factuur]]**. Daarop staat precies hoeveel btw de koper betaalt."), factuurMetUitleg(G.skatefactuur),
+    { id: "uitleg", soort: "Uitleg", titel: "Uitleg", klaar: altijd, maak: () => [kaart({ titel: "Wat staat er op een factuur?", klas: "uitleg" }, p("Koopt een onderneming iets van een andere onderneming? Dan krijgt de koper een **[[factuur]]**. Daarop staat precies hoeveel btw de koper betaalt."), factuurMetUitleg(G.skatefactuur),
       p("De **[[maatstaf van heffing]]** ken je al uit stap 2: het bedrag waarop de btw berekend wordt.")),
       kaart({ titel: "Zo controleer je een factuur", klas: "uitleg" }, lijst(Inhoud.plannen[4].stappen, "ol"), p(Inhoud.plannen[4].slot))] },
     schermStapel("stap3b", factuurStukken),

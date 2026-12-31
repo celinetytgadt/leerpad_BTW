@@ -34,7 +34,7 @@ const bedrijfskolomUitleg = () => {
   const gsm = matchMedia("(max-width: 40rem)").matches; // daar staan de vakjes onder elkaar
   return [kaart({ titel: "Van onderneming tot klant", klas: "uitleg" }, p("Een product gaat meestal door meerdere handen. De ene onderneming verkoopt aan de volgende. Elke onderneming voegt er waarde aan toe."), p("Alle ondernemingen na elkaar vormen de **[[bedrijfskolom]]**. Eén onderneming daarin is een **[[schakel]]**. Op het einde staat de klant.")),
     kaart({}, kolomSchema(), p(`Het product gaat naar ${gsm ? "beneden" : "rechts"}, het geld naar ${gsm ? "boven" : "links"}. Elke onderneming betaalt een stuk btw aan de overheid.`)),
-    kaart({ titel: "Hoeveel btw gaat er naar de overheid?", klas: "uitleg" }, p("Een onderneming ontvangt btw van wie bij haar koopt. Ze betaalde zelf ook btw bij haar aankoop. Enkel het verschil betaalt ze aan de overheid. Dat heet **[[doorstorten]]**."), p("**Doorstorten = ontvangen btw − betaalde btw**"), p("Een voorbeeld: een winkel ontvangt € 30 btw en betaalde zelf € 12 btw. De winkel stort € 30 − € 12 = € 18 door."))];
+    kaart({ titel: "Hoeveel btw gaat er naar de overheid?", klas: "uitleg" }, p("Een onderneming ontvangt btw van wie bij haar koopt. Ze betaalde zelf ook btw bij haar aankoop. Enkel het verschil betaalt ze aan de overheid."), p("**Te betalen btw aan de overheid = ontvangen btw − betaalde btw**"), p("Een voorbeeld: een winkel ontvangt € 30 btw en betaalde zelf € 12 btw. De winkel betaalt € 30 − € 12 = € 18 aan de overheid."))];
 };
 
 const JUIST4 = { terug: "nee", zelfde: "jij" }, wieKlaar = (x) => () => S().antw["stap4." + x]?.v === JUIST4[x];
@@ -43,7 +43,7 @@ function wieScherm() {
   return achtereen({ klaar: () => wieKlaar("terug")() && wieKlaar("zelfde")(), maak: () => kaart({ titel: "Na de zes betalingen" }, kassaBord(sk, 6), achtereen(
     { klaar: wieKlaar("terug"), maak: () => keuze({ id: "stap4.terug", q: `En jij? Krijg jij de ${euro(door)} btw terug?`, opties: [["ja", "Ja, alles"], ["deel", "Ja, een deel"], ["nee", "Nee, niets"]], juist: JUIST4.terug, fout: "Een onderneming trekt de btw af die ze zelf betaalde. Ben jij een onderneming?", onder: true }) },
     () => keuze({ id: "stap4.zelfde", q: `De overheid krijgt ${euro(door)}. Waar zie je dat bedrag nog?`, opties: [["jij", "Het is de btw die jij betaalde aan de winkel"], ["winkel", "Het is wat de winkel verdient"], ["prijs", "Het is de prijs zonder btw"]], juist: JUIST4.zelfde, fout: "Kijk terug naar wat jij betaalde.", onder: true }))) },
-  () => kaart({ titel: "Wie betaalt de btw echt?", klas: "uitleg" }, p("Elke onderneming stort een stukje door. De [[consument]] betaalt het volledige bedrag en krijgt niets terug. De consument is de [[drager van de btw]]."),
+  () => kaart({ titel: "Wie betaalt de btw echt?", klas: "uitleg" }, p("Elke onderneming betaalt een stukje aan de overheid. De [[consument]] betaalt het volledige bedrag en krijgt niets terug. De consument is de [[drager van de btw]]."),
     p(`Kijk naar het geld. Jij betaalde de ${euro(door)} btw aan de winkel, niet aan de overheid. De ondernemingen betaalden die btw daarna in stukken aan de overheid: ${rijen.map((r) => euro(r.door)).join(" + ")} = ${euro(door)}.`), p("Daarom is btw een **[[indirecte belasting]]**.")));
 }
 
@@ -81,8 +81,8 @@ const checkStap4 = () => {
         opmaak: (e) => h("div", {}, inTabel("betaling", i), e.nr, h("div", { class: "velden" }, e.b), e.want),
         na: () => h("div", { class: "feedback" }, p(`**Een voorbeeld:** Dit klopte niet, want ${i === 2 ? "de onderneming kocht zelf niets aan, dus alle btw die ze ontving gaat naar de overheid." : "de onderneming betaalde alle ontvangen btw aan de overheid, en vergat de btw af te trekken die ze zelf al betaalde."}`), p("Vergelijk met jouw zin.")),
         uitwerking: () => schema([`Betaling ${fout.betaling} = ${euro(r.vBtw)} − ${euro(r.aBtw)} = **${euro(r.door)}**`]) }; }) },
-    { k: "echt", versies: [0, 1, 2].map((i) => () => ({ q: "Wie betaalde de btw echt?", velden: [{ k: "wie", soort: "keuze", label: "Wie betaalde de btw echt?", opties: ["Elke onderneming een stuk", "De klant", "De overheid"], antw: "De klant" }],
-      opmaak: (e) => h("div", {}, inTabel("echt", i), e.wie), uitwerking: () => p(`**De klant** betaalde de ${euro(Reken.keten(testContext(i).keten).door)} btw en krijgt niets terug. De ondernemingen stortten die btw in stukken door.`) })) }],
+    { k: "echt", versies: [0, 1, 2].map((i) => () => ({ q: "Wie draagt de btw?", velden: [{ k: "wie", soort: "keuze", label: "Wie draagt de btw?", opties: ["Elke onderneming een stuk", "De klant", "De overheid"], antw: "De klant" }],
+      opmaak: (e) => h("div", {}, inTabel("echt", i), e.wie), uitwerking: () => p(`**De klant** draagt de btw: die betaalde ${euro(Reken.keten(testContext(i).keten).door)} btw en krijgt niets terug. De ondernemingen betaalden die btw in stukken aan de overheid.`) })) }],
     () => ["stap4", "skate"], { na: denkvraagNaTest,
       slotBeeld: (i) => h("div", { class: "checkvraag" }, h("h3", {}, "De kassa’s na de zes betalingen"), p("Iedereen startte met € 200."), kassaBord(testContext(i).keten, 6)) });
 };
@@ -92,8 +92,8 @@ const denkvraagNaTest = () => h("div", { "data-mag": "" }, kaart({}, h("details"
     open({ id: "stap4.extra." + id, q: c.extra5.vraag, model: c.extra5.model, rijen: 2, optioneel: true })); }))));
 
 const STAP4 = { id: "stap4", schermen: () => [
-  denkScherm("stap4.denk", { intro: "Je betaalt € 121 voor een skateboard: € 100 voor het skateboard en € 21 btw. De winkel betaalde zelf ook btw bij de aankoop.", q: "Stort de winkel die € 21 helemaal door aan de overheid, denk je?", opties: [["alles", "Ja, de volledige € 21"], ["deel", "Nee, maar een deel"], ["niets", "Nee, de winkel houdt de € 21"]], juist: "deel", na: "Een deel. De winkel trekt de btw af die de winkel zelf al betaalde." }),
-  { id: "uitleg", soort: "Lees", titel: "Uitleg", klaar: altijd, maak: bedrijfskolomUitleg },
+  denkScherm("stap4.denk", { intro: "Je betaalt € 121 voor een skateboard: € 100 voor het skateboard en € 21 btw. De winkel betaalde zelf ook btw bij de aankoop.", q: "Betaalt de winkel die € 21 helemaal aan de overheid, denk je?", opties: [["alles", "Ja, de volledige € 21"], ["deel", "Nee, maar een deel"], ["niets", "Nee, de winkel houdt de € 21"]], juist: "deel", na: "Een deel. De winkel trekt de btw af die de winkel zelf al betaalde." }),
+  { id: "uitleg", soort: "Uitleg", titel: "Uitleg", klaar: altijd, maak: bedrijfskolomUitleg },
   { id: "skate", soort: "Oefen", titel: "Het skateboard", als: "Klaar als je de zes betalingen deed.", klaar: () => KIJK || stapperKlaar(skateStappen()), maak: skateScherm },
   { id: "wie", soort: "Denk", titel: "Wie betaalt echt?", als: "Klaar als je de twee vragen juist hebt.", klaar: () => wieKlaar("terug")() && wieKlaar("zelfde")(), maak: wieScherm },
   checkStap4()] };
@@ -101,7 +101,7 @@ const STAP4 = { id: "stap4", schermen: () => [
 const voorspelde = () => S().antw.voorspel?.t || "...";
 const kostTip = "Tel wat er aan btw binnenkwam en wat eruit ging, ook naar de overheid. Wat blijft er over?";
 
-/* Scherm 1: de voorspelling, en daarna de kassa van de skateboardwinkel. */
+/* Scherm 1: de voorspelling. Scherm 2: de kassa van de skateboardwinkel. */
 const voorspellingKaart = () => {
   const uit = h("div", {}), toon = () => leeg(uit, (KIJK || gekozen("stap5.blijf")()) && mascotte(p("We kijken het na in de kassa van de skateboardwinkel.")));
   const kz = kaart({ titel: "Je voorspelling" }, p(`Is btw een kost voor de onderneming? Bij de start koos je: **${voorspelde()}**`), keuze({ id: "stap5.blijf", q: "Blijf je daarbij?", opties: [["ja", "Ja, ik blijf erbij"], ["nee", "Nee, ik verander van idee"]] }), uit);
@@ -113,7 +113,7 @@ function winkelStappen() {
   return [
     keuzeStap({ id: "stap5.winkel.stop", boven: () => h("div", {}, p(`De winkel start met ${euro(20000)} in de kassa. Na de aankoop en de verkoop van het skateboard zit er ${euro(voor)} in de kassa.`), kassaBord(sk, 5, 4)), q: "Is al dit geld van de winkel?", opties: [["ja", "Ja"], ["nee", "Nee"]], juist: "nee", fout: "Welke betaling moet er nog gebeuren?",
       onder: () => tweeVakken("de winkel", euro(voor - r.door), euro(r.door), `ontvangen ${euro(r.vBtw)} − zelf al betaald ${euro(r.aBtw)}`) }),
-    vraagStap({ id: "stap5.winkel.extra", titel: `De winkel stort ${euro(r.door)} door. Hoeveel heeft de winkel nu meer dan bij de start?`, algemeen: `Vergelijk het bedrag bovenaan in de kassa met de start: ${euro(20000)}.`,
+    vraagStap({ id: "stap5.winkel.extra", titel: `De winkel betaalt ${euro(r.door)} aan de overheid. Hoeveel heeft de winkel nu meer dan bij de start?`, algemeen: `Vergelijk het bedrag bovenaan in de kassa met de start: ${euro(20000)}.`,
       velden: [{ k: "x", label: "Extra bij de winkel", antw: r.waarde }], oplossing: [`Winkel: ${euro(20000 + r.waarde)} − ${euro(20000)} = **${euro(r.waarde)}**`], opmaak: (e) => h("div", {}, kassaBord(sk, 6), h("div", { class: "velden" }, e.x)) }),
     keuzeStap({ id: "stap5.winkel.waarde", boven: () => kassaBord(sk, 6), q: `Wat is die ${euro(r.waarde)}?`, opties: [["btw", "De btw die de winkel ontving"], ["waarde", "De toegevoegde waarde van de winkel"], ["prijs", "De verkoopprijs van de winkel"]], juist: "waarde", fout: "Denk terug aan stap 1. Trek de aankoopprijs af van de verkoopprijs, allebei excl. btw.",
       onder: () => [p("Verkoopprijs − aankoopprijs, allebei excl. btw:"), p(`${euro(r.vExcl)} − ${euro(r.aExcl)} = **${euro(r.waarde)}**`)] }),
@@ -121,7 +121,7 @@ function winkelStappen() {
   ];
 }
 
-/* Scherm 2: links de portemonnee, rechts de kassa. De leerling vult enkel de laatste rij in. */
+/* Scherm 3: links de portemonnee, rechts de kassa. De leerling vult enkel de laatste rij in. */
 const naastOefening = () => {
   const r = Reken.keten(Inhoud.skateboard).laatste, rijen = [["Btw betaald", r.vBtw, r.aBtw], ["Btw ontvangen", 0, r.vBtw], ["Btw naar de overheid", 0, r.door]];
   return { id: "stap5.naast", vraag: "Vul de laatste rij in.", q: "Zoveel kostte de btw: jij en de winkel", algemeen: kostTip,
@@ -137,36 +137,25 @@ const naastUitleg = () => {
     h("div", { "data-mag": "" }, kaart({}, open({ id: "stap5.zonder", q: "Wat zou er extra in de kassa zitten als er geen btw bestond?", rijen: 2, optioneel: true, model: "Precies hetzelfde bedrag, bij dezelfde prijzen exclusief btw." })))];
 };
 
-/* Scherm 3: niet verplicht, tenzij versie B van de test fout was. */
+/* Scherm 4: een oefening met het eigen nieuws. Na een foute versie B komt die leeg terug. */
 const NIEUWS5 = "stap5/nieuws";
-const moetOefenen = () => [S().check.stap5?.her, S().check.stap5?.daarna].includes(NIEUWS5);
 const nieuwsOefening = () => {
   const c = C(), r = Reken.keten(c.keten).laatste, wie = c.onderneming;
   return { id: "stap5.nieuws." + productNaam(), vraag: `${hoofd(wie)} betaalde ${euro(r.aBtw)} btw en ontving ${euro(r.vBtw)} btw.`,
-    velden: [{ k: "door", label: `1. Hoeveel btw stort ${wie} door?`, antw: r.door, fout: (w) => Reken.fouten.doorstorten(w, { ontvangen: r.vBtw, betaald: r.aBtw, wie }) || "Ontvangen btw − betaalde btw." }, { k: "kost", label: `2. Hoeveel kostte de btw ${wie}?`, antw: 0, fout: () => kostTip }, { k: "klant", label: `3. Hoeveel kostte de btw ${c.klant}?`, antw: r.vBtw, fout: () => `Hoeveel btw betaalde ${c.klant}? Kwam daar iets van terug?` }], plan: 5,
+    velden: [{ k: "door", label: `1. Hoeveel btw betaalt ${wie} aan de overheid?`, antw: r.door, fout: (w) => Reken.fouten.doorstorten(w, { ontvangen: r.vBtw, betaald: r.aBtw, wie }) || "Ontvangen btw − betaalde btw." }, { k: "kost", label: `2. Hoeveel kostte de btw ${wie}?`, antw: 0, fout: () => kostTip }, { k: "klant", label: `3. Hoeveel kostte de btw ${c.klant}?`, antw: r.vBtw, fout: () => `Hoeveel btw betaalde ${c.klant}? Kwam daar iets van terug?` }], plan: 5,
     oplossing: [`Naar de overheid: ${euro(r.vBtw)} − ${euro(r.aBtw)} = **${euro(r.door)}**`, `${hoofd(wie)}: ${euro(r.vBtw)} − ${euro(r.aBtw)} − ${euro(r.door)} = **${euro(0)}**`, `${hoofd(c.klant)} betaalde **${euro(r.vBtw)}** en kreeg niets terug.`], opmaak: (e) => h("div", { class: "velden onder" }, e.door, e.kost, e.klant) };
 };
-function nieuwsScherm() {
-  const el = h("div", {}), k = "stap5.oefen", moet = moetOefenen(), id = nieuwsOefening().id;
-  const kies = (v) => { S().antw[k] = { v, stil: true }; Werk.bewaar(); if (v === "nee") return App.naar("stap5", "check"); teken(); el.querySelector("input")?.focus(); meld(el); };
-  const teken = () => { const ja = KIJK || moet || S().antw[k]?.v === "ja" || oefAf(id);
-    leeg(el, moet ? p("Maak eerst deze oefening. Daarna krijg je een nieuwe vraag in de test.") : !oefAf(id) && kaart({ titel: "Wil je nog een oefening met jouw nieuws?", klas: "nogeen" }, h("div", { class: "knoppen" }, (!ja || KIJK) && maakKnop("knop", () => kies("ja"), "Ja, ik oefen nog"), maakKnop("knop tweede", () => kies("nee"), "Nee, naar de test"))),
-      ja && kaart({ titel: C().ketenTitel }, oefening(nieuwsOefening()))); };
-  el.addEventListener("voortgang", () => { if (oefAf(id)) el.querySelector(".nogeen")?.remove(); });
-  teken();
-  return el;
-}
 
-/* Scherm 4: de bedragen, leg het uit aan iemand, de inschaling. */
+/* Scherm 5: de bedragen, en leg het uit aan iemand. */
 const check5Delen = () => [{ k: "bedragen", perVeld: true, versies: G.check5.map(({ een, wie, betaald, ontvangen }) => () => {
   const stand = S().check.stap5, al = (k) => !KIJK && !!stand?.goed?.bedragen?.includes(k), door = ontvangen - betaald;
-  const alle = [{ k: "door", label: `Hoeveel stort ${wie} door?`, antw: door, fout: (w) => Reken.fouten.doorstorten(w, { ontvangen, betaald, wie }) }, { k: "kost", label: `Hoeveel kostte de btw ${wie}?`, antw: 0, fout: () => kostTip }, { k: "klant", label: "Hoeveel btw betaalden de klanten?", antw: ontvangen }];
+  const alle = [{ k: "door", label: `Hoeveel btw betaalt ${wie} aan de overheid?`, antw: door, fout: (w) => Reken.fouten.doorstorten(w, { ontvangen, betaald, wie }) }, { k: "kost", label: `Hoeveel kostte de btw ${wie}?`, antw: 0, fout: () => kostTip }, { k: "klant", label: "Hoeveel btw betaalden de klanten?", antw: ontvangen }];
   const som = { door: `${euro(ontvangen)} − ${euro(betaald)}`, kost: `${euro(ontvangen)} − ${euro(betaald)} − ${euro(door)}`, klant: `btw die ${wie} ontving` }, velden = alle.filter((f) => !al(f.k));
   return { q: `${een}: btw betaald ${euro(betaald)}, btw ontvangen ${euro(ontvangen)}`, vraag: `${een} betaalde ${euro(betaald)} btw en ontving ${euro(ontvangen)} btw.`, velden,
     opmaak: (e) => h("div", { class: "velden onder" }, alle.map((f) => e[f.k] || h("div", { class: "vast" }, h("strong", {}, f.label), " ", euro(f.antw), merkje(true)))),
     uitwerking: () => schema(velden.map((f) => `${f.label} ${som[f.k]} = **${euro(f.antw)}**`)) }; }) }];
 
-const FOUTEN_AI = ["Btw is geen kost voor de winkel.", "De winkel mag de betaalde btw aftrekken.", "De ontvangen btw is geen opbrengst, want ze moet worden doorgestort. Dus verdient de winkel er niets aan."];
+const FOUTEN_AI = ["Btw is geen kost voor de winkel.", "De winkel mag de betaalde btw aftrekken.", "De ontvangen btw is geen opbrengst, want ze moet naar de overheid. Dus verdient de winkel er niets aan."];
 const voorbereid = (k) => (k === "ai" ? openKlaar("stap5.chat", true)() && gekozen("stap5.fout")() : k === "uitleg" && gekozen("stap5.vorm")() && openKlaar("stap5.uitleg", true)());
 const legUitAf = () => voorbereid(S().antw["stap5.kies"]?.v) && gekozen("stap5.uitgelegd")();
 const AANVUL = "Ontbreekt er iets in jouw antwoord? Vul het hierboven aan.";
@@ -198,22 +187,14 @@ function legUitDeel() {
   const toon = () => { const k = S().antw["stap5.kies"]?.v; leeg(doos, KIJK ? [een("ai"), een("uitleg")] : k && een(k)); };
   const kies = keuze({ id: "stap5.kies", q: "Kies één opdracht:", opties: [["ai", "Verbeter de AI"], ["uitleg", "Leg het zelf uit"]], onder: true });
   kies.addEventListener("voortgang", toon); toon();
-  return h("div", {}, kaart({ titel: "Leg het uit aan iemand" }, p("**Zo ziet je uitleg eruit:**"), lijst(Inhoud.uitlegniveaus.map(([n, t]) => `**${n}:** ${t}`)), kies), doos);
-}
-const inschalingAf = () => gekozen("stap5.niveau")() && !!antwoord("stap5.nodig");
-function inschaling() {
-  const doos = h("div", {}), toon = () => { const k = S().antw["stap5.niveau"]?.v; if (!k && !KIJK) return leeg(doos);
-    const vraag = (top) => { const q = top ? "Wat ging er goed, en hoe weet je dat?" : "Wat heb je nodig voor het volgende niveau?"; if (S().antw["stap5.nodig"]) S().antw["stap5.nodig"].q = q; return open({ id: "stap5.nodig", q, rijen: 2 }); };
-    leeg(doos, KIJK ? [vraag(false), p("Bij Competent:"), vraag(true)] : vraag(k === "Competent")); };
-  const kies = keuze({ id: "stap5.niveau", q: "Welk niveau past bij jouw uitleg?", opties: Inhoud.uitlegniveaus.map(([n]) => [n, n]), onder: true });
-  kies.addEventListener("voortgang", toon); toon();
-  return kaart({ titel: "Waar sta je?" }, kies, doos);
+  return h("div", {}, kaart({ titel: "Leg het uit aan iemand" }, kies), doos);
 }
 
 const STAP5 = { id: "stap5", schermen: () => [
-  { id: "denk", soort: "Denk", titel: "De kassa van de winkel", als: "Klaar als je gekozen hebt en de vier vragen beantwoord zijn.", klaar: () => gekozen("stap5.blijf")() && stapperKlaar(winkelStappen()), maak: () => achtereen({ maak: voorspellingKaart, klaar: gekozen("stap5.blijf") }, () => stapper("stap5.winkel", winkelStappen())) },
-  { id: "uitleg", soort: "Lees", titel: "Kassa en portemonnee", als: "Klaar als de laatste rij juist is.", klaar: () => oefAf("stap5.naast"), maak: () => achtereen({ maak: () => kaart({ titel: "Kassa en portemonnee naast elkaar" }, oefening(naastOefening())), klaar: () => oefAf("stap5.naast") }, naastUitleg) },
-  { id: "nieuws", soort: "Oefen", titel: "Jouw nieuws", als: "Klaar als de oefening af is.", klaar: () => oefAf(nieuwsOefening().id) || (!moetOefenen() && (S().antw["stap5.oefen"]?.v === "nee" || !!S().check.stap5)), maak: nieuwsScherm },
+  { id: "denk", soort: "Denk", titel: "Je voorspelling", als: "Klaar als je gekozen hebt.", klaar: gekozen("stap5.blijf"), maak: voorspellingKaart },
+  { id: "kassa", soort: "Oefen", titel: "De kassa van de winkel", als: "Klaar als de vier vragen beantwoord zijn.", klaar: () => stapperKlaar(winkelStappen()), maak: () => stapper("stap5.winkel", winkelStappen()) },
+  { id: "uitleg", soort: "Uitleg", titel: "Kassa en portemonnee", als: "Klaar als de laatste rij juist is.", klaar: () => oefAf("stap5.naast"), maak: () => achtereen({ maak: () => kaart({ titel: "Kassa en portemonnee naast elkaar" }, oefening(naastOefening())), klaar: () => oefAf("stap5.naast") }, naastUitleg) },
+  { id: "nieuws", soort: "Oefen", titel: "Jouw nieuws", als: "Klaar als de oefening af is.", klaar: () => oefAf(nieuwsOefening().id), maak: () => kaart({ titel: C().ketenTitel }, oefening(nieuwsOefening())) },
   schermCheck("stap5", check5Delen, () => ["stap5", "uitleg", { wis: ["stap5.nieuws." + productNaam()], daarna: NIEUWS5 }],
-    { als: "Klaar als de drie delen af zijn: de bedragen, je uitleg en je niveau.", bijAf: () => legUitAf() && inschalingAf(), na: [{ maak: legUitDeel, klaar: legUitAf }, inschaling] })] };
+    { als: "Klaar als de twee delen af zijn: de bedragen en je uitleg.", bijAf: legUitAf, na: legUitDeel })] };
 const LES2 = [STAP4, STAP5];
