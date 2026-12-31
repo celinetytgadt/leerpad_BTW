@@ -26,7 +26,7 @@
       extra5: { vraag: "Het hotel voegt de meeste waarde toe, maar stort de minste btw door. Hoe komt dat?", model: "Het hotel betaalde 21% btw op de aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
       vraag21: "Waarom staat er 21% op de factuur van de linnenverhuurder, terwijl de klant van het hotel een ander tarief betaalt?",
       waarom21: "Het tarief hangt af van wat er verkocht wordt. Hier is dat de huur van linnen, geen overnachting.",
-      onderneming: "het hotel",
+      onderneming: "het hotel", klant: "de hotelgast",
       model6: (b) => [`Het hotel betaalt ${b.betaald} btw bij de aankoop. Die mag het aftrekken. Van zijn klanten ontvangt het ${b.ontvangen} btw. Daarvan stort het ${b.door} door. Er blijft geen btw over in de kassa, dus btw is voor het hotel geen kost en ook geen opbrengst.`,
         `Jij betaalt ${b.ontvangen} btw en kunt niets aftrekken, want je verkoopt de overnachting niet door. Voor jou is btw wel een kost.`],
       opdrachtA: { van: 6, naar: 12, nu: 10600, straks: 11200, zelfdeExcl: 9464, was: 10000, noot: "vóór 1 maart 2026" },
@@ -48,7 +48,7 @@
       extra5: { vraag: "De festivalorganisator voegt de meeste waarde toe, maar stort de minste btw door. Hoe komt dat?", model: "De festivalorganisator betaalde 21% btw op de aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
       vraag21: "Waarom staat er 21% op de factuur van de verhuurder van geluidsinstallaties, terwijl de klant van het festival een ander tarief betaalt?",
       waarom21: "Het tarief hangt af van wat er verkocht wordt. Hier is dat de huur van een geluidsinstallatie, geen ticket.",
-      onderneming: "de festivalorganisator",
+      onderneming: "de festivalorganisator", klant: "de festivalganger",
       model6: (b) => [`De festivalorganisator betaalt ${b.betaald} btw bij de aankoop. Die mag ze aftrekken. Van haar klanten ontvangt ze ${b.ontvangen} btw. Daarvan stort ze ${b.door} door. Er blijft geen btw over in de kassa, dus btw is voor haar geen kost en ook geen opbrengst.`,
         `Jij betaalt ${b.ontvangen} btw en kunt niets aftrekken, want je verkoopt het ticket niet door. Voor jou is btw wel een kost.`],
       opdrachtA: { van: 6, naar: 12, echt: [{ incl: 13400, tarief: 6, excl: 12642 }, { incl: 14200, tarief: 12, excl: 12679 }] },
@@ -70,7 +70,7 @@
       extra5: { vraag: "Elke schakel stort hier precies 21% van de eigen toegevoegde waarde door. Hoe komt dat?", model: "Elke schakel koopt en verkoopt aan hetzelfde tarief, 21%. Zijn de tarieven verschillend, dan klopt dat niet meer per schakel." },
       vraag21: "Op de factuur van de groothandel staat 21%. Jij betaalt ook 21% als je de game koopt. Is dat toeval?",
       waarom21: "Nee. Het tarief hangt af van wat er verkocht wordt. Hier is dat twee keer een game.",
-      onderneming: "de gamewinkel",
+      onderneming: "de gamewinkel", klant: "de gamer",
       model6: (b) => [`De gamewinkel betaalt ${b.betaald} btw bij de aankoop. Die mag de winkel aftrekken. Van de klanten ontvangt de winkel ${b.ontvangen} btw. Daarvan stort de winkel ${b.door} door. Er blijft geen btw over in de kassa, dus btw is voor de gamewinkel geen kost en ook geen opbrengst.`,
         `Jij betaalt ${b.ontvangen} btw en kunt niets aftrekken, want je verkoopt de game niet door. Voor jou is btw wel een kost.`],
       opdrachtA: { van: 21, naar: 22, nu: 7260, straks: 7320, zelfdeExcl: 5951, was: 6000, noot: "de prijs van nu" },
@@ -129,6 +129,13 @@
     ["Starter", "vraag 1 tot 6", "je kent de tarieven, berekent btw, leest een factuur en weet voor wie btw een kost is."],
   ];
 
+  /* Stap 5: hoe goed is je uitleg? */
+  const uitlegniveaus = [
+    ["Competent", "Zoals In ontwikkeling, en je bewijst het met bedragen uit je nieuws, legt uit waarom het niet voor iedereen hetzelfde is, en kunt een extra vraag beantwoorden."],
+    ["In ontwikkeling", "Je zegt juist voor wie btw een kost is, en legt uit wat er gebeurt met de btw die de onderneming betaalt én met de btw die de onderneming ontvangt."],
+    ["Starter", "Je zegt juist voor wie btw een kost is, en voor wie niet."],
+  ];
+
   /* Alle onderdelen, in volgorde. Pas de minuten enkel hier aan. nr = het nummer op het scherm, plan = het stappenplan onder Hulp,
      snel = de stap waar de check van "Ken je deze stap al?" bij hoort. */
   const pad = [
@@ -174,7 +181,7 @@
   };
 
   /* Deze woorden verklappen wie de btw echt betaalt. Ze staan pas in de woordenlijst vanaf de stap, of het scherm van die stap, waar ze aan bod komen. */
-  const woordVanaf = { "aftrekken": "stap4", "drager van de btw": "stap4/wie", "doorgeefluik": "stap5" };
+  const woordVanaf = { "aftrekken": "stap4", "drager van de btw": "stap4/wie", "doorgeefluik": "stap5/uitleg" };
 
   const tarieven = [
     [0, "Enkele uitzonderingen", "Kranten en nieuwsweekbladen"],
@@ -251,5 +258,5 @@
     week: { sleutelhanger: 1210, betaald: 1000, ontvangen: 2500, factuur: [5000, 1050, 6050] },
   };
 
-  return { contexten, skateboard, skateverhaal, routes, btwformule, plannen, woorden, woordVanaf, partijen, pad, quizniveaus, doelen, ticket, tarieven, samen };
+  return { contexten, skateboard, skateverhaal, routes, btwformule, plannen, woorden, woordVanaf, partijen, pad, quizniveaus, uitlegniveaus, doelen, ticket, tarieven, samen };
 });

@@ -74,6 +74,7 @@ const App = {
     leeg(App.hoofd, h("h1", {}, "Jouw pad"), p("Een onderdeel gaat open als het vorige klaar is. Teruggaan kan altijd. De minuten zijn een richtlijn."),
       nu && h("div", { class: "knoppen verder" }, maakKnop("knop", App.verder, `Ga verder met ${naamVan(nu)}`)),
       (S().klaar.quiz || KIJK) && kaart({ titel: "Alles is klaar", klas: "gekozen" }, p("Knap gedaan! Bewaar je werk nu een laatste keer en stuur het door in Classroom."), lijst(["Klik op **Bewaar mijn werk**.", "Open de opdracht in Google Classroom.", "Voeg het bestand **leerpad-btw.json** toe en lever het in."], "ol"), maakKnop("knop", () => App.download(), "Bewaar mijn werk")),
+      nogUitleggen(),
       h("div", { class: "padvak" }, h("div", {}, [1, 2].map((l) => h("details", { class: "les", open: KIJK || l === (nu ? Math.min(nu.les, LESSEN) : LESSEN) }, h("summary", { class: "leskop" }, h("h2", {}, "Les " + l), h("span", {}, `${lesKlaar(l) ? "Klaar · " : ""}${ONDERDELEN.reduce((t, o) => t + (o.les === l ? o.min : 0), 0)} min`)), eerstHerhalen(l), h("ul", { class: "padlijst" }, ONDERDELEN.filter((o) => o.les === l).map(kaartje))))), KIJK ? h("div", {}, [1, 2].map((l) => mijnTicket(null, l))) : mijnTicket()),
       (S().klaar.quiz || KIJK) && h("section", { class: "kaart" }, h("h2", {}, "Een week later"), h("ul", { class: "padlijst" }, kaartje(deel("week")))));
   },
@@ -102,6 +103,7 @@ const App = {
       if (snel) { if (!KIJK) S().klaar[o.id] = S().klaar[eig.id] = true; Werk.bewaar(); return App.ga("klaar/" + eig.id); }
       /* Net opnieuw geoefend na een foute check: meteen terug naar de check, met een nieuwe vraag. */
       const terug = Object.entries(S().check).find(([, x]) => x.her === `${o.id}/${s.id}`);
+      if (terug?.[1].daarna) { terug[1].her = terug[1].daarna; delete terug[1].daarna; Werk.bewaar(); return App.ga("o/" + terug[1].her); }
       if (terug) { delete terug[1].her; if (!KIJK && terug[0] !== o.id) S().klaar[o.id] = true; Werk.bewaar(); return App.naar(terug[0], "check"); }
       const nu = o.schermen(), j = nu.findIndex((x) => x.id === s.id); // opnieuw opgevraagd: keuzes op dit scherm kunnen de lijst wijzigen
       if (j < nu.length - 1) return App.naar(o.id, nu[j + 1].id);

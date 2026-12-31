@@ -56,20 +56,15 @@ const starters = (tekst) => h("details", { class: "starter" }, h("summary", {}, 
 /* ---------- Open vraag ---------- */
 const antwoord = (id) => S().antw[id]?.v?.trim() || "";
 const openKlaar = (id, metModel) => () => !!antwoord(id) && (!metModel || !!S().antw[id].gezien);
-const WEETNIET = "Ik weet het nog niet";
-/* optioneel: mag leeg blijven. weetniet: de leerling kan zeggen dat die het nog niet weet. extraKnop: komt daar in dezelfde opmaak naast. */
-function open({ id, q, hulp, model, modelKnop = "Vergelijk met de uitleg", rijen, toonVraag = true, criteria, optioneel, weetniet = true, extraKnop }) {
+/* optioneel: mag leeg blijven. extraKnop: komt onder het tekstvak. */
+function open({ id, q, hulp, model, modelKnop = "Vergelijk met de uitleg", rijen, toonVraag = true, criteria, optioneel, extraKnop }) {
   const vid = uniek("open"), st = () => (S().antw[id] ||= { v: "", q: plat(q) });
   const ta = h("textarea", { id: vid, rows: rijen || 3, value: S().antw[id]?.v || "" });
   const uit = h("div", {}), melding = h("p", { class: "melding", role: "status" });
-  const weet = h("button", { type: "button", class: "tekstknop weetniet geenlees", hidden: !!antwoord(id), onclick: () => {
-    ta.value = WEETNIET; st().v = WEETNIET; weet.hidden = true; melding.textContent = "";
-    if (model) { st().gezien = true; toon(); uit.firstChild.focus(); }
-    meld(el);
-  } }, WEETNIET), weetrij = h("div", { class: "weetrij" }, weetniet && weet, extraKnop);
+  const weetrij = extraKnop && h("div", { class: "weetrij" }, extraKnop);
   const el = h("div", { class: "vraagblok", "data-mag": optioneel ? "" : null }, h("label", { for: vid, class: toonVraag ? "" : "vh" }, h("strong", {}, rijk(plat(q)))), tekstvak(ta), hulp && starters(hulp));
   const toon = () => { leeg(uit, h("div", { class: "feedback", tabindex: "-1" }, [model].flat().map((m) => (typeof m === "string" ? p(m) : m)))); el.querySelector(".vergelijk").hidden = true; };
-  ta.addEventListener("input", () => { st().v = ta.value; Werk.bewaar(); weet.hidden = !!ta.value.trim(); if (ta.value.trim()) melding.textContent = ""; });
+  ta.addEventListener("input", () => { st().v = ta.value; Werk.bewaar(); if (ta.value.trim()) melding.textContent = ""; });
   ta.addEventListener("change", () => meld(el));
   if (model) {
     const knop = maakKnop("knop tweede vergelijk", () => {
@@ -78,7 +73,7 @@ function open({ id, q, hulp, model, modelKnop = "Vergelijk met de uitleg", rijen
     }, modelKnop);
     el.append(h("div", { class: "knoppen" }, knop, weetrij), melding, uit);
     if (S().antw[id]?.gezien || KIJK) toon();
-  } else el.append(weetrij, melding);
+  } else el.append(weetrij || "", melding);
   if (criteria) el.append(vinkjes(id, criteria));
   return el;
 }
@@ -430,8 +425,9 @@ function stapcheck(id, delen, herhaal, snel, slotBeeld) {
       : c.versie === 0 ? [vragen.length > 1 && p("Wat juist was, blijft bewaard."), h("div", { class: "knoppen" }, maakKnop("knop", () => ga(() => volgendeVersie(id)), "Probeer opnieuw met een nieuwe vraag"))]
       : c.versie === 1 ? [p("Oefen dit eerst nog eens. Daarna krijg je een nieuwe vraag."), h("div", { class: "knoppen" }, maakKnop("knop", () => {
         const [doel, scherm, enkelLezen] = herhaal(c.beurt);
+        for (const k of enkelLezen?.wis || []) delete S().oef[k];
         if (!enkelLezen) { wisOefeningen(doel); if (!S().klaar[id]) delete S().klaar[doel]; }
-        volgendeVersie(id); S().check[id].her = `${doel}/${scherm}`; Werk.bewaar(); App.naar(doel, scherm);
+        volgendeVersie(id); Object.assign(S().check[id], { her: `${doel}/${scherm}`, ...(enkelLezen?.daarna && { daarna: enkelLezen.daarna }) }); Werk.bewaar(); App.naar(doel, scherm);
       }, "Oefen opnieuw"))]
       : S().klaar[id] ? h("div", { class: "knoppen" }, maakKnop("knop tweede", () => ga(() => volgendeVersie(id, 0)), "Doe de test opnieuw"))
       : p("**Spreek de expert aan. Je mag ondertussen verder werken.**");

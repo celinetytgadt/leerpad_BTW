@@ -9,7 +9,7 @@ const eersteVoorbeeld = () => [kaart({ titel: "Kies een onderneming die je zelf 
 /* Een eigen voorbeeld bij Test jezelf: zonder starter en zonder overleg. Klaar als er tekst staat en de drie vinkjes aangeduid zijn. */
 const VINKZIN = "Pas je voorbeeld aan tot je de drie vinkjes kunt zetten.";
 const voorbeeldAf = (id) => !!antwoord(id) && (S().antw[id + ".vink"]?.v || "").split(",").filter(Boolean).length === CRITERIA.length;
-const eigenVoorbeeld = (id, titel, vraag) => kaart({ titel }, open({ id, q: vraag, weetniet: false, criteria: CRITERIA }));
+const eigenVoorbeeld = (id, titel, vraag) => kaart({ titel }, open({ id, q: vraag, criteria: CRITERIA }));
 
 /* Stapcheck van 2a en 2b samen. Vraag 2 is pas juist als het tarief én de prijs kloppen. Is enkel vraag 3 fout, dan leest de leerling "Wat is btw?" opnieuw. */
 const checkStap2 = () => schermCheck("stap2b", () => [
