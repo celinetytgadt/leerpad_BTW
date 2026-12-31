@@ -24,9 +24,9 @@ li { margin-bottom: .3rem; }
 .mini { font-size: .8rem; line-height: 1.45; }
 .kasticket { display: block; width: 100%; max-width: 21rem; height: auto; border: 1px solid var(--rand); border-radius: 10px; margin-bottom: 1rem; }
 .andereroutes { margin-top: 1.4rem; border-top: 1px solid var(--rand); padding-top: 1rem; }
-.routeoptie { display: flex; justify-content: space-between; align-items: center; gap: .5rem 1rem; border: 1px solid var(--rand); border-radius: 8px; padding: .6rem .8rem; margin-bottom: .6rem; }
-.routeoptie p { margin: 0; }
-.routeoptie .knop { flex: none; }
+.routeoptie { display: block; width: 100%; text-align: left; padding: .7rem 1rem; margin-bottom: .6rem; }
+.routeoptie > * { display: block; }
+.routeoptie > span { font-weight: 400; }
 .vergelijkveld { margin-bottom: .8rem; }
 .film img { display: block; width: 100%; max-width: 46rem; height: auto; border-radius: 10px; margin-bottom: .8rem; }
 .tekening { display: block; width: 100%; height: auto; }
@@ -237,6 +237,16 @@ input[type=range] { width: 100%; max-width: 30rem; accent-color: var(--blauw); d
 .gok label { font-weight: 600; }
 .belofte { font-weight: 700; margin-top: 1rem !important; }
 
+.grotezin { font-size: 1.3rem; font-weight: 700; line-height: 1.35; }
+.ticket li .grotezin, .ticket li:has(.details) strong { font-size: 1.1rem; font-weight: 700; }
+.details { font-size: .92rem; padding-left: 1.2rem; margin: 0; }
+.ticket .details { list-style: disc; margin: .3rem 0 0; }
+.ticket .details li { display: list-item; border: 0; padding: 0; }
+.herhalen { font-style: normal; font-weight: 700; text-decoration: underline; text-decoration-style: dotted; text-underline-offset: .2em; }
+.checkvraag + .checkvraag { border-top: 2px solid var(--rand); margin-top: 1.4rem; padding-top: 1.2rem; }
+.checkvraag + .knoppen, .checkvraag + p { margin-top: 1.2rem; }
+.leerlingantwoord { margin-bottom: .7rem; white-space: pre-wrap; }
+
 /* Geld in vakken */
 .tweevak { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; margin: .8rem 0 1rem; }
 .tweevak .vak > * { display: block; }
@@ -307,7 +317,7 @@ td.b { background: var(--licht-blauw); }
 .vak.w { background: #fff; }
 :is(.strook, .factuur, .tweevak) .vak { border-width: 3px; }
 :is(.strook, .factuur, .tweevak) .vak.r { border-style: dotted; }
-:is(.strook, .factuur) .vak:not(.g, .r) { border: 6px double var(--blauw); }
+:is(.strook, .factuur) .vak:not(.g, .r, .w) { border: 6px double var(--blauw); }
 figure { margin: 0 0 1rem; }
 figcaption { font-weight: 700; margin-bottom: .5rem; font-size: 1.1rem; }
 .strook { display: grid; grid-template-columns: 1.15fr auto 1.15fr auto 1.15fr; align-items: stretch; margin-bottom: .6rem; }
@@ -324,8 +334,15 @@ figcaption { font-weight: 700; margin-bottom: .5rem; font-size: 1.1rem; }
 .factuur .hoofd strong { font-size: 1.35rem; }
 .factuur .wie { text-align: right; font-size: .95rem; }
 .factuur .lijn { display: flex; justify-content: space-between; border-bottom: 2px solid var(--rand); padding-bottom: .5rem; margin-bottom: .6rem; }
-.factuur .rij { display: grid; grid-template-columns: 1fr 14.5rem; gap: .7rem; align-items: center; margin-bottom: .5rem; }
+.factuur .rij { display: grid; grid-template-columns: 1fr; gap: .7rem; align-items: center; margin-bottom: .5rem; }
+.factuur .rij:has(> .naast) { grid-template-columns: 1fr 14.5rem; }
 .factuur .vak { display: flex; justify-content: space-between; align-items: center; text-align: left; gap: .5rem; }
+.factuur .vak.w { border: 1px solid var(--lijn); }
+.factuur .hoofd span, .partijen > div > * { display: block; }
+.factuur .hoofd span, .partijen { font-size: .95rem; }
+.partijen { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+.factuur s { font-weight: 700; }
+.factuur .foutknop { display: block; }
 .factuur .naast { font-weight: 700; }
 .factuur .naast small { font-weight: 400; display: block; }
 .doel { border: 2px dashed var(--blauw); border-radius: 8px; min-height: 2.9rem; padding: .3rem; background: #fff; display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; width: 100%; cursor: pointer; font-size: .92rem; }
@@ -381,7 +398,6 @@ dialog.los { position: fixed; inset: auto 1rem 1rem auto; margin: 0; z-index: 20
 @media (max-width: 40rem) {
   .kaart { padding: 1.25rem 1.1rem; }
   .leesknop { top: .9rem; right: .7rem; }
-  .routeoptie { flex-direction: column; align-items: flex-start; }
   .gok { grid-template-columns: 1fr; }
   .mascotte { gap: .9rem; }
   .mascotte > .tekening { width: 4.2rem; }
@@ -399,7 +415,7 @@ dialog.los { position: fixed; inset: auto 1rem 1rem auto; margin: 0; z-index: 20
   .formule tr { margin-bottom: .6rem; }
   .formule :is(th, td) { padding: 0; }
   .formule td:empty { display: none; }
-  .factuur .rij { grid-template-columns: 1fr; }
+  .factuur .rij:has(> .naast) { grid-template-columns: 1fr; }
   .kostschema, .welkom { grid-template-columns: 1fr; }
   h1 { font-size: 1.4rem; }
   .balk .logo img { height: 40px; }

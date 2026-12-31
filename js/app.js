@@ -7,10 +7,11 @@ const LESSEN = 2;
 const HOOFDPAD = ONDERDELEN.filter((o) => o.les <= LESSEN);
 /* Mijn ticket: elke les een nieuw ticket, met de doelen die de leerling in die les al haalde. nieuw = de stap van daarnet. Onderaan staat enkel hoeveel er nog komen in deze les. */
 const opTicket = (id) => Inhoud.ticket.filter((r) => r.stap === id);
+const nogTeHerhalen = () => h("em", { class: "herhalen" }, "nog te herhalen");
 const mijnTicket = (nieuw) => {
   const les = nieuw ? deel(nieuw).les : Math.min(App.volgendDeel()?.les || LESSEN, LESSEN), alle = Inhoud.ticket.filter((r) => r.les === les), af = alle.filter((r) => S().klaar[r.stap]), rest = alle.length - af.length;
   return h("section", { class: "ticket", "aria-label": "Mijn ticket" }, h("h2", {}, `Mijn ticket les ${les}`),
-    af.length ? h("ul", {}, af.map((r) => h("li", { class: r.stap === nieuw ? "nieuweregel" : "" }, h("span", {}, "Stap " + deel(r.stap).nr), h("strong", {}, r.tekst)))) : h("p", {}, "Nog leeg. Na elke stap komen je doelen erbij."),
+    af.length ? h("ul", {}, af.map((r) => h("li", { class: r.stap === nieuw ? "nieuweregel" : "" }, h("span", {}, "Stap " + r.nr), h("div", {}, h("strong", {}, r.tekst), r.details && h("ul", { class: "details" }, r.details.map((t) => h("li", {}, t))), S().nog[r.stap] && nogTeHerhalen())))) : h("p", {}, "Nog leeg. Na elke stap komen je doelen erbij."),
     h("p", { class: "ticketvoet" }, rest ? `Nog ${rest} ${rest === 1 ? "doel" : "doelen"} te gaan in les ${les}` : `Alle doelen van les ${les} staan erop!${les === LESSEN ? " Bedankt en tot ziens!" : ""}`));
 };
 const lesKlaar = (les) => ONDERDELEN.filter((o) => o.les === les).every((o) => S().klaar[o.id]);
@@ -23,7 +24,7 @@ const GEDICHT = [
   ["Fouten zijn gratis, proef er gerust van.", "Straks ben jij het die een factuur lezen kan!"],
 ];
 const App = {
-  hoofd: null, hulpUit: false,
+  hoofd: null, hulpUit: false, wijzerUit: false,
   open: (o) => KIJK || S().klaar[o.id] || (o.id === "week" ? !!S().klaar.quiz : HOOFDPAD.slice(0, HOOFDPAD.indexOf(o)).every((x) => S().klaar[x.id])),
   ga(pad) { if (location.hash === "#/" + pad) App.teken(); else location.hash = "#/" + pad; },
   naar(id, scherm) { App.ga(`o/${id}` + (scherm == null ? "" : "/" + (typeof scherm === "number" ? deel(id).schermen()[scherm].id : scherm))); },
@@ -33,7 +34,7 @@ const App = {
   teken(focus) {
     Stem.stop();
     const [soort, a, b] = location.hash.replace(/^#\/?/, "").split("/");
-    App.hulpUit = false;
+    App.hulpUit = App.wijzerUit = false;
     const m = App.hoofd; m.className = "";
     const o = soort === "o" && deel(a);
     if (!S().context && !(o && o.id === "start") && soort !== "pad" && soort !== "overzicht" && soort !== "") return App.ga("");
@@ -66,7 +67,7 @@ const App = {
     const nu = App.volgendDeel(), kaartje = (o) => {
       const s = App.stand(o);
       return h("li", {}, h("button", { type: "button", class: "padknop" + (o === nu && s !== "dicht" ? " nu" : ""), disabled: s === "dicht", onclick: () => App.naar(o.id) },
-        h("span", {}, o.nr && h("b", {}, o.nr + " "), o.titel), h("span", {}, `${o.min} min`), h("span", { class: "stand" }, s === "klaar" ? icoon("juist") : s === "dicht" ? icoon("slot") : "", { klaar: "Klaar", bezig: "Bezig", "nog niet": "Nog niet begonnen", dicht: "Nog niet open" }[s])));
+        h("span", {}, o.nr && h("b", {}, o.nr + " "), o.titel), h("span", {}, `${o.min} min`), h("span", { class: "stand" }, s === "klaar" && Object.values(S().nog).includes(o.id) ? icoon("vraag") : s === "klaar" ? icoon("juist") : s === "dicht" ? icoon("slot") : "", { klaar: "Klaar", bezig: "Bezig", "nog niet": "Nog niet begonnen", dicht: "Nog niet open" }[s], s === "klaar" && Object.values(S().nog).includes(o.id) && [" · ", nogTeHerhalen()])));
     };
     leeg(App.hoofd, h("h1", {}, "Jouw pad"), p("Een onderdeel gaat open als het vorige klaar is. Teruggaan kan altijd. De minuten zijn een richtlijn."),
       nu && h("div", { class: "knoppen verder" }, maakKnop("knop", App.verder, `Ga verder met ${naamVan(nu)}`)),
@@ -76,23 +77,30 @@ const App = {
   },
 
   onderdeel(o, schermId) {
-    const snel = !!o.snel && schermId === "snel", lijstje = o.schermen(), vrij = KIJK || !!S().klaar[o.id], magNaar = (j) => vrij || o.schermen().slice(0, j).every((s) => s.klaar());
+    const c = S().check[o.snel], snel = !!o.snel && schermId === "snel" && !S().klaar[o.snel] && (!c?.hist.length || !!c.snel), eig = snel ? deel(o.snel) : o, lijstje = eig.schermen(), vrij = KIJK || !!S().klaar[o.id], magNaar = (j) => vrij || o.schermen().slice(0, j).every((s) => s.klaar());
     let i = snel ? lijstje.length - 1 : lijstje.findIndex((s) => s.id === schermId);
     if (i < 0) i = Math.min(S().scherm[o.id] || 0, lijstje.length - 1);
     if (!snel) { while (i > 0 && !magNaar(i)) i--; S().scherm[o.id] = i; }
     S().plek = o.id; Werk.bewaar();
-    const s = lijstje[i]; App.hulpUit = !!s.zonderHulp && !S().klaar[o.id];
+    const s = lijstje[i];
+    /* Zonder hulp: het stappenplan is dicht, en de tariefwijzer ook, tenzij de vraag net gaat over opzoeken (s.wijzer). */
+    const tekenHulp = () => { App.hulpUit = !!s.zonderHulp && !S().klaar[eig.id]; App.wijzerUit = App.hulpUit && !s.wijzer?.(); App.balk(); };
+    tekenHulp();
     const kop = h("div", { class: "voortgang klein" }), bollen = h("ol", { class: "stappen", "aria-label": "Schermen van dit onderdeel" }), melding = h("p", { class: "melding", role: "status" });
     const tekenKop = () => { const nu = o.schermen(), n = nu.length, j = nu.findIndex((x) => x.id === s.id), min = Math.max(1, Math.round((o.min * (n - j)) / n));
-      leeg(kop, h("span", {}, vet(s.kop || s.soort), ` · nog ongeveer ${min} min`), o.snel && !S().klaar[o.id] && s.id !== "check" && maakKnop("tekstknop", () => App.naar(o.id, "snel"), "Ken je deze stap al? Test het meteen"));
+      leeg(kop, h("span", {}, vet(s.kop || s.soort), ` · nog ongeveer ${min} min`), o.snel && !S().klaar[o.id] && !S().check[o.snel]?.hist.length && s.id !== "check" && maakKnop("tekstknop", () => App.naar(o.id, "snel"), "Ken je deze stap al? Test het meteen"));
       leeg(bollen, nu.map((x, k) => h("li", {}, h("button", { type: "button", title: x.titel, "aria-label": `Scherm ${k + 1}: ${x.titel}`, disabled: !magNaar(k), "aria-current": k === j ? "step" : null, onclick: () => App.naar(o.id, x.id) }, k + 1)))); bollen.hidden = n < 2; };
     if (!snel) tekenKop();
     const inhoud = h("div", {}, !snel && i === 0 && App.doelballon(o), s.maak(snel));
     /* Volgende verschijnt pas als het scherm klaar is. Tot dan toont de andere knop wat er nog ontbreekt. */
-    const af = () => vrij || o.schermen().find((x) => x.id === s.id).klaar();
+    const af = () => vrij || eig.schermen().find((x) => x.id === s.id).klaar();
     /* Oefening per oefening: zolang "Volgende oefening" er staat, is er geen tweede knop "Volgende". */
     const bezig = () => [...inhoud.querySelectorAll("[data-bezig]")].some((x) => !x.closest("[data-mag]") && (!vrij || x.querySelector(".wissel .knop:not([hidden])")));
     const volgende = () => {
+      if (snel) { if (!KIJK) S().klaar[o.id] = S().klaar[eig.id] = true; Werk.bewaar(); return App.ga("klaar/" + eig.id); }
+      /* Net opnieuw geoefend na een foute check: meteen terug naar de check, met een nieuwe vraag. */
+      const terug = Object.entries(S().check).find(([, x]) => x.her === `${o.id}/${s.id}`);
+      if (terug) { delete terug[1].her; if (!KIJK && terug[0] !== o.id) S().klaar[o.id] = true; Werk.bewaar(); return App.naar(terug[0], "check"); }
       const nu = o.schermen(), j = nu.findIndex((x) => x.id === s.id); // opnieuw opgevraagd: keuzes op dit scherm kunnen de lijst wijzigen
       if (j < nu.length - 1) return App.naar(o.id, nu[j + 1].id);
       if (!KIJK) S().klaar[o.id] = true;
@@ -105,28 +113,28 @@ const App = {
       const knop = [".knop:not(.tweede)", ".knop"].map((k) => [...inhoud.querySelectorAll(k)].find((x) => !x.disabled && x.checkVisibility() && !x.closest("[data-mag], details:not([open])"))).find(Boolean);
       melding.textContent = knop ? `Klik nog op “${knop.textContent}”. ${zin}` : zin; knop?.focus();
     };
-    const verder = maakKnop("knop", volgende, "Volgende"), help = maakKnop("tekstknop", wat, "Wat moet ik nog doen?");
+    const verder = maakKnop("knop", volgende, (!snel && i === lijstje.length - 1 && s.volgende) || "Volgende"), help = maakKnop("tekstknop", wat, "Wat moet ik nog doen?");
     /* Bij de routekeuze gaat de leerling verder met de startknop van een route. */
     const tekenKnoppen = () => { const ok = af() && !bezig(); verder.hidden = !ok || !!s.kiestRoute; help.hidden = ok || vrij; };
-    inhoud.addEventListener("voortgang", () => { if (snel) { if (S().klaar[o.id]) App.teken(".feedback"); return; } tekenKop(); melding.textContent = ""; tekenKnoppen(); });
+    inhoud.addEventListener("voortgang", () => { if (!snel) tekenKop(); tekenHulp(); melding.textContent = ""; tekenKnoppen(); });
     inhoud.addEventListener("input", () => setTimeout(tekenKnoppen));
     /* Na een deel zonder eigen slotscherm: zeg dat er een nieuw deel begint, want de bolletjes starten opnieuw bij 1. */
     const vorig = ONDERDELEN[ONDERDELEN.indexOf(o) - 1], begin = !snel && i === 0 && !S().klaar[o.id], nieuwDeel = begin && vorig?.les === o.les && !opTicket(vorig.id).length;
-    /* "Als je iets niet weet" staat enkel bij vragen die vóór de uitleg komen: het nieuws, de voorspelling en de denkvraag van een stap. */
-    const troost = ["nieuws", "voorspel", "denk"].includes(s.id) && inhoud.querySelector(".weetniet, input[value=weetniet]");
+    /* "Als je iets niet weet" staat enkel bij de voorspelling. */
+    const troost = s.id === "voorspel";
     leeg(App.hoofd, nieuwDeel && h("p", { class: "nieuwdeelmelding" }, icoon("juist"), h("span", {}, `“${naamVan(vorig)}” is klaar. `, vet("Nu begint een nieuw deel."))),
-      h("div", { class: "boven" }, h("h1", {}, naamVan(o)), !snel && bollen), !snel && kop, begin && o === eersteVan(o.les) && eerstHerhalen(o.les), App.hulpUit && h("p", { class: "klein" }, "Hier werk je even zonder hulp."), inhoud, troost && h("p", { class: "klein" }, "Als je iets niet weet, is dat oké. Je leert het hier in dit pad!"), melding,
-      snel && !S().klaar[o.id] ? h("div", { class: "navigatie" }, maakKnop("tekstknop", () => App.naar(o.id, lijstje[0].id), "Liever eerst de stap doorlopen"))
+      h("div", { class: "boven" }, h("h1", {}, snel ? `Stap ${Inhoud.ticket.find((r) => r.stap === eig.id).nr}: test jezelf` : naamVan(o)), !snel && bollen), !snel && kop, begin && o === eersteVan(o.les) && eerstHerhalen(o.les), App.hulpUit && !s.wijzer && h("p", { class: "klein" }, "Hier werk je even zonder hulp."), inhoud, troost && h("p", { class: "klein" }, "Als je iets niet weet, is dat oké. Je leert het hier in dit pad!"), melding,
+      snel ? h("div", { class: "navigatie" }, maakKnop("tekstknop", () => App.naar(o.id, 0), "Liever eerst de stap doorlopen"), verder)
         : h("div", { class: "navigatie" }, i > 0 ? maakKnop("tekstknop", () => App.naar(o.id, lijstje[i - 1].id), "Vorige") : h("span"), help, verder));
     tekenKnoppen();
   },
 
   /* Bij het begin van een stap: enkel het doel van deze stap. */
-  doelballon(o) { const d = Inhoud.doelen.find((x) => x.stap === o.id); return d && mascotte([h("p", {}, "Na deze stap kun je zeggen:"), lijst(d.kan.map((t) => `**${t}**`)), h("p", { class: "klein" }, d.zodat + ".")]); },
+  doelballon(o) { const d = Inhoud.doelen.find((x) => x.stappen.includes(o.id)); return d && mascotte([h("p", { class: "klein" }, "Dit kun je na deze stap:"), doelTekst(d)]); },
   verderNa(o) { const k = ONDERDELEN[ONDERDELEN.indexOf(o) + 1]; if (k && k.les === o.les) App.naar(k.id, k.schermen()[0].id); else App.ga(o.les <= LESSEN ? "lesklaar/" + o.les : "pad"); },
   klaar(o) {
     const n = opTicket(o.id).length;
-    leeg(App.hoofd, h("h1", {}, `Stap ${o.nr} is klaar!`), h("div", { class: "klaarvak" }, mascotte([p(`**Goed gewerkt.** Er ${n === 1 ? "staat een nieuwe regel" : `staan ${n} nieuwe regels`} op je ticket.`)]), mijnTicket(o.id)),
+    leeg(App.hoofd, h("h1", {}, `Stap ${opTicket(o.id)[0].nr} is klaar!`), h("div", { class: "klaarvak" }, mascotte([p(`**Goed gewerkt.** Er ${n === 1 ? "staat een nieuwe regel" : `staan ${n} nieuwe regels`} op je ticket.`)]), mijnTicket(o.id)),
       h("div", { class: "navigatie" }, h("span"), maakKnop("knop", () => App.verderNa(o), "Volgende")));
   },
   /* Het einde van een les: een beeld en de raad om te pauzeren. */
@@ -149,10 +157,10 @@ const App = {
       for (const [id, a] of Object.entries(S().antw)) if (!a.stil && voor(id) === o.id && a.v.trim()) regels.push(ruit(a.q || "", a.t || a.v));
       for (const [id, a] of Object.entries(S().oef)) if (voor(id) === o.id && a.t) regels.push(ruit(a.q || "", a.t + (a.s === "juist" ? " (juist)" : a.s === "getoond" ? " (oplossing bekeken)" : " (nog bezig)")));
       for (const [id, a] of Object.entries(S().toets)) if (!id.startsWith("start.") && voor(id) === o.id && a.t) regels.push(ruit(a.q || "", a.t + (toetsJuist(id) ? " (juist)" : " (nog eens bekijken)") + (a.zeker ? `. Zekerheid: ${ZEKER[a.zeker].toLowerCase()}` : "")));
-      const c = S().check[o.id]; if (c?.t) regels.push(ruit(`${KEN} ${c.q || ""}`, c.t + (c.uit === "juist" ? " (juist)" : " (nog eens bekijken)")));
-      const r = S().route[o.id], st = S().toets["start." + o.id], z = S().zeker["check." + o.id];
+      for (const b of Object.values(S().check[o.id]?.beurt || {})) regels.push(ruit(`Test jezelf: ${b.q}`, b.t + (b.uit === "juist" ? " (juist)" : " (nog eens bekijken)")));
+      const r = S().route[o.id], st = S().toets["start." + o.id];
       if (!regels.length && !S().klaar[o.id]) return null;
-      return kaart({ titel: naamVan(o), lees: false }, h("p", {}, h("strong", {}, S().klaar[o.id] ? "Klaar" : "Bezig"), r && `. Route: ${Inhoud.routes[r].naam}`, S().reden[o.id] && ` (omdat: ${S().reden[o.id]})`, st?.zeker && `. Zekerheid bij de startvraag: ${ZEKER[st.zeker].toLowerCase()}`, z && `. Zekerheid bij “${KEN}”: ${ZEKER[z].toLowerCase()}`),
+      return kaart({ titel: naamVan(o), lees: false }, h("p", {}, h("strong", {}, S().klaar[o.id] ? "Klaar" : "Bezig"), S().nog[o.id] && [", ", nogTeHerhalen()], r && `. Route: ${Inhoud.routes[r].naam}`, st?.zeker && `. Zekerheid bij de startvraag: ${ZEKER[st.zeker].toLowerCase()}`),
         o.id === "quiz" && Object.keys(S().toets).some((id) => id.startsWith("quiz.")) && h("ul", {}, ["Gevorderd", "In ontwikkeling", "Starter"].map((n) => h("li", {}, `${n}: ${niveauGehaald(n) ? "gehaald" : "nog niet gehaald"}`))), regels);
     };
     const blokken = ONDERDELEN.map(van).filter(Boolean);
@@ -163,6 +171,7 @@ const App = {
   /* ---------- Balk: pad, hulp en meer ---------- */
   balk() {
     const plan = document.getElementById("k-plan"); plan.disabled = App.hulpUit; plan.textContent = App.hulpUit ? "Stappenplan (even niet: hier werk je zonder hulp)" : "Stappenplan";
+    const wijzer = document.getElementById("k-wijzer"); wijzer.disabled = App.wijzerUit; wijzer.textContent = App.wijzerUit ? "Tariefwijzer (even niet: haal het uit je hoofd)" : "Tariefwijzer";
     const k = document.getElementById("kijkbalk"); k.hidden = !KIJK;
     if (KIJK) leeg(k, h("span", {}, "Bekijk alles: je kijkt rond als docent. Niets wordt bewaard."), h("label", {}, "Context: ", h("select", { onchange: (e) => { S().context = e.target.value; App.teken(); } }, Object.entries(Inhoud.contexten).map(([id, c]) => h("option", { value: id, selected: id === S().context }, c.naam)))), h("a", { href: "instellingen.html" }, "Stop met rondkijken"));
   },
@@ -196,7 +205,8 @@ const App = {
     addEventListener("resize", binnen); setTimeout(binnen);
     return g;
   },
-  woordenlijst: () => App.venster("v-woorden", "Woordenlijst", h("table", { class: "woorden" }, h("thead", {}, h("tr", {}, h("th", {}, "Woord"), h("th", {}, "Uitleg"))), h("tbody", {}, Object.entries(Inhoud.woorden).map(([w, [u, vb]]) => h("tr", {}, h("th", { scope: "row" }, w), h("td", {}, u + ".", vb && h("span", { class: "vb" }, "Bijvoorbeeld: ", rijk(vb), ".")))))), false, "breedvenster"),
+  woordenlijst: () => App.venster("v-woorden", "Woordenlijst", h("table", { class: "woorden" }, h("thead", {}, h("tr", {}, h("th", {}, "Woord"), h("th", {}, "Uitleg"))), h("tbody", {}, Object.entries(Inhoud.woorden).filter(([w]) => KIJK || !Inhoud.woordVanaf[w] || App.open(deel(Inhoud.woordVanaf[w]))).map(([w, [u, vb]]) => h("tr", {}, h("th", { scope: "row" }, w), h("td", {}, u + ".", vb && h("span", { class: "vb" }, "Bijvoorbeeld: ", rijk(vb), ".")))))), false, "breedvenster"),
+  tariefwijzer: () => App.venster("v-wijzer", "Tariefwijzer", wijzerTabel(), false, "breedvenster"),
   dicteren: () => App.venster("v-dicteer", "Dicteren: spreek je antwoord in", DICTEER.map((t) => p(t))),
   /* Eén stappenplan tegelijk: dat van de stap waar je zit, of het plan dat je kiest. */
   stappenplan() {
@@ -253,7 +263,7 @@ const App = {
   document.getElementById("versie").textContent = VERSIE;
   const klik = (id, doe) => document.getElementById(id).addEventListener("click", doe);
   klik("k-bewaar", App.download); klik("k-open", App.kiesBestand);
-  klik("k-woorden", App.woordenlijst); klik("k-plan", App.stappenplan); klik("k-dicteer", App.dicteren);
+  klik("k-woorden", App.woordenlijst); klik("k-plan", App.stappenplan); klik("k-wijzer", App.tariefwijzer); klik("k-dicteer", App.dicteren);
   /* De menu's Hulp en Meer sluiten na een keuze, een klik ernaast of Escape. */
   const menus = [...document.querySelectorAll("details.menu")], dicht = (m) => { m.open = false; };
   document.addEventListener("click", (e) => menus.forEach((m) => { if (!m.contains(e.target) || e.target.closest(".menulijst")) dicht(m); }));

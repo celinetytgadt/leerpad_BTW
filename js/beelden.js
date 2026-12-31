@@ -46,7 +46,7 @@ const hoofd = (t) => t[0].toUpperCase() + t.slice(1);
 const formule = (rijen) => h("table", { class: "formule" }, h("tbody", {}, rijen.map(([naam, som]) => h("tr", {}, h("th", { scope: "row" }, naam), h("td", {}, rijk(som))))));
 
 const BEGRIP = { excl: "Bedrag excl. btw", maatstaf: "Maatstaf van heffing", btw: "Btw-bedrag", incl: "Bedrag incl. btw" };
-const FACTUURPLEK = { excl: "Totaal zonder btw", btw: "Btw", incl: "Te betalen" };
+const FACTUURPLEK = { excl: "Bedrag", btw: "Btw", incl: "Te betalen" };
 /* Een berekening, altijd in dezelfde vorm: elke tussenstap op een eigen rij. regels = "Btw-bedrag = € 200 * 0,06 = € 12".
    vakken[i] is een invulveld dat in de plaats komt van wat rechts staat. hulp[i] is het stuk van de berekening dat er al staat. */
 function schema(regels, vakken = [], hulp = []) {
@@ -56,27 +56,32 @@ function schema(regels, vakken = [], hulp = []) {
   }));
 }
 
-/* cel(k): inhoud van het bedrag. naast(k): wat er naast de rij staat. k = excl, btw of incl */
-function factuur(f, { cel, naast } = {}) {
+/* Bedrijven en nummers zijn verzonnen: de controlecijfers van de btw-nummers kloppen met opzet niet (test/test.js kijkt dat na). */
+const partij = (rol, naam) => { const x = Inhoud.partijen[naam]; return h("div", {}, h("small", {}, rol), vet(x ? x[0] : naam), x && [h("span", {}, naam), h("span", {}, x[1])]); };
+/* cel(k): inhoud van het bedrag. naast(k): wat er naast de rij staat. k = excl, btw of incl.
+   kleur: enkel met uitleg of na het nakijken, want de kleur verklapt welk begrip erbij hoort. */
+function factuur(f, { cel, naast, kleur, doorstreept } = {}) {
   const bedrag = { excl: f.excl, btw: f.fouteBtw ?? Reken.btw(f.excl, f.tarief), incl: f.foutTotaal ?? Reken.incl(f.excl, f.tarief) };
   const rij = (k, klas, label) => h("div", { class: "rij" },
-    h("div", { class: "vak " + klas }, h("span", {}, label), cel?.(k) || vet(euro(bedrag[k], true))),
+    h("div", { class: "vak " + (kleur ? klas : "w") }, h("span", {}, label), cel?.(k) || h(doorstreept?.(k) ? "s" : "strong", {}, euro(bedrag[k], true))),
     naast && h("div", { class: "naast" }, naast(k)));
   return h("div", { class: "factuur" },
-    h("div", { class: "hoofd" }, vet("FACTUUR"), f.verkoper && h("div", { class: "wie" }, "Verkoper: ", f.verkoper, h("br"), "Koper: ", f.koper)),
-    f.lijn && h("div", { class: "lijn" }, h("span", {}, f.lijn), h("span", {}, euro(f.excl, true))),
-    rij("excl", "g", "Totaal zonder btw"), rij("btw", "r", `Btw ${f.tarief}%`), rij("incl", "", "Te betalen"));
+    h("div", { class: "hoofd" }, h("div", {}, vet("FACTUUR"), f.nr && [h("span", {}, "Nr. " + f.nr), h("span", {}, "Datum: " + f.datum)])),
+    f.verkoper && h("div", { class: "partijen" }, partij("Verkoper", f.verkoper), partij("Koper", f.koper)),
+    f.lijn && h("div", { class: "lijn" }, h("span", {}, f.lijn), !cel?.("excl") && h("span", {}, euro(f.excl, true))),
+    rij("excl", "g", "Bedrag"), rij("btw", "r", `Btw ${f.tarief}%`), rij("incl", "", "Te betalen"));
 }
-const factuurMetUitleg = (f) => factuur(f, { naast: (k) => ({
+const factuurMetUitleg = (f) => factuur(f, { kleur: true, naast: (k) => ({
   excl: ["← ", BEGRIP.excl, h("small", {}, "ook: maatstaf van heffing")], btw: ["← ", BEGRIP.btw], incl: ["← ", BEGRIP.incl] })[k] });
 
 function tariefTabel() {
   return h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Tarief", "Voor", "Voorbeelden"].map((t) => h("th", {}, t)))),
     h("tbody", {}, Inhoud.tarieven.map(([t, voor, vb]) => h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", {}, voor), h("td", {}, vb))))));
 }
-function tariefwijzer(open = false) {
+function wijzerTabel() {
   const w = Instel.nu.tariefwijzer;
-  return h("details", { open }, h("summary", {}, "Open de tariefwijzer"), h("p", { class: "klein" }, `Stand van zaken: ${w.standVanZaken}.`),
+  return [h("p", { class: "klein" }, `Stand van zaken: ${w.standVanZaken}.`),
     h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, h("th", {}, "Tarief"), h("th", {}, "Producten en diensten"))),
-      h("tbody", {}, ["0", "6", "12", "21"].map((t) => h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", {}, w.tarieven[t].join(" · "))))))));
+      h("tbody", {}, ["0", "6", "12", "21"].map((t) => h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", {}, w.tarieven[t].join(" · ")))))))];
 }
+const tariefwijzer = (open = false) => h("details", { open }, h("summary", {}, "Open de tariefwijzer"), wijzerTabel());

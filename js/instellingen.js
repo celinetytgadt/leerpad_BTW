@@ -22,7 +22,7 @@
       veld("Luistertip bij het artikel (mag leeg blijven)", a.luistertip, (v) => { a.luistertip = v; }),
       veld("Extra zin bij het artikel (mag leeg blijven)", a.extraZin, (v) => { a.extraZin = v; }, "groot"),
       veld("Moeilijke woorden, één per lijn (woord: uitleg)", woorden[id], (v) => { woorden[id] = v; }, "groot"),
-      veld("Zin bij de start van de oefeningen in stap 2 (“We rekenen met …”)", a.label, (v) => { a.label = v; }, "groot"), veld("Wat is er van het plan geworden? (stap 7)", a.afloop, (v) => { a.afloop = v; }, "groot"));
+      veld("Zin bij de start van de oefeningen in stap 2b (“We rekenen met …”)", a.label, (v) => { a.label = v; }, "groot"), veld("Wat is er van het plan geworden? (stap 6)", a.afloop, (v) => { a.afloop = v; }, "groot"));
   };
   const lees = () => {
     const uit = structuredClone(x);
@@ -35,16 +35,48 @@
     ...(u.terzake.link && !Instel.linkOk(u.terzake.link) ? ["Terzake: de link moet met https:// beginnen."] : []),
     ...(u.unizoOpdracht.tonen && !Instel.linkOk(u.unizoOpdracht.link) ? ["UNIZO: de link moet met https:// beginnen."] : []), ...Instel.controleerWijzer(u)];
   const toonProblemen = (u) => { const l = problemen(u); return l.length ? h("div", { class: "feedback" }, h("div", {}, icoon("info"), "Kijk dit na"), h("ul", {}, l.map((t) => h("li", {}, t)))) : ""; };
-  const toonVoorbeeld = () => { const u = lees(); leeg(voorbeeld, toonProblemen(u), h("h2", { style: "margin-top:1rem" }, "Zo ziet de leerling het"), Object.entries(u.artikels).map(([id, a]) => h("section", {}, nieuwskaart(id, a), a.label && h("p", {}, h("strong", {}, "Label: "), a.label), h("p", {}, h("strong", {}, "Stap 7: "), a.afloop)))); voorbeeld.scrollIntoView(); };
+  const toonVoorbeeld = () => { const u = lees(); leeg(voorbeeld, toonProblemen(u), h("h2", { style: "margin-top:1rem" }, "Zo ziet de leerling het"), Object.entries(u.artikels).map(([id, a]) => h("section", {}, nieuwskaart(id, a), a.label && h("p", {}, h("strong", {}, "Label: "), a.label), h("p", {}, h("strong", {}, "Stap 6: "), a.afloop)))); voorbeeld.scrollIntoView(); };
   const bewaar = () => { const u = lees(); leeg(voorbeeld, toonProblemen(u) || h("p", { class: "melding" }, "Het bestand instellingen.json staat in je map Downloads.")); download("instellingen.json", JSON.stringify(u, null, 2) + "\n"); };
-  const [uv] = vink("Toon de extra opzoekopdracht over UNIZO (route Op eigen kracht, stap 2)", x.unizoOpdracht.tonen, (v) => { x.unizoOpdracht.tonen = v; });
+  const [uv] = vink("Toon de extra opzoekopdracht over UNIZO (route Op eigen kracht, stap 2b)", x.unizoOpdracht.tonen, (v) => { x.unizoOpdracht.tonen = v; });
+
+  /* ---------- Het werk van een leerling bekijken ---------- */
+  /* Leest enkel het gekozen bestand. Er wordt niets bewaard, dus het werk in deze browser verandert niet. */
+  const ZEKER = { zeker: "zeker", twijfel: "twijfel", gok: "gok" };
+  const werkVan = (s) => {
+    const thuis = (id) => { const x = id.split(".")[0]; return { gok: "start", tb1: "terugblik1", fr2: "fris2", slot: "quiz" }[x] || (x.startsWith("nieuws") ? "start" : x); };
+    const rij = (o) => {
+      const van = (deel) => Object.entries(s[deel]).filter(([id]) => thuis(id) === o.id), start = s.toets["start." + o.id], check = s.check[o.id], stukken = [];
+      const pogingen = van("oef").filter(([, x]) => x.n).map(([id, x]) => [x.q || id, x.n + (s.eerder[id] || 0), x.s === "juist" ? "juist" : x.s === "getoond" ? "oplossing bekeken" : "nog bezig", x.t]);
+      for (const [id, n] of van("eerder")) if (!s.oef[id]?.n) pogingen.push(["Oefening van een eerdere beurt", n, "opnieuw te maken", ""]);
+      for (const [id, x] of van("toets")) if (!id.startsWith("start.") && x.uit) pogingen.push([x.q || id, x.n || 1, x.uit === "open" ? `zelf nagekeken: ${{ juist: "juist", bijna: "bijna", niet: "nog niet" }[x.zelf] || "nog niet"}` : x.uit === "juist" ? "juist" : "nog niet juist", x.t]);
+      if (s.route[o.id]) stukken.push(h("p", {}, h("strong", {}, "Route: "), Inhoud.routes[s.route[o.id]].naam));
+      if (start?.uit) stukken.push(h("p", {}, h("strong", {}, "Startvraag: "), `${start.uit === "juist" ? "juist" : "nog niet juist"}, zekerheid: ${ZEKER[start.zeker] || "niet ingevuld"}`));
+      if (check?.hist.length) stukken.push(h("p", {}, h("strong", {}, "Stapcheck: ")), h("ul", {}, check.hist.map((r) => h("li", {}, `Versie ${"ABC"[r.versie]}${r.snel ? " (snelle test)" : ""}: ${r.fout.length ? "nog niet juist" : "juist"}`, r.fout.length > 0 && r.fout.length + r.goed.length > 1 && ` bij ${r.fout.join(", ")}`))));
+      if (pogingen.length) stukken.push(h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Oefening", "Pogingen", "Resultaat", "Laatste antwoord"].map((t) => h("th", { scope: "col" }, t)))), h("tbody", {}, pogingen.map((r) => h("tr", {}, r.map((c) => h("td", {}, String(c ?? "")))))))));
+      const open = van("antw").filter(([, a]) => !a.stil && a.v.trim());
+      if (open.length) stukken.push(h("h3", {}, "Antwoorden"), open.map(([, a]) => h("div", { class: "leerlingantwoord" }, h("strong", {}, a.q || ""), h("div", {}, a.t || a.v))));
+      if (!stukken.length && !s.klaar[o.id]) return null;
+      return h("section", { class: "kaart" }, h("h2", {}, (o.nr ? `Stap ${o.nr}: ` : "") + o.titel), h("p", {}, h("strong", {}, s.klaar[o.id] ? "Klaar" : "Bezig"), Object.values(s.nog).includes(o.id) && [" · ", h("em", { class: "herhalen" }, "nog te herhalen")]), stukken);
+    };
+    const herhaal = Object.values(s.herhaal).filter(Boolean).join(", ");
+    return [h("p", {}, "Gekozen nieuws: ", h("strong", {}, s.context ? Inhoud.contexten[s.context].naam : "nog niets"), s.datum && `. Laatst bewaard: ${new Date(s.datum).toLocaleString("nl-BE")}`, herhaal && `. Wil nog herhalen: ${herhaal}`), Inhoud.pad.map(rij).filter(Boolean)];
+  };
+  const werkvak = h("div", { "aria-live": "polite" }), kies = h("input", { type: "file", accept: ".json,application/json", hidden: true, "aria-label": "Kies het bestand van een leerling", onchange: async () => {
+    const f = kies.files[0]; if (!f) return;
+    let s = null; try { if (f.size < 5e6) s = Werk.keur(JSON.parse(await f.text())); } catch { /* geen geldig bestand */ }
+    kies.value = "";
+    leeg(werkvak, s ? [h("div", { class: "knoppen verder" }, h("h2", { tabindex: "-1" }, "Werk uit " + f.name), maakKnop("knop tweede", () => { leeg(werkvak); knop.focus(); }, "Sluit")), werkVan(s)] : h("p", { class: "melding" }, "Dit is geen bestand van dit leerpad. Zoek een bestand dat begint met leerpad-btw."));
+    werkvak.querySelector("h2")?.focus();
+  } });
+  const knop = maakKnop("knop", () => kies.click(), "Bekijk het werk van een leerling");
 
   leeg(hoofd, h("h1", {}, "Instellingen"),
+    h("section", { class: "kaart" }, h("h2", {}, "Werk van een leerling"), p("Kies het bestand **leerpad-btw.json** dat de leerling inleverde. Je ziet per stap de pogingen, de route, de stapcheck en de antwoorden. Er wordt niets bewaard."), h("div", { class: "knoppen" }, knop), kies), werkvak,
     Instel.meldingen.length > 0 && h("div", { class: "feedback", role: "alert", style: "margin-bottom:1rem" }, h("div", {}, icoon("info"), "Let op"), h("ul", {}, Instel.meldingen.map((t) => h("li", {}, t)))),
     h("section", { class: "kaart uitleg" }, h("h2", {}, "Zo bewaar je een wijziging"), h("ol", {}, ["Vul de velden in en klik op “Bekijk voorbeeld”.", "Klik op “Download instellingen”. Je krijgt het bestand instellingen.json.", "Zet dat bestand op GitHub in de map van de app, in de plaats van het oude. Na een paar minuten zien alle leerlingen de nieuwe links."].map((t) => h("li", {}, t))), p("Een wijziging op deze pagina is enkel op jouw scherm te zien, tot het bestand op GitHub staat. Verandert een tarief zelf, dan moeten ook de oefeningen mee veranderen. Dat kan niet hier.")),
     Object.keys(x.artikels).map(artikel),
     h("section", { class: "kaart" }, h("h2", {}, "Tariefwijzer"), veld("Stand van zaken", x.tariefwijzer.standVanZaken, (v) => { x.tariefwijzer.standVanZaken = v; }), ["0", "6", "12", "21"].map((t) => { lijsten[t] = x.tariefwijzer.tarieven[t].join("\n"); return veld(`${t}%, één product per lijn`, lijsten[t], (v) => { lijsten[t] = v; }, "groot"); })),
-    h("section", { class: "kaart" }, h("h2", {}, "Fragment van Terzake (stap 7, opdracht B)"), veld("Link naar het fragment. Leeg? Dan zien de leerlingen enkel de sketch.", x.terzake.link, (v) => { x.terzake.link = v.trim(); }, "url")),
+    h("section", { class: "kaart" }, h("h2", {}, "Fragment van Terzake (stap 6, opdracht B)"), veld("Link naar het fragment. Leeg? Dan zien de leerlingen enkel de sketch.", x.terzake.link, (v) => { x.terzake.link = v.trim(); }, "url")),
     h("section", { class: "kaart" }, h("h2", {}, "Extra opzoekopdracht"), uv, veld("Link naar UNIZO", x.unizoOpdracht.link, (v) => { x.unizoOpdracht.link = v.trim(); }, "url")),
     h("div", { class: "knoppen" }, maakKnop("knop tweede", toonVoorbeeld, "Bekijk voorbeeld"), maakKnop("knop", bewaar, "Download instellingen")), voorbeeld);
 })();

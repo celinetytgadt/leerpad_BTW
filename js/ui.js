@@ -136,34 +136,30 @@ if ("speechSynthesis" in window) { Stem.zoek(); speechSynthesis.addEventListener
 /* ---------- Het werk van de leerling ---------- */
 const KIJK = /[?&]kijk=1/.test(location.search); // rondkijken voor de docent: niets wordt bewaard
 const Werk = {
-  SLEUTEL: "leerpad-btw-v2:werk",
+  SLEUTEL: "leerpad-btw-v3:werk",
   FORMAAT: "leerpad-btw",
   kanBewaren: true,
   s: null,
-  nieuw: () => ({ formaat: Werk.FORMAAT, schema: 1, appVersie: VERSIE, datum: null, context: null, plek: null,
-    klaar: {}, scherm: {}, antw: {}, oef: {}, toets: {}, check: {}, route: {}, reden: {}, zeker: {}, herhaal: {} }),
+  nieuw: () => ({ formaat: Werk.FORMAAT, schema: 2, appVersie: VERSIE, datum: null, context: null, plek: null,
+    klaar: {}, scherm: {}, antw: {}, oef: {}, toets: {}, check: {}, route: {}, zeker: {}, herhaal: {}, nog: {}, eerder: {}, een: {} }),
   /* Neemt enkel over wat klopt. Geeft null als het geen bestand van dit leerpad is. */
   keur(ruw) {
-    if (!ruw || typeof ruw !== "object" || ruw.formaat !== Werk.FORMAAT || ruw.schema !== 1) return null;
+    if (!ruw || typeof ruw !== "object" || ruw.formaat !== Werk.FORMAAT || ruw.schema !== 2) return null;
     const s = Werk.nieuw();
     if (Object.hasOwn(Inhoud.contexten, ruw.context)) s.context = ruw.context;
     for (const k of ["datum", "plek"]) if (typeof ruw[k] === "string") s[k] = ruw[k];
     const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
     const vorm = {
-      klaar: (x) => x === true, scherm: Number.isInteger, reden: (x) => typeof x === "string",
+      klaar: (x) => x === true, scherm: Number.isInteger, eerder: Number.isInteger, een: (x) => typeof x === "string", nog: (x) => typeof x === "string",
       route: (x) => Object.hasOwn(Inhoud.routes, x), zeker: (x) => ["zeker", "twijfel", "gok"].includes(x), herhaal: (x) => typeof x === "string",
       antw: (x) => isObj(x) && typeof x.v === "string", oef: (x) => isObj(x) && isObj(x.v) && Number.isInteger(x.n),
-      toets: (x) => isObj(x) && isObj(x.v), check: (x) => isObj(x) && isObj(x.v) && (x.versie === 0 || x.versie === 1),
+      toets: (x) => isObj(x) && isObj(x.v), check: (x) => isObj(x) && [0, 1, 2].includes(x.versie) && ["beurt", "klad", "juist"].every((k) => isObj(x[k])) && Object.values(x.beurt).every((b) => isObj(b) && isObj(b.v)) && Array.isArray(x.hist) && x.hist.every((r) => isObj(r) && [0, 1, 2].includes(r.versie) && Array.isArray(r.goed) && Array.isArray(r.fout)),
     };
     for (const [deel, ok] of Object.entries(vorm)) {
       if (ruw[deel] === undefined) continue;
       if (!isObj(ruw[deel])) return null;
       for (const [k, v] of Object.entries(ruw[deel])) if (k !== "__proto__" && ok(v)) s[deel][k] = v;
     }
-    /* Dat nieuws bestaat niet meer: enkel de start opnieuw, de rest van het werk blijft staan. */
-    if (ruw.context && !s.context) { delete s.klaar.start; delete s.scherm.start; s.plek = "start"; }
-    /* Sinds 1.8.0 is stap 5 gesplitst in 5a en 5b. Wie stap 5 al klaar had, heeft allebei klaar. */
-    if (s.klaar.stap5 && /^1\.[0-7]\./.test(ruw.appVersie)) s.klaar.stap5b = true;
     return s;
   },
   laad() {
