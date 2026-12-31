@@ -152,7 +152,7 @@
   /* Per stap: wat de leerling daarna kan. stappen = de onderdelen die samen bij dit doel horen. Het doel komt op het ticket na het laatste.
      groot = de grote zin (les 1), zodat = waarvoor (les 2, voorlopig). */
   const doelen = [
-    { les: 1, nr: "1", stappen: ["stap1"], groot: "Ik leg uit waarom je meer betaalt dan wat de winkel zelf betaalde", kan: ["Ik geef 2 voorbeelden van toegevoegde waarde", "Ik bereken de toegevoegde waarde"] },
+    { les: 1, nr: "1", stappen: ["stap1"], groot: "Ik leg uit waarom de verkoopprijs van een winkel hoger ligt dan de aankoopprijs", kan: ["Ik geef 2 voorbeelden van toegevoegde waarde", "Ik bereken de toegevoegde waarde"] },
     { les: 1, nr: "2", stappen: ["stap2a", "stap2b"], groot: "Ik reken elk kasticket na", kan: ["Ik noem de 4 btw-tarieven", "Ik zoek het btw-tarief van goederen en diensten op", "Ik bereken het btw-bedrag en de prijs incl. btw"] },
     { les: 1, nr: "3", stappen: ["stap3a", "stap3b"], groot: "Ik controleer of een factuur klopt", kan: ["Ik bereken de prijs excl. btw als ik de prijs incl. btw ken", "Ik duid de maatstaf van heffing, het bedrag excl. btw, het btw-bedrag en het bedrag incl. btw aan", "Ik vind een rekenfout en verbeter ze"] },
     { les: 2, nr: "4a", stappen: ["stap4a"], kan: ["Ik bereken hoeveel btw een onderneming doorstort"], zodat: "Zo weet ik waar het geld naartoe gaat" },
@@ -236,12 +236,23 @@
     extra4: [
       { verkoper: "Bakkerij", koper: "Hotel", lijn: "Brood", nr: "2026-877", datum: "2 oktober 2026", excl: 20000, tarief: 6 },
       { verkoper: "Lampenfabriek", koper: "Winkel", lijn: "Lampen", nr: "2026-309", datum: "8 oktober 2026", excl: 40000, tarief: 21 }],
+    /* "Herhalen" en opfrissen bij facturen. */
+    herhaal4: [
+      { verkoper: "Uitgeverij", koper: "Boekhandel", lijn: "50 stripverhalen", nr: "2026-0518", datum: "24 november 2026", excl: 65000, tarief: 6 },
+      { verkoper: "Fietsenfabriek", koper: "Fietsenwinkel", lijn: "4 fietshelmen", nr: "2026-0127", datum: "17 november 2026", excl: 12000, tarief: 21 }],
+    /* Stapcheck van stap 2, vraag 3. */
+    indirect2: [
+      { vraag: "Btw is een ... belasting", opties: ["directe", "indirecte"], juist: "indirecte" },
+      { vraag: "De personenbelasting is een ... belasting", opties: ["directe", "indirecte"], juist: "directe" },
+      { vraag: "Waarom is btw een indirecte belasting?", opties: ["Omdat je ze via de winkel betaalt", "Omdat er vier tarieven zijn", "Omdat niet iedereen evenveel betaalt"], juist: "Omdat je ze via de winkel betaalt" }],
     start4b: { vraag: "Een winkel ontvangt € 30 btw van de klanten en betaalde € 12 btw aan de leverancier. Hoeveel btw stort de winkel door?", ontvangen: 3000, betaald: 1200 },
     check4a: [
       { vraag: "Een bakker betaalt € 6 btw bij de aankoop en ontvangt € 15 btw van klanten.", door: "Hoeveel stort de bakker door?", droeg: "Wie betaalde die € 15 btw echt?", ontvangen: 1500, betaald: 600, wie: "de bakker" },
       { vraag: "Een kledingwinkel betaalt € 12,60 btw bij de aankoop en ontvangt € 21 btw van klanten.", door: "Hoeveel stort de winkel door?", droeg: "Wie betaalde die € 21 btw echt?", ontvangen: 2100, betaald: 1260, wie: "de kledingwinkel" },
       { vraag: "Een viswinkel betaalt € 14 btw bij de aankoop en ontvangt € 32 btw van klanten.", door: "Hoeveel stort de winkel door?", droeg: "Van wie kwam die € 32?", ontvangen: 3200, betaald: 1400, wie: "de viswinkel" }],
     lamp: { prijs: 7000, tarief: 21 },
+    strip: { totaal: 1272, tarief: 6 },
+    terugfactuur: [14000, 2940, 16940],
     fris2: { verkoop: 10000, aankoop: 4500, jas: 5000, totaal: 10890, factuur: [8000, 1680, 9680] },
     fiets: { aankoop: 20000, verkoop: 30000, tarief: 21, helm: 3630, kassa: 50000 },
     week: { sleutelhanger: 1210, betaald: 1000, ontvangen: 2500, factuur: [5000, 1050, 6050] },

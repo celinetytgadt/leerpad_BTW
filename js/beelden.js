@@ -2,11 +2,12 @@
 "use strict";
 const vet = (x) => h("strong", {}, x);
 
-/* Rij 1: tekst en procenten. Rij 2: dezelfde blokken met de berekening. */
+/* Rij 1: tekst, en daaronder altijd op een eigen regel het procent. Rij 2: dezelfde blokken met de berekening. */
 function strook(prijs, tarief) {
   const b = Reken.btw(prijs, tarief), t = prijs + b, e = (c) => vet(euro(c));
   const rij = (g, r, m) => h("div", { class: "strook" }, h("div", { class: "vak g" }, g), h("div", { class: "is" }, "+"), h("div", { class: "vak r" }, r), h("div", { class: "is" }, "="), h("div", { class: "vak" }, m));
-  return h("figure", {}, rij(vet("Prijs zonder btw = 100%"), vet(`Btw = ${tarief}%`), vet(`Prijs met btw = ${100 + tarief}%`)),
+  const deel = (naam, procent) => [h("strong", {}, naam + " ="), " ", h("strong", {}, procent + "%")];
+  return h("figure", { class: "percenten" }, rij(deel("Prijs zonder btw", 100), deel("Btw", tarief), deel("Prijs met btw", 100 + tarief)),
     rij(e(prijs), [`${euro(prijs)} * ${Reken.getal(tarief)} = `, e(b)], [`${euro(prijs)} + ${euro(b)} = `, e(t)]));
 }
 /* De prijs in drie blokken, in de vaste kleuren. maatstaf = een klein label bij het blok zonder btw. */

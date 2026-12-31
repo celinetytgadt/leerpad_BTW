@@ -385,7 +385,7 @@ function wisOefeningen(id) {
   if (S().route[id]) S().route[id] = "samen";
 }
 /* delen: [{ k, versies: [A, B, C] }], elke versie = { vraag, velden, opmaak, uitwerking, tip }. Een vraag verschijnt pas als de vorige nagekeken is.
-   Wat juist is, blijft bewaard: enkel de foute vragen komen terug in de volgende versie. herhaal(beurt) = [onderdeel, scherm] om opnieuw te oefenen. */
+   Wat juist is, blijft bewaard: enkel de foute vragen komen terug in de volgende versie. herhaal(beurt) = [onderdeel, scherm] om opnieuw te oefenen, met true erachter als de leerling daar enkel leest. */
 function stapcheck(id, delen, herhaal, snel) {
   const el = h("div", {});
   if (!KIJK && !snel && S().check[id]?.snel && S().check[id].uit === "fout") { volgendeVersie(id); Werk.bewaar(); }
@@ -393,7 +393,7 @@ function stapcheck(id, delen, herhaal, snel) {
   const nummer = (d) => delen.length > 1 && h("p", { class: "klein" }, vet(`Vraag ${delen.indexOf(d) + 1}`));
   const teken = (focus) => {
     if (KIJK) return leeg(el, [0, 1, 2].map((i) => kaart({ titel: `Test jezelf. Versie ${"ABC"[i]}` }, delen.map((d) => { const o = d.versies[i]; return h("div", { class: "checkvraag" }, nummer(d), o.vraag && p(o.vraag), poging({ velden: o.velden, opmaak: o.opmaak, v: {}, op: () => {} }), h("p", { class: "klein" }, "Na een fout ziet de leerling dit:"), uitwerking(o)); }))));
-    const c = S().check[id] || nieuweCheck(), st = () => (S().check[id] ||= c), vragen = delen.filter((d) => c.beurt[d.k] || c.juist[d.k] === undefined), stukken = [];
+    const c = S().check[id] || nieuweCheck(), st = () => (S().check[id] ||= c), vragen = delen.filter((d) => c.beurt[d.k] || (!c.uit && c.juist[d.k] === undefined)), stukken = [];
     for (const d of vragen) {
       const o = d.versies[c.versie], b = c.beurt[d.k];
       if (b) {
@@ -421,9 +421,8 @@ function stapcheck(id, delen, herhaal, snel) {
       : snel ? h("div", { class: "knoppen" }, maakKnop("knop", () => { volgendeVersie(id); Werk.bewaar(); App.naar(Inhoud.pad.find((o) => o.snel === id).id, 0); }, "Begin met de stap"))
       : c.versie === 0 ? [vragen.length > 1 && p("Wat juist was, blijft bewaard."), h("div", { class: "knoppen" }, maakKnop("knop", () => ga(() => volgendeVersie(id)), "Probeer opnieuw met een nieuwe vraag"))]
       : c.versie === 1 ? [p("Oefen dit eerst nog eens. Daarna krijg je een nieuwe vraag."), h("div", { class: "knoppen" }, maakKnop("knop", () => {
-        const [doel, scherm] = herhaal(c.beurt);
-        wisOefeningen(doel);
-        if (!S().klaar[id]) delete S().klaar[doel];
+        const [doel, scherm, enkelLezen] = herhaal(c.beurt);
+        if (!enkelLezen) { wisOefeningen(doel); if (!S().klaar[id]) delete S().klaar[doel]; }
         volgendeVersie(id); S().check[id].her = `${doel}/${scherm}`; Werk.bewaar(); App.naar(doel, scherm);
       }, "Oefen opnieuw"))]
       : S().klaar[id] ? h("div", { class: "knoppen" }, maakKnop("knop tweede", () => ga(() => volgendeVersie(id, 0)), "Doe de test opnieuw"))
@@ -451,7 +450,8 @@ function toetsvraag(o) {
   const stapLink = () => terug && h("p", {}, maakKnop("tekstknop", () => App.naar("stap" + terug), `Terug naar stap ${stapNaam(terug)}`), ". Daarna mag je deze vraag opnieuw proberen.");
   const teken = (focus) => {
     const t = S().toets[id] || { v: {} }, v = structuredClone(t.v), af = toetsJuist(id);
-    const klad = () => { if (samen) { S().toets[id] = { v }; Werk.bewaar(); } };
+    /* apart: deze vraag wordt alleen nagekeken. Typt de leerling er opnieuw in na een fout, dan weet de rest van het scherm dat. */
+    const klad = () => { if (samen) { S().toets[id] = { v }; Werk.bewaar(); } else if (o.apart && t.uit === "fout" && !t.opnieuw) { t.opnieuw = true; meld(el); } };
     leeg(el, leesKnop(() => el), kop());
     if (af && !model) el.append(gegeven({ velden, opmaak, laatst: t.v }, t.v, t.t), feedback(true));
     else if (!model) {
@@ -478,14 +478,15 @@ function toetsvraag(o) {
   teken();
   return el;
 }
-/* Vragen die pas samen nagekeken worden, als overal een antwoord staat. Daarna kan de leerling elke foute vraag apart opnieuw proberen. */
+/* Vragen die pas samen nagekeken worden, als overal een antwoord staat. Daarna kan de leerling elke foute vraag apart opnieuw proberen.
+   Een vraag met apart: true heeft altijd een eigen knop om na te kijken. */
 function toetsgroep(vragen) {
   const el = h("div", {}), melding = h("p", { class: "melding", role: "status" });
   const teken = (focus) => {
-    const wacht = vragen.filter((o) => !S().toets[o.id]?.uit), kaarten = vragen.map((o) => toetsvraag({ ...o, samen: wacht.includes(o) }));
+    const wacht = vragen.filter((o) => !o.apart && !S().toets[o.id]?.uit), kaarten = vragen.map((o) => toetsvraag({ ...o, samen: wacht.includes(o) }));
     melding.textContent = "";
     const kijk = () => {
-      const mis = wacht.filter((o) => !toetsVol(o));
+      const mis = vragen.filter((o) => (o.apart ? !S().toets[o.id]?.uit : wacht.includes(o) && !toetsVol(o)));
       if (mis.length) { melding.textContent = `Beantwoord eerst alle vragen. Nog niet klaar: vraag ${mis.map((o) => o.nr).join(", ")}.`; wijsLeeg(el.children[vragen.indexOf(mis[0])]); return; }
       for (const o of wacht) S().toets[o.id] = toetsUit(o, S().toets[o.id].v, 1);
       teken(true); meld(el);

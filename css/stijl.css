@@ -326,6 +326,8 @@ figcaption { font-weight: 700; margin-bottom: .5rem; font-size: 1.1rem; }
 .strook .vak { display: flow-root; align-content: center; }
 .blokken .vak > :is(span, strong, small) { display: block; }
 .blokken .vak strong { font-size: 1.4rem; }
+.percenten .strook:first-child .vak { display: flex; flex-direction: column; justify-content: space-between; }
+.percenten .strook:first-child .vak:not(.g, .r) { padding-block: calc(.55rem - 3px); } /* dikkere rand: zo staan de drie procenten even hoog */
 .strook .is { align-self: center; padding: 0 .6rem; font-weight: 700; font-size: 1.4rem; }
 .kaart > h2[tabindex]:focus { outline: none; }
 .zo { display: block; font-weight: 400; font-size: .88rem; max-width: 24rem; }

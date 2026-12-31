@@ -41,7 +41,7 @@
   /* ---------- Het werk van een leerling bekijken ---------- */
   /* Leest enkel het gekozen bestand. Er wordt niets bewaard, dus het werk in deze browser verandert niet. */
   const ZEKER = { zeker: "zeker", twijfel: "twijfel", gok: "gok" };
-  const CHECKVRAAG = { som: "de berekening", tarieven: "de vier tarieven", prijs: "het tarief en de prijs", bedragen: "de bedragen op de factuur", begrippen: "de begrippen op de factuur", fout: "de foute factuur", door: "het bedrag", wie: "van wie de btw kwam" };
+  const CHECKVRAAG = { som: "de berekening", tarieven: "de vier tarieven", prijs: "het tarief en de prijs", indirect: "de indirecte belasting", bedragen: "de bedragen op de factuur", begrippen: "de begrippen op de factuur", fout: "de foute factuur", door: "het bedrag", wie: "van wie de btw kwam" };
   const werkVan = (s) => {
     const thuis = (id) => { const x = id.split(".")[0]; return { gok: "start", tb1: "terugblik1", fr2: "fris2", slot: "quiz" }[x] || (x.startsWith("nieuws") ? "start" : x); };
     const rij = (o) => {

@@ -60,7 +60,7 @@
         "consumptie": "alles wat mensen kopen en gebruiken"
       },
       "extraZin": "Dit artikel gaat vooral over politiek. Zoek de zin over 21 en 22 procent.",
-      "label": "",
+      "label": "We rekenen met 21%. De verhoging naar 22% was in december 2026 enkel een voorstel.",
       "afloop": "In december 2026 was er nog niets beslist. Op een game betaal je nog altijd 21%.",
       "luistertip": ""
     }

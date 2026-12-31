@@ -88,7 +88,7 @@ gelijk("check 3, foute factuur zoals ze er staat", S.check3fout.map((x) => [x.fo
 gelijk("12,72 = 6% van 212", R.btw(c(212), 6), c(12.72));
 /* Verzonnen btw-nummers: de controlecijfers mogen niet kloppen, zodat het nooit een echt nummer is. */
 for (const [rol, [naam, nr]] of Object.entries(I.partijen)) { const n = nr.replace(/\D/g, ""); gelijk("btw-nummer van " + naam, [n.length, 97 - (Number(n.slice(0, 8)) % 97) !== Number(n.slice(8))], [10, true]); }
-for (const f of [...Object.values(I.contexten).map((x) => x.factuur), ...S.check3, ...S.check3fout, S.skatefactuur, S.vlek3, S.fout3, S.foutefactuur, ...S.extra4]) gelijk("factuur volledig: " + f.lijn, [!!I.partijen[f.verkoper], !!I.partijen[f.koper], !!f.nr, !!f.datum], [true, true, true, true]);
+for (const f of [...Object.values(I.contexten).map((x) => x.factuur), ...S.check3, ...S.check3fout, S.skatefactuur, S.vlek3, S.fout3, S.foutefactuur, ...S.extra4, ...S.herhaal4]) gelijk("factuur volledig: " + f.lijn, [!!I.partijen[f.verkoper], !!I.partijen[f.koper], !!f.nr, !!f.datum], [true, true, true, true]);
 // Stap 4 en 5
 gelijk("skatefactuur", [R.btw(5000, 21), R.incl(S.skatefactuur.excl, 21)], [c(10.5), c(60.5)]);
 gelijk("extra 4", S.extra4.map((x) => [R.btw(x.excl, x.tarief), R.incl(x.excl, x.tarief)]), [[c(12), c(212)], [c(84), c(484)]]);
@@ -101,6 +101,9 @@ gelijk("gok bij de start", [R.excl(S.gok.prijs, S.gok.tarief), R.btw(R.excl(S.go
 gelijk("doorstorten", [S.start4b, ...S.check4a].map(door), [18, 9, 8.4, 18].map(c));
 // Terugblik, opfrissen, quiz, een week later
 gelijk("lamp", R.incl(S.lamp.prijs, 21), c(84.7));
+gelijk("terugblik: strip en factuur", [R.excl(S.strip.totaal, S.strip.tarief), S.strip.totaal, R.btw(S.terugfactuur[0], 21), R.incl(S.terugfactuur[0], 21), ...S.terugfactuur], [12, 12.72, 29.4, 169.4, 140, 29.4, 169.4].map(c));
+gelijk("herhalen: twee eigen facturen", S.herhaal4.map((x) => [x.nr, x.datum, ...fact(x)]), [["2026-0518", "24 november 2026", c(650), c(39), c(689)], ["2026-0127", "17 november 2026", c(120), c(25.2), c(145.2)]]);
+gelijk("stapcheck 2, vraag 3", S.indirect2.map((x) => [x.juist, x.opties.includes(x.juist)]), [["indirecte", true], ["directe", true], ["Omdat je ze via de winkel betaalt", true]]);
 gelijk("opfrissen 2", [S.fris2.verkoop - S.fris2.aankoop, R.incl(S.fris2.jas, 21), R.excl(S.fris2.totaal, 21), R.btw(S.fris2.factuur[0], 21), R.incl(S.fris2.factuur[0], 21)], [c(55), c(60.5), c(90), S.fris2.factuur[1], S.fris2.factuur[2]]);
 const f = S.fiets, vb = R.btw(f.verkoop, 21), ab = R.btw(f.aankoop, 21);
 gelijk("quiz", [f.verkoop - f.aankoop, vb, f.verkoop + vb, ab, f.aankoop + ab, R.excl(f.helm, 21), vb - ab, f.kassa + f.verkoop - f.aankoop], [100, 63, 363, 42, 242, 30, 21, 600].map(c));
@@ -165,6 +168,8 @@ const werk = { formaat: "leerpad-btw", schema: 2, appVersie: "2.0.0", datum: "20
   check: { stap2b: { versie: 2, beurt: { prijs: { v: { t: "12", i: "28" }, uit: "juist" } }, klad: {}, juist: { tarieven: 0, prijs: 2 }, hist: [{ versie: 0, snel: true, goed: ["tarieven"], fout: ["prijs"] }], uit: "juist", her: "stap2b/oefenen" } },
   route: { stap1: "kracht" }, zeker: { "start.stap1": "zeker" }, herhaal: { les1: "btw" }, nog: { stap3b: "stap3a" }, eerder: { "stap1.hotel": 3 }, een: { geenhulp: "stap1", "stap3b.voorstel1": "ja" } };
 gelijk("werkbestand verliest niets", { ...kopie(U.Werk.keur(kopie(werk))), appVersie: "2.0.0" }, werk);
+const metJa = kopie(werk); delete metJa.antw["stap1.eigen1.vink"]; Object.assign(metJa.antw, { "stap1.eigen1.crit0": { v: "ja", stil: true }, "stap1.eigen1.crit1": { v: "nee", stil: true }, "stap1.eigen1.crit2": { v: "ja", stil: true } });
+gelijk("werkbestand uit 2.0.0: ja wordt een vinkje", kopie(U.Werk.keur(metJa)).antw, werk.antw);
 gelijk("werkbestand: foute check valt weg", kopie(U.Werk.keur({ ...kopie(werk), check: { stap1: { versie: 5, v: {} } } })).check, {});
 gelijk("werkbestand: verkeerd bestand geweigerd", [U.Werk.keur({ hallo: 1 }), U.Werk.keur(null), U.Werk.keur({ ...werk, formaat: "x" })], [null, null, null]);
 gelijk("minuten", [1, 2].map((l) => I.pad.filter((o) => o.les === l).reduce((t, o) => t + o.min, 0)), [81, 56]);

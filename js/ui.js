@@ -160,6 +160,12 @@ const Werk = {
       if (!isObj(ruw[deel])) return null;
       for (const [k, v] of Object.entries(ruw[deel])) if (k !== "__proto__" && ok(v)) s[deel][k] = v;
     }
+    /* 2.0.0: bij het eigen voorbeeld in stap 1 stond "Ja" of "Nog niet". Een "Ja" wordt een vinkje. */
+    for (const id of ["stap1.eigen0", "stap1.eigen1"]) {
+      const oud = [0, 1, 2].map((i) => s.antw[`${id}.crit${i}`]);
+      if (oud.some(Boolean) && !s.antw[id + ".vink"]) s.antw[id + ".vink"] = { v: oud.flatMap((x, i) => (x?.v === "ja" ? [String(i)] : [])).join(","), stil: true };
+      for (const i of [0, 1, 2]) delete s.antw[`${id}.crit${i}`];
+    }
     return s;
   },
   laad() {
