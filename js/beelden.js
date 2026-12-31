@@ -9,14 +9,16 @@ function strook(prijs, tarief) {
   return h("figure", {}, rij(vet("Prijs zonder btw = 100%"), vet(`Btw = ${tarief}%`), vet(`Prijs met btw = ${100 + tarief}%`)),
     rij(e(prijs), [`${euro(prijs)} * ${Reken.getal(tarief)} = `, e(b)], [`${euro(prijs)} + ${euro(b)} = `, e(t)]));
 }
+/* De prijs in drie blokken, in de vaste kleuren. maatstaf = een klein label bij het blok zonder btw. */
+const blokken = (excl, btw, maatstaf) => h("figure", {}, h("div", { class: "strook blokken" }, h("div", { class: "vak g" }, h("span", {}, "Zonder btw"), vet(euro(excl)), maatstaf && h("small", {}, rijk("[[maatstaf van heffing]]"))), h("div", { class: "is" }, "+"), h("div", { class: "vak r" }, h("span", {}, "Btw"), vet(euro(btw))), h("div", { class: "is" }, "="), h("div", { class: "vak" }, h("span", {}, "Met btw"), vet(euro(excl + btw)))));
 /* Vul een bedrag in en zie per tarief het btw-bedrag en de prijs incl. btw. */
 function tariefVergelijker() {
   const id = "vergelijk" + Math.random().toString(36).slice(2), rijen = h("tbody", { "aria-live": "polite" });
   const teken = () => { const c = Reken.leesBedrag(inp.value), ok = c !== null && c >= 0; leeg(rijen, [0, 6, 12, 21].map((t) => { const b = ok && Reken.btw(c, t);
-    return h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", { class: "r" }, ok ? euro(c) + " " : "", `* ${Reken.getal(t)} = `, ok ? vet(euro(b)) : "…"), h("td", { class: "b" }, ok ? [`${euro(c)} + ${euro(b)} = `, vet(euro(c + b))] : "…")); })); };
-  const inp = h("input", { id, type: "text", class: "getal", inputmode: "decimal", autocomplete: "off", oninput: () => teken() }); teken();
-  return h("div", { "data-mag": "" }, h("div", { class: "veld vergelijkveld" }, h("label", { for: id }, "Bedrag excl. btw"), h("span", { class: "met" }, h("span", { "aria-hidden": "true" }, "€"), inp)),
-    h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Btw-tarief", "Btw-bedrag", "Prijs incl. btw"].map((x) => h("th", { scope: "col" }, x)))), rijen)));
+    return h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", { class: "g" }, ok ? euro(c) : "…"), h("td", { class: "r" }, ok ? euro(b) : "…"), h("td", { class: "b" }, ok ? vet(euro(c + b)) : "…")); })); };
+  const inp = h("input", { id, type: "text", class: "getal", inputmode: "decimal", autocomplete: "off", value: "100", oninput: () => teken() }); teken();
+  return h("div", { "data-mag": "" }, h("div", { class: "veld vergelijkveld" }, h("label", { for: id }, "Kies zelf een prijs excl. btw:"), h("span", { class: "met" }, h("span", { "aria-hidden": "true" }, "€"), inp)),
+    h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Btw-tarief", "De winkel ontvangt", "Btw", "Jij betaalt"].map((x) => h("th", { scope: "col" }, x)))), rijen)));
 }
 /* Het geld in twee vakken: van de onderneming, en btw voor de overheid. */
 const tweeVakken = (wie, eigen, btw, noot) => h("div", { class: "tweevak" },

@@ -211,17 +211,13 @@ const Instel = {
       if (typeof t.standVanZaken === "string") uit.tariefwijzer.standVanZaken = t.standVanZaken;
       for (const k of ["0", "6", "12", "21"]) uit.tariefwijzer.tarieven[k] = t.tarieven[k].filter((x) => typeof x === "string" && x.trim());
     } else fout.push("De tariefwijzer ontbreekt of is niet volledig.");
-    if (isObj(ruw.unizoOpdracht)) {
-      uit.unizoOpdracht.tonen = ruw.unizoOpdracht.tonen === true;
-      uit.unizoOpdracht.link = Instel.linkOk(ruw.unizoOpdracht.link) ? ruw.unizoOpdracht.link : "";
-    }
     if (isObj(ruw.terzake)) uit.terzake.link = Instel.linkOk(ruw.terzake.link) ? ruw.terzake.link : "";
     return { uit, fout };
   },
   /* Oefeningen steunen op de tariefwijzer. Verdwijnt of verhuist zo'n product, dan klopt de oplossing niet meer. */
   controleerWijzer(inst) {
     const nodig = Object.values(Inhoud.contexten).flatMap((c) => c.opzoeken.map(([, t, item]) => [t, item]));
-    nodig.push([21, "Fiets"], [6, "Fiets of schoenen laten herstellen (werkuren)"]);
+    nodig.push(...Inhoud.samen.mandjes2.map(([, t, item]) => [t, item]), ...Inhoud.samen.check2.map((x) => [x.tarief, x.wijzer]), [21, "Fiets"], [6, "Fiets of schoenen laten herstellen (werkuren)"]);
     return [...new Set(nodig.filter(([t, item]) => !inst.tariefwijzer.tarieven[t].includes(item)).map(([t, item]) => `“${item}” staat niet meer bij ${t}%, maar een oefening rekent daarop.`))];
   },
   async laad() {

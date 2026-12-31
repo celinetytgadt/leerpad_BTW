@@ -198,18 +198,21 @@
       { vraag: "Een pizzeria koopt ingrediënten voor € 30 en verkoopt de pizza’s voor € 80. Bereken de toegevoegde waarde.", verkoop: 8000, aankoop: 3000, was: "waren de ingrediënten" },
       { vraag: "Een juwelier koopt zilver voor € 60 en verkoopt ringen voor € 150. Bereken de toegevoegde waarde.", verkoop: 15000, aankoop: 6000, was: "was het zilver" }],
     /* De gok bij de start: de prijs is mét 21% btw. */
+    /* De mandjes van stap 2a, voor iedereen dezelfde: [product, tarief, regel in de tariefwijzer]. Met opzet door elkaar. */
+    mandjes2: [["Smartphone", 21, "Smartphone"], ["Frieten om mee te nemen", 6, "Frieten of pizza om mee te nemen"], ["Krant", 0, "Krant"], ["Hotel\u00adovernachting", 12, "Hotelovernachting"], ["Appels", 6, "Groenten en fruit"], ["Koffer", 21, "Koffer"],
+      ["Frieten in de frituur, met bediening", 12, "Eten op restaurant of in de frituur, met bediening"], ["Nieuws\u00adweekblad", 0, "Nieuwsweekblad (algemeen nieuws, minstens 48 keer per jaar)"], ["Festivalticket", 6, "Ticket voor een concert, festival of bioscoop"], ["Game", 21, "Game"]],
     gok: { prijs: 13000, tarief: 21 },
     procent2: { prijs: 20000, tarieven: [10, 1, 21] },
-    start2: { vraag: "Hoeveel is 6% van € 400?", prijs: 40000, tarief: 6 },
+    start2: { vraag: "Hoeveel is de btw (6%) als de prijs zonder btw € 400 is?", prijs: 40000, tarief: 6 },
     zoektarief2: { excl: 5000, incl: 5600, tarief: 12 },
     actie3: { incl: 12100, tarief: 21 },
     ticket2: { excl: 1000, tarief: 12 },
     uitleg2: { prijs: 30000, tarief: 6 },
     start3: { vraag: "Een boek kost € 31,80 incl. 6% btw. Wat is de prijs excl. btw?", totaal: 3180, tarief: 6 },
     check2: [
-      { vraag: "Een boek kost € 20 excl. btw. Zoek het tarief op.", prijs: 2000, tarief: 6, staat: "staat een boek", is: "Is het boek" },
-      { vraag: "Schoenen kosten € 80 excl. btw. Zoek het tarief op.", prijs: 8000, tarief: 21, staat: "staan schoenen", is: "Zijn de schoenen" },
-      { vraag: "Een maaltijd op restaurant kost € 25 excl. btw. Zoek het tarief op.", prijs: 2500, tarief: 12, staat: "staat een maaltijd op restaurant", is: "Is de maaltijd" }],
+      { vraag: "Een boek kost € 20 excl. btw. Zoek het tarief op.", prijs: 2000, tarief: 6, staat: "staat een boek", is: "Is het boek", wijzer: "Boek" },
+      { vraag: "Schoenen kosten € 80 excl. btw. Zoek het tarief op.", prijs: 8000, tarief: 21, staat: "staan schoenen", is: "Zijn de schoenen", wijzer: "Schoenen" },
+      { vraag: "Een maaltijd op restaurant kost € 25 excl. btw. Zoek het tarief op.", prijs: 2500, tarief: 12, staat: "staat een maaltijd op restaurant", is: "Is de maaltijd", wijzer: "Eten op restaurant of in de frituur, met bediening" }],
     tabel3: { 6: 10600, 12: 22400, 21: 121000 },
     zwembril3: { totaal: 2420, tarief: 21 },
     /* Stapcheck van 3a en 3b: de factuur van vraag 1 en 2, en de foute factuur van vraag 3. */

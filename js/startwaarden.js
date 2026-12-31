@@ -105,10 +105,6 @@
       ]
     }
   },
-  "unizoOpdracht": {
-    "tonen": true,
-    "link": "https://www.unizo.be/advies/welke-btw-tarieven-moet-u-toepassen"
-  },
   "terzake": {
     "link": "https://www.vrt.be/vrtnws/nl/kijk/2026/02/26/is-het-nu-6-12-of-21-procent-btw-terzake-test-politici-op-kenn?autoplay=false"
   }

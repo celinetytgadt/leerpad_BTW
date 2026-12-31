@@ -237,6 +237,8 @@ input[type=range] { width: 100%; max-width: 30rem; accent-color: var(--blauw); d
 .gok label { font-weight: 600; }
 .belofte { font-weight: 700; margin-top: 1rem !important; }
 
+.opfris { background: #fff; border-radius: var(--rond); padding: 1rem; margin-bottom: 1rem; }
+.nogeens { margin: 0 0 1rem; }
 .grotezin { font-size: 1.3rem; font-weight: 700; line-height: 1.35; }
 .ticket li .grotezin, .ticket li:has(.details) strong { font-size: 1.1rem; font-weight: 700; }
 .details { font-size: .92rem; padding-left: 1.2rem; margin: 0; }
@@ -322,6 +324,8 @@ figure { margin: 0 0 1rem; }
 figcaption { font-weight: 700; margin-bottom: .5rem; font-size: 1.1rem; }
 .strook { display: grid; grid-template-columns: 1.15fr auto 1.15fr auto 1.15fr; align-items: stretch; margin-bottom: .6rem; }
 .strook .vak { display: flow-root; align-content: center; }
+.blokken .vak > :is(span, strong, small) { display: block; }
+.blokken .vak strong { font-size: 1.4rem; }
 .strook .is { align-self: center; padding: 0 .6rem; font-weight: 700; font-size: 1.4rem; }
 .kaart > h2[tabindex]:focus { outline: none; }
 .zo { display: block; font-weight: 400; font-size: .88rem; max-width: 24rem; }

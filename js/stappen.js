@@ -75,11 +75,16 @@ const stapNaam = (n) => deel("stap" + n)?.nr || n;
 const denkScherm = (id, o, titel = "Wat denk jij?") => ({ id: "denk", soort: "Denk", titel, als: "Klaar als je iets hebt gekozen.", klaar: () => !!S().antw[id]?.v, maak: () => denkvraag({ id, ...(typeof o === "function" ? o() : o) }) });
 /* id = "stap1", formule = "de formule = de berekening", vorige = de stap waarvan de route telt voor de tip om hoger te mikken. */
 const schermStart = (id, vraag, velden, formule, vorige, boven) => ({ id: "route", soort: "Route", titel: "Kies je route", kiestRoute: true, als: "Klaar als je een route start. Zo krijg je oefeningen die bij je passen.", klaar: routeKlaar(id),
-  maak: () => achtereen({ maak: () => kaart({}, startvraag(id, { vraag, velden, formule })), klaar: startKlaar(id) }, () => [boven?.(), routekeuze(id, vorige)]) });
+  maak: () => achtereen({ maak: () => kaart({}, startvraag(id, { vraag, velden, formule })), klaar: startKlaar(id) }, () => [boven?.(S().toets["start." + id]?.uit === "fout"), routekeuze(id, vorige)]) });
 /* Eén oefening tegelijk. Een stuk zonder klaar is een voorbeeld: dat lees je, en daarna klik je verder. Het blijft staan bij de volgende oefening. */
 const alsStap = (s) => (typeof s === "function" ? { maak: s, klaar: altijd, blijft: true } : { klaar: altijd, ...s });
 const schermOefenen = (id, stukken) => ({ id: "oefenen", soort: "Oefen", titel: "Jouw oefeningen", als: "Klaar als alle oefeningen af zijn.", klaar: () => stukken().map(alsStap).every((s) => s.klaar()),
   maak: () => [routewissel(id), stapper(`${id}.oefenen.${R(id)}`, stukken().map(alsStap), "Oefening")] });
+/* Alles op één scherm: een volgend deel verschijnt pas onderaan als het vorige klaar is. */
+const schermStapel = (id, stukken, meer) => ({ id: "oefenen", soort: "Oefen", titel: "Jouw oefeningen", als: "Klaar als alle oefeningen af zijn.", klaar: () => stukken().map(alsStap).every((s) => s.klaar()),
+  maak: () => [routewissel(id), achtereen(stukken().map(alsStap))], ...meer });
+/* Eén oefening in een eigen kader, voor schermStapel. */
+const kaartStuk = (o) => ({ maak: () => kaart({}, oefening(o)), klaar: () => oefAf(o.id) });
 /* De stapcheck. id = de stap waar de check bij hoort, delen = de vragen (zie stapcheck), herhaal = wat de leerling opnieuw oefent na een foute versie B.
    erbij = wat er nog onder de vragen staat, bijAf = wanneer dat klaar is. */
 const schermCheck = (id, delen, herhaal, { erbij, bijAf = altijd, ...meer } = {}) => ({ id: "check", soort: "Test", titel: "Test jezelf", als: "Klaar als alles is ingevuld en nagekeken. Je krijgt meer dan één kans.", zonderHulp: true, klaar: () => checkAf(id) && bijAf(),
@@ -211,7 +216,7 @@ function herhaalOefeningen(basis, keuzeId) {
   }[keuzeId]();
 }
 function opzoekOefening(id, rijen) {
-  return { id, vraag: "Leg elk product in het juiste mandje. Als je twijfelt, doe maar een gokje.", algemeen: "Zoek het product op in de tariefwijzer. Kijk ook of je het meeneemt of ter plaatse gebruikt.", bijFout: () => tariefwijzer(true),
+  return { id, vraag: "Leg elk product in het juiste mandje.", algemeen: "Zoek het product op in de tariefwijzer. Kijk ook of je het meeneemt of ter plaatse gebruikt.", bijFout: () => tariefwijzer(true),
     velden: [{ k: "mand", soort: "manden", items: rijen }], oplossing: rijen.map(([naam, t]) => `${naam}: **${t}%**`) };
 }
 const herhaalScherm = (les) => kaart({ titel: "Wil je nog iets herhalen voor de volgende les?" }, h("fieldset", {}, h("legend", { class: "gewoon" }, "Duid het dan hier aan, zodat je dit sneller terugvindt."), h("div", { class: "opties" }, herhaalKeuzes[les].map(([k, naam]) => h("label", { class: "optie" },
@@ -330,8 +335,8 @@ const procentOefening = () => { const { prijs, tarieven } = G.procent2; return {
 const kasticketScherm = () => {
   const el = h("div", {}), t = G.ticket2, k = "stap2b.geenticket", b = btwVan(t.excl, t.tarief), kies = (aan) => { S().scherm[k] = aan; Werk.bewaar(); teken(); el.querySelector("textarea, input")?.focus(); };
   const knop = (tekst, aan) => maakKnop("tekstknop weetniet geenlees", () => kies(aan), tekst);
-  const eigen = () => kaart({ titel: "Jouw kasticket" }, p("Neem een echt kasticket of een online bestelbevestiging. De btw staat onderaan, vaak per tarief."),
-    open({ id: "stap2b.ticket", q: "Welke btw-tarieven staan op jouw ticket, en hoeveel btw is er betaald?", rijen: 2, optioneel: true, extraKnop: knop("Ik heb geen ticket gevonden", 1) }));
+  const eigen = () => kaart({ titel: "Jouw kasticket" }, p("Neem een kasticket van thuis. Kijk onderaan."),
+    open({ id: "stap2b.ticket", q: "Welke btw-tarieven staan erop? Hoeveel btw is er betaald?", rijen: 2, optioneel: true, weetniet: false, extraKnop: knop("Ik heb geen ticket gevonden", 1) }));
   const voorbeeld = () => kaart({ titel: "Geen ticket gevonden?" }, p("Zoek de btw dan op dit voorbeeld."),
     h("img", { class: "kasticket", src: "afbeeldingen/kasticket.png", width: 1080, height: 1920, alt: `Kasticket van Borcelle Cafe, donderdag 23 oktober. Appeltaart € 5,00 en pompoensoep € 5,00. Totaal excl. btw ${euro(t.excl, true)}. Btw ${t.tarief}%: ${euro(b, true)}. Totaal incl. btw ${euro(t.excl + b, true)}.` }),
     h("div", { "data-mag": "" }, oefening({ id: "stap2b.ticket12", vraag: "Hoeveel btw is er in totaal betaald?", algemeen: "Zoek de rij waar btw en een percentage staat. Welk bedrag staat ernaast?", velden: [{ k: "b", label: "Totaal aan btw", kleur: "rood", antw: b }], plan: null, oplossing: [`Btw ${t.tarief}%: **${euro(b)}**`] })),
@@ -345,7 +350,7 @@ const NIEUWSVRAGEN = ["Wat wordt er duurder, of zou er duurder worden?", "Wie vo
 const filmpje = () => {
   const naar = naarBuiten("https://onderwijs.hetarchief.be/opdrachten/646a64a3-e8d1-4ba9-93e1-3dcd319b84c9");
   return kaart({ titel: "Bekijk het filmpje", klas: "film" },
-    p("Je hebt je leerID nodig. Die kreeg je al eerder, bv. bij de Vlaamse Toetsen. Heb je die niet meer? Contacteer het secretariaat."),
+    p("Je hebt je leerID nodig. Heb je die niet meer? Contacteer het secretariaat."),
     p("Let bij het kijken op deze vraag: **Waar heeft Yousri voor gezorgd door het kopen van een zakje chips?**"),
     h("p", {}, h("a", { ...naar, class: "knop" }, "Bekijk het filmpje (2m12)", nieuwTabblad())),
     h("a", naar, h("img", { src: "afbeeldingen/filmpje-btw.png", width: 910, height: 504, alt: "Filmpje van VRT: belastingen over de toegevoegde waarde" }), nieuwTabblad()));

@@ -294,6 +294,26 @@ function reeks(eerste, extra, stap, slot) {
 }
 const reeksStuk = (eerste, extra, stap) => ({ maak: () => reeks(eerste, extra, stap), klaar: () => reeksKlaar([eerste, ...extra].map((o) => o.id)) });
 
+/* Zoals reeks, maar alles blijft onder elkaar staan: de volgende oefening verschijnt pas onderaan als de vorige niet meteen juist was. */
+function reeksOnder(eerste, extra, stap) {
+  const alle = [eerste, ...extra.map((o) => ({ titel: "Nog een oefening", ...o }))], ids = alle.map((o) => o.id), route = () => S().route[stap] || "samen";
+  if (KIJK) return h("div", {}, alle.map((o) => kaart({}, oefening(o))));
+  const el = h("div", {}), onder = h("div", {}); let n = 0;
+  const erbij = () => { if (n) el.append(p("Nog één keer, zodat het blijft hangen.", "nogeens")); el.append(kaart({}, oefening(alle[n++]))); };
+  const kijk = () => {
+    while (n < alle.length && oefAf(ids[n - 1]) && (!eersteKeer(ids[n - 1]) || S().oef[ids[n]])) erbij();
+    const id = ids[n - 1], r = route();
+    leeg(onder, !oefAf(id) ? "" : eersteKeer(id) ? n < alle.length && r === "samen" && h("div", { class: "knoppen nogeens" }, maakKnop("knop tweede", () => { S().oef[ids[n]] = { v: {}, n: 0 }; const hier = n; kijk(); meld(el); el.querySelectorAll("form.oef")[hier].querySelector("input, .begrip")?.focus(); }, "Ik wil nog een oefening"))
+      : n === alle.length && h("div", { class: "feedback nogeens" }, r !== "samen" ? [p(`Dit is nog lastig. Een route met meer hulp kan helpen: **${Inhoud.routes[r === "kracht" ? "duwtje" : "samen"].naam}**. Je werk blijft bewaard.`), maakKnop("knop tweede", () => { S().route[stap] = r === "kracht" ? "duwtje" : "samen"; Werk.bewaar(); App.teken(); }, "Wissel van route")] : p(VRAAG_EXPERT)));
+    el.append(onder);
+  };
+  erbij(); kijk();
+  el.addEventListener("voortgang", kijk);
+  return el;
+}
+/* Een oefening die de leerling zelf vroeg, moet niet af. */
+const reeksOnderStuk = (eerste, extra, stap) => ({ maak: () => reeksOnder(eerste, extra, stap), klaar: () => reeksKlaar([eerste, ...extra].map((o) => o.id)) });
+
 /* ---------- Eén poging: startvraag, stapcheck en quizvraag delen dit formulier ---------- */
 /* af: het antwoord is gegeven. Het formulier blijft dan staan zoals de leerling het invulde, maar is niet meer te wijzigen. */
 /* knop: null = zonder knop, want dit formulier wordt samen met andere nagekeken. laatst: het nagekeken antwoord, met een vinkje of vraagteken ernaast. */
