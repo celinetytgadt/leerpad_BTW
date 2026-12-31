@@ -111,11 +111,12 @@
     return { rijen, waarde: som("waarde"), door: som("door"), laatste: vorige };
   }
 
-  /* De test van stap 4: drie lege bedragen en één fout bedrag in de zes betalingen. versie 0 = A, 1 = B, 2 = C. De fout staat in elke versie bij een andere betaling. */
+  /* De test van stap 4: drie lege bedragen en één fout bedrag in de zes betalingen. versie 0 = A, 1 = B, 2 = C. De fout staat in elke versie bij een andere betaling.
+     In A is het foute bedrag de btw van betaling 5. Daarom staat die btw er, en ontbreken daar het totaal en de btw van betaling 3: anders verklapt de fout een leeg bedrag. */
   function testketen(schakels, versie) {
-    const { rijen: [een, twee, drie] } = keten(schakels), inB = versie === 1;
+    const { rijen: [een, twee, drie] } = keten(schakels), inB = versie === 1, inA = versie === 0;
     return {
-      leeg: [{ k: "l1", betaling: 3, soort: "incl", bedrag: twee.vIncl }, { k: "l2", betaling: 5, soort: "btw", bedrag: drie.vBtw }, inB ? { k: "l3", betaling: 6, soort: "door", bedrag: drie.door } : { k: "l3", betaling: 4, soort: "door", bedrag: twee.door }],
+      leeg: [...(inA ? [{ k: "l2", betaling: 3, soort: "btw", bedrag: twee.vBtw }, { k: "l1", betaling: 5, soort: "incl", bedrag: drie.vIncl }] : [{ k: "l1", betaling: 3, soort: "incl", bedrag: twee.vIncl }, { k: "l2", betaling: 5, soort: "btw", bedrag: drie.vBtw }]), inB ? { k: "l3", betaling: 6, soort: "door", bedrag: drie.door } : { k: "l3", betaling: 4, soort: "door", bedrag: twee.door }],
       fout: [{ betaling: 6, staat: drie.vBtw, juist: drie.door }, { betaling: 4, staat: twee.vBtw, juist: twee.door }, { betaling: 2, staat: 0, juist: een.door }][versie],
     };
   }

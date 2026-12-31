@@ -101,11 +101,11 @@ gelijk("gok bij de start", [R.excl(S.gok.prijs, S.gok.tarief), R.btw(R.excl(S.go
 gelijk("stap 5: doorstorten en wat de btw de onderneming kost", S.check5.map((x) => [x.ontvangen - x.betaald, x.ontvangen - x.betaald - door(x)]), [[15, 0], [24, 0], [13, 0]].map((r) => r.map(c)));
 { const w = R.keten(I.skateboard).laatste; gelijk("stap 5: de skateboardwinkel", [20000 - w.aIncl + w.vIncl, w.door, w.waarde, w.aBtw, w.vBtw], [260.5, 10.5, 50, 10.5, 21].map(c)); }
 for (const [id, w] of [["hotel", [8.4, 12, 3.6]], ["pukkelpop", [4.2, 6, 1.8]], ["game", [8.4, 12.6, 4.2]]]) { const k = R.keten(I.contexten[id].keten).laatste; gelijk("stap 5, oefening " + id, [k.aBtw, k.vBtw, k.door], w.map(c)); }
-/* De test van stap 4: totaal bij betaling 3, btw bij betaling 5, dan het derde lege bedrag en de fout (fout → juist) in versie A, B en C. */
-const test4 = { hotel: [48.4, 12, [[4, 4.2], [6, 3.6], [4, 4.2]], [[6, 12, 3.6], [4, 8.4, 4.2], [2, 0, 4.2]]], pukkelpop: [24.2, 6, [[4, 2.1], [6, 1.8], [4, 2.1]], [[6, 6, 1.8], [4, 4.2, 2.1], [2, 0, 2.1]]], game: [48.4, 12.6, [[4, 2.1], [6, 4.2], [4, 2.1]], [[6, 12.6, 4.2], [4, 8.4, 2.1], [2, 0, 6.3]]] };
-for (const [id, [l1, l2, l3, fouten]] of Object.entries(test4)) for (const i of [0, 1, 2]) { const t = R.testketen(I.contexten[id].keten, i);
-  gelijk(`test stap 4, ${id}, versie ${"ABC"[i]}`, [t.leeg.map((x) => [x.betaling, x.soort, x.bedrag]), t.fout], [[[3, "incl", c(l1)], [5, "btw", c(l2)], [l3[i][0], "door", c(l3[i][1])]], { betaling: fouten[i][0], staat: c(fouten[i][1]), juist: c(fouten[i][2]) }]);
-  gelijk(`test stap 4, ${id}, versie ${"ABC"[i]}: de fout is geen leeg bedrag`, t.leeg.some((x) => x.betaling === t.fout.betaling), false); }
+/* De test van stap 4: totaal bij betaling 3 en btw bij betaling 5 (B en C), btw bij betaling 3 en totaal bij betaling 5 (A), dan het derde lege bedrag en de fout (fout → juist) in versie A, B en C. */
+const test4 = { hotel: [48.4, 12, [8.4, 112], [[4, 4.2], [6, 3.6], [4, 4.2]], [[6, 12, 3.6], [4, 8.4, 4.2], [2, 0, 4.2]]], pukkelpop: [24.2, 6, [4.2, 106], [[4, 2.1], [6, 1.8], [4, 2.1]], [[6, 6, 1.8], [4, 4.2, 2.1], [2, 0, 2.1]]], game: [48.4, 12.6, [8.4, 72.6], [[4, 2.1], [6, 4.2], [4, 2.1]], [[6, 12.6, 4.2], [4, 8.4, 2.1], [2, 0, 6.3]]] };
+for (const [id, [l1, l2, inA, l3, fouten]] of Object.entries(test4)) for (const i of [0, 1, 2]) { const t = R.testketen(I.contexten[id].keten, i);
+  gelijk(`test stap 4, ${id}, versie ${"ABC"[i]}`, [t.leeg.map((x) => [x.betaling, x.soort, x.bedrag]), t.fout], [[...(i ? [[3, "incl", c(l1)], [5, "btw", c(l2)]] : [[3, "btw", c(inA[0])], [5, "incl", c(inA[1])]]), [l3[i][0], "door", c(l3[i][1])]], { betaling: fouten[i][0], staat: c(fouten[i][1]), juist: c(fouten[i][2]) }]);
+  gelijk(`test stap 4, ${id}, versie ${"ABC"[i]}: de fout is geen leeg bedrag`, t.leeg.some((x) => x.betaling === t.fout.betaling || x.bedrag === t.fout.staat), false); }
 // Terugblik, opfrissen, quiz, een week later
 gelijk("lamp", R.incl(S.lamp.prijs, 21), c(84.7));
 gelijk("terugblik: strip en factuur", [R.excl(S.strip.totaal, S.strip.tarief), S.strip.totaal, R.btw(S.terugfactuur[0], 21), R.incl(S.terugfactuur[0], 21), ...S.terugfactuur], [12, 12.72, 29.4, 169.4, 140, 29.4, 169.4].map(c));
