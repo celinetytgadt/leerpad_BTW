@@ -70,7 +70,7 @@
     "tarieven": {
       "0": [
         "Krant",
-        "Nieuwsweekblad (algemeen nieuws, minstens 48 keer per jaar)"
+        "Weekblad (algemeen nieuws, minstens 48 keer per jaar)"
       ],
       "6": [
         "Brood",
@@ -104,9 +104,6 @@
         "Bier en wijn"
       ]
     }
-  },
-  "terzake": {
-    "link": "https://www.vrt.be/vrtnws/nl/kijk/2026/02/26/is-het-nu-6-12-of-21-procent-btw-terzake-test-politici-op-kenn?autoplay=false"
   }
 }
 );

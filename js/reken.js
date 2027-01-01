@@ -27,10 +27,8 @@
     return (honderdsten < 0 ? "−" : "") + s;
   };
 
-  /* Leest wat een leerling typt. Geeft honderdsten terug, of null als het geen getal is. */
-  function leesBedrag(tekst) {
-    let s = String(tekst == null ? "" : tekst).toLowerCase()
-      .replace(/[−–—]/g, "-").replace(/euro|eur|€|%|\s/g, "");
+  /* Leest één getal: komma of punt als decimaalteken. Een punt gevolgd door precies drie cijfers is een duizendtal. Geeft null als het geen getal is. */
+  function leesGetal(s) {
     const komma = s.lastIndexOf(","), punt = s.lastIndexOf(".");
     if (komma >= 0 && punt >= 0) {
       s = komma > punt ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
@@ -39,8 +37,14 @@
     } else if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
       s = s.replace(/\./g, "");
     }
-    if (!/^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s)) return null;
-    const n = parseFloat(s) * 100;
+    return /^[+-]?(\d+(\.\d*)?|\.\d+)$/.test(s) ? parseFloat(s) : null;
+  }
+  /* Leest wat een leerling typt. Geeft honderdsten terug, of null als het geen getal is. */
+  function leesBedrag(tekst) {
+    const g = leesGetal(String(tekst == null ? "" : tekst).toLowerCase()
+      .replace(/[−–—]/g, "-").replace(/euro|eur|€|%|\s/g, ""));
+    if (g === null) return null;
+    const n = g * 100;
     return Math.abs(n) > 1e11 ? null : rond(n) + 0;
   }
 
@@ -50,7 +54,7 @@
     return g.length === 4 && [0, 6, 12, 21].every((t) => g.includes(t));
   }
 
-  /* Typische fouten (deel 8e). Geeft de vraag voor de leerling, of null als de fout niet herkend is. */
+  /* Typische fouten (deel 7e). Geeft de vraag voor de leerling, of null als de fout niet herkend is. */
   const fouten = {
     waarde: (w, { verkoop, aankoop, was }) =>
       w === verkoop + aankoop ? "Je telde de prijzen op. Zoek je het totaal, of wat er extra bijkwam?"
@@ -121,17 +125,17 @@
     };
   }
 
-  /* Rekenmachine: + − × ÷ en haakjes, zonder eval. Geeft een getal of null. */
+  /* Rekenmachine: + − × ÷ en haakjes, zonder eval. Leest elk getal zoals leesBedrag. Geeft een getal of null. */
   function bereken(tekst) {
-    const t = String(tekst).replace(/\s|€/g, "").replace(/,/g, ".").replace(/[×x]/g, "*").replace(/[÷:]/g, "/").replace(/−/g, "-");
+    const t = String(tekst).replace(/\s|€/g, "").replace(/[×x]/g, "*").replace(/[÷:]/g, "/").replace(/−/g, "-");
     let i = 0;
     const factor = () => {
       if (t[i] === "-") { i++; return -factor(); }
       if (t[i] === "(") { i++; const v = som(); if (t[i++] !== ")") throw 0; return procent(v); }
-      const m = /^(\d+\.?\d*|\.\d+)/.exec(t.slice(i));
-      if (!m) throw 0;
+      const m = /^[\d.,]+/.exec(t.slice(i)), g = m && leesGetal(m[0]);
+      if (g === null) throw 0;
       i += m[0].length;
-      return procent(parseFloat(m[0]));
+      return procent(g);
     };
     const procent = (v) => { while (t[i] === "%") { i++; v /= 100; } return v; };
     const maal = () => { let v = factor(); while (t[i] === "*" || t[i] === "/") { const op = t[i++], w = factor(); v = op === "*" ? v * w : v / w; } return v; };

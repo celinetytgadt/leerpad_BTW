@@ -14,12 +14,12 @@
       denkwaarde: "Omdat het hotel er iets van maakt: een kamer die klaar is",
       beeld: { tussen: "→", vakken: [{ boven: "vroeger", groot: "6% btw" }, { boven: "sinds 1 maart 2026", groot: "12% btw" }] },
       denk1: "Een hotel huurt voor € 40 lakens, handdoeken en badjassen. Een gast betaalt € 100 voor een nacht. Waarom wil die gast meer betalen dan € 40?",
-      doet: "Het hotel richt de kamers in, huurt lakens, handdoeken en badjassen en maakt je kamer klaar, zodat jij een andere plaats kunt bezoeken.", som: ["het linnen", "de overnachting"], alsof: "het hotel alleen lakens aankoopt",
+      doet: "Het hotel richt de kamers in, huurt lakens, handdoeken en badjassen en maakt je kamer klaar. Zo kun jij er comfortabel slapen.", som: ["de lakens, handdoeken en badjassen", "de overnachting"], alsof: "het hotel enkel lakens, handdoeken en badjassen huurt. De huurprijs is hier de aankoopprijs",
       stap1: { verkoop: 10000, aankoop: 4000, was: "was het gehuurde linnen", vraag: "Een hotel huurt lakens, handdoeken en badjassen voor € 40 en verkoopt 1 nacht voor € 100. Bereken de toegevoegde waarde." },
       opzoeken: [["Hotelovernachting", 12, "Hotelovernachting"], ["Diner in het hotelrestaurant", 12, "Eten op restaurant of in de frituur, met bediening"], ["Koffer kopen voor je reis", 21, "Koffer"], ["Pizza om mee te nemen naar je kamer", 6, "Frieten of pizza om mee te nemen"], ["Krant", 0, "Krant"]],
       wat2: "Een overnachting kost",
       stap2: { voorbeeld: 10000, half: 20000, zelf: 15000, extra: [9000, 25000] },
-      stap3: { zelf: 8960, extra: [13440, 22400] },
+      stap3: { zelf: 8960, extra: [13440, 33600] },
       factuur: { verkoper: "Linnenverhuurder", koper: "Hotel", lijn: "Huur van linnen", nr: "2026-214", datum: "14 september 2026", excl: 4000, tarief: 21 },
       keten: [{ naam: "Linnen\u00adfabri\u00adkant", wie: "de linnenfabrikant", tarief: 21, verkoop: 2000 }, { naam: "Linnen\u00adver\u00adhuur\u00adder", wie: "de linnenverhuurder", tarief: 21, verkoop: 4000 }, { naam: "Hotel", wie: "het hotel", tarief: 12, verkoop: 10000 }],
       ketenTitel: "Hotel: 1 nacht",
@@ -29,14 +29,14 @@
       onderneming: "het hotel", klant: "de hotelgast",
       model6: (b) => [`Het hotel betaalt ${b.betaald} btw bij de aankoop. Die mag het aftrekken. Van zijn klanten ontvangt het ${b.ontvangen} btw. Daarvan betaalt het ${b.door} aan de overheid. Er blijft geen btw over in de kassa, dus btw is voor het hotel geen kost en ook geen opbrengst.`,
         `Jij betaalt ${b.ontvangen} btw en kunt niets aftrekken, want je verkoopt de overnachting niet door. Voor jou is btw wel een kost.`],
-      opdrachtA: { van: 6, naar: 12, nu: 10600, straks: 11200, zelfdeExcl: 9464, was: 10000, noot: "vóór 1 maart 2026" },
+      opdrachtA: { van: 6, naar: 12, nu: 10600, straks: 11200, zelfdeExcl: 9464, was: 10000, noot: "vóór 1 maart 2026", sinds: "1 maart 2026" },
     },
     pukkelpop: {
       naam: "Pukkelpop", tarief: 6,
       denkwaarde: "Omdat het festival er iets van maakt: artiesten, een podium en sfeer",
       beeld: { tussen: "of", vakken: [{ boven: "dagticket", prijs: 13400, onder: "met 6% btw" }, { boven: "dagticket", prijs: 14200, onder: "met 12% btw" }] },
       denk1: "Een festival huurt een geluidsinstallatie. Dat kost € 20 per bezoeker. Een ticket kost € 100. Waarom wil jij meer betalen dan € 20?",
-      doet: "Het festival huurt een geluidsinstallatie, boekt de artiesten, bouwt een podium en voorziet sanitair en EHBO, zodat jij kunt genieten van je favoriete artiesten.", som: ["de geluidsinstallatie", "het ticket"], alsof: "het festival alleen een geluidsinstallatie huurt",
+      doet: "Het festival huurt een geluidsinstallatie, boekt de artiesten, bouwt een podium en voorziet sanitair en EHBO, zodat jij kunt genieten van je favoriete artiesten.", som: ["de geluidsinstallatie", "het ticket"], alsof: "het festival enkel een geluidsinstallatie huurt. De huurprijs is hier de aankoopprijs",
       stap1: { verkoop: 10000, aankoop: 2000, was: "was de gehuurde geluidsinstallatie", vraag: "Een festival huurt een geluidsinstallatie voor € 20 per bezoeker en verkoopt 1 ticket voor € 100. Bereken de toegevoegde waarde." },
       opzoeken: [["Festivalticket", 6, "Ticket voor een concert, festival of bioscoop"], ["Losse festivalcamping", 12, "Camping"], ["Hamburger in een restaurant", 12, "Eten op restaurant of in de frituur, met bediening"], ["Hamburger van een foodtruck", 6, "Frieten of pizza om mee te nemen"]],
       wat2: "Een festivalticket kost",
@@ -80,7 +80,7 @@
   /* Het voorbeeld voor iedereen in stap 4. De houthakker betaalt niets voor het hout. */
   const skateboard = [{ naam: "Hout\u00adhakker", wie: "de houthakker", tarief: 21, verkoop: 2000 }, { naam: "Fabri\u00adkant", wie: "de fabrikant", tarief: 21, verkoop: 5000 }, { naam: "Winkel", wie: "de winkel", tarief: 21, verkoop: 10000 }];
   const skateverhaal = {
-    intro: "We doorlopen alle stappen van grondstof tot consument door het geld te volgen. Stel dat iedereen start met € 200 in de kassa of portefeuille.",
+    intro: "We doorlopen alle stappen van grondstof tot consument door het geld te volgen. Stel dat iedereen start met € 200 in de kassa of portemonnee.",
     schakels: ["**De houthakker** heeft een bos vol hout. De houthakker betaalt niets voor dat hout.", "**De fabrikant** koopt het hout van de houthakker voor € 20 excl. btw en maakt er een skateboard van.", "**De winkel** koopt het skateboard van de fabrikant voor € 50 excl. btw en verkoopt het aan consumenten zoals jij.", "**Jij** koopt het skateboard van de winkel voor € 100 excl. btw."],
     tarief: "Het btw-tarief is 21%. We doen alsof dit de enige aankopen zijn.",
   };
@@ -106,7 +106,7 @@
   const woorden = {
     "aftrekken": ["De btw die je betaalde, van de ontvangen btw afhalen", "€ 15 ontvangen, € 6 betaald: je betaalt € 9 aan de overheid"],
     "bedrijfskolom": ["Alle ondernemingen na elkaar, tot bij de klant", "Houthakker, skateboardfabrikant, winkelier"],
-    "btw": ["Belasting op de toegevoegde waarde", null],
+    "btw": ["Belasting over de toegevoegde waarde", null],
     "consument": ["Wie iets koopt om het zelf te gebruiken", "Jij, als je een skateboard koopt"],
     "directe belasting": ["Belasting die je rechtstreeks aan de overheid betaalt", "De personenbelasting"],
     "doorgeefluik": ["Wie geld krijgt en het gewoon doorgeeft", "De winkel geeft de btw door aan de overheid"],
@@ -125,7 +125,7 @@
   const quizniveaus = [
     ["Competent", "vraag 10 en 11", "je volgt het geld in de kassa en bewijst met bedragen voor wie btw een kost is."],
     ["In ontwikkeling", "vraag 7 tot 9", "je rekent terug, berekent wat de winkel aan de overheid betaalt en legt uit hoe de winkel waarde toevoegt."],
-    ["Starter", "vraag 1 tot 6", "je kent de tarieven, berekent btw, leest een factuur en weet voor wie btw een kost is."],
+    ["Starter", "vraag 1 tot 6", "je kent de tarieven, berekent btw, controleert een factuur en weet voor wie btw een kost is."],
   ];
 
   /* Alle onderdelen, in volgorde. Pas de minuten enkel hier aan. nr = het nummer op het scherm, plan = het stappenplan onder Hulp,
@@ -151,9 +151,9 @@
      groot = de grote zin, kan = de details eronder. */
   const doelen = [
     { les: 1, nr: "1", stappen: ["stap1"], groot: "Ik leg uit waarom de verkoopprijs van een winkel hoger ligt dan de aankoopprijs", kan: ["Ik geef 2 voorbeelden van toegevoegde waarde", "Ik bereken de toegevoegde waarde"] },
-    { les: 1, nr: "2", stappen: ["stap2a", "stap2b"], groot: "Ik reken elk kasticket na", kan: ["Ik noem de 4 btw-tarieven", "Ik zoek het btw-tarief van goederen en diensten op", "Ik bereken het btw-bedrag en de prijs incl. btw"] },
+    { les: 1, nr: "2", stappen: ["stap2a", "stap2b"], groot: "Ik reken elk kasticket na", kan: ["Ik noem de 4 btw-tarieven", "Ik zoek het btw-tarief van goederen en diensten op", "Ik bereken het btw-bedrag en de prijs incl. btw", "Ik leg uit waarom btw een indirecte belasting is"] },
     { les: 1, nr: "3", stappen: ["stap3a", "stap3b"], groot: "Ik controleer of een factuur klopt", kan: ["Ik bereken de prijs excl. btw als ik de prijs incl. btw ken", "Ik duid de maatstaf van heffing, het bedrag excl. btw, het btw-bedrag en het bedrag incl. btw aan", "Ik vind een rekenfout en verbeter ze"] },
-    { les: 2, nr: "4", stappen: ["stap4"], groot: "Ik volg het geld van de klant tot bij de overheid", kan: ["Ik bereken hoeveel btw een onderneming aan de overheid betaalt", "Ik leg uit wie de btw betaalt in een bedrijfskolom"] },
+    { les: 2, nr: "4", stappen: ["stap4"], groot: "Ik volg het geld van de klant tot bij de overheid", kan: ["Ik bereken hoeveel btw een onderneming aan de overheid betaalt", "Ik leg uit wie de btw draagt in een bedrijfskolom"] },
     { les: 2, nr: "5", stappen: ["stap5"], groot: "Ik bewijs voor wie btw een kost is", kan: ["Ik leg met bedragen uit voor wie btw een kost is, en voor wie niet"] },
   ];
   /* De regels op "Mijn ticket": de grote zin met de details eronder. Stap 6 heeft geen eigen doel, maar wel een regel (geenDoel): die telt niet mee bij "Nog ... doelen te gaan". */
@@ -176,9 +176,9 @@
   const woordVanaf = { "aftrekken": "stap4", "drager van de btw": "stap4/wie", "doorgeefluik": "stap5/uitleg" };
 
   const tarieven = [
-    [0, "Enkele uitzonderingen", "Kranten en nieuwsweekbladen"],
-    [6, "Vooral basisproducten", "Voeding, boeken, afhaalmaaltijden, concerttickets"],
-    [12, "Een kleine tussengroep", "Eten op restaurant, hotel, camping"],
+    [0, "Enkele uitzonde\u00adringen", "Kranten en weekbladen"],
+    [6, "Vooral basis\u00adproducten", "Voeding, boeken, afhaal\u00admaaltijden, concert\u00adtickets"],
+    [12, "Een kleine tussen\u00adgroep", "Eten op restaurant, hotel, camping"],
     [21, "Al de rest", "Kleding, smartphones, meubels"],
   ];
 
@@ -198,13 +198,13 @@
     /* De gok bij de start: de prijs is mét 21% btw. */
     /* De mandjes van stap 2a, voor iedereen dezelfde: [product, tarief, regel in de tariefwijzer]. Met opzet door elkaar. */
     mandjes2: [["Smartphone", 21, "Smartphone"], ["Frieten om mee te nemen", 6, "Frieten of pizza om mee te nemen"], ["Krant", 0, "Krant"], ["Hotel\u00adovernachting", 12, "Hotelovernachting"], ["Appels", 6, "Groenten en fruit"], ["Koffer", 21, "Koffer"],
-      ["Frieten in de frituur, met bediening", 12, "Eten op restaurant of in de frituur, met bediening"], ["Nieuws\u00adweekblad", 0, "Nieuwsweekblad (algemeen nieuws, minstens 48 keer per jaar)"], ["Festivalticket", 6, "Ticket voor een concert, festival of bioscoop"], ["Game", 21, "Game"]],
+      ["Frieten in de frituur, met bediening", 12, "Eten op restaurant of in de frituur, met bediening"], ["Weekblad", 0, "Weekblad (algemeen nieuws, minstens 48 keer per jaar)"], ["Festivalticket", 6, "Ticket voor een concert, festival of bioscoop"], ["Game", 21, "Game"]],
     gok: { prijs: 13000, tarief: 21 },
     procent2: { prijs: 20000, tarieven: [10, 1, 21] },
     start2: { vraag: "Hoeveel is de btw (6%) als de prijs zonder btw € 400 is?", prijs: 40000, tarief: 6 },
     zoektarief2: { excl: 5000, incl: 5600, tarief: 12 },
     actie3: { incl: 12100, tarief: 21 },
-    ticket2: { excl: 1000, tarief: 12 },
+    ticket2: { naam: "Café De Soeplepel", datum: "Donderdag 15 oktober 2026", producten: [["1 Appeltaart", 560], ["1 Pompoensoep", 560]], excl: 1000, tarief: 12 },
     uitleg2: { prijs: 30000, tarief: 6 },
     start3: { vraag: "Een boek kost € 31,80 incl. 6% btw. Wat is de prijs excl. btw?", totaal: 3180, tarief: 6 },
     check2: [
@@ -213,11 +213,15 @@
       { vraag: "Een maaltijd op restaurant kost € 25 excl. btw. Zoek het tarief op.", prijs: 2500, tarief: 12, staat: "staat een maaltijd op restaurant", is: "Is de maaltijd", wijzer: "Eten op restaurant of in de frituur, met bediening" }],
     tabel3: { 6: 10600, 12: 22400, 21: 121000 },
     zwembril3: { totaal: 2420, tarief: 21 },
-    /* Stapcheck van 3a en 3b: de factuur van vraag 1 en 2, en de foute factuur van vraag 3. */
+    /* Stapcheck van 3a en 3b: de factuur van vraag 1, die van vraag 2 en de foute factuur van vraag 3. */
     check3: [
       { verkoper: "Meubelfabriek", koper: "Meubelwinkel", lijn: "1 tafel", nr: "2026-118", datum: "3 november 2026", excl: 15000, tarief: 21 },
       { verkoper: "Uitgeverij", koper: "Boekhandel", lijn: "30 leesboeken", nr: "2026-0467", datum: "12 november 2026", excl: 45000, tarief: 6 },
       { verkoper: "Kledingfabriek", koper: "Kledingwinkel", lijn: "10 truien", nr: "2026-253", datum: "20 november 2026", excl: 22000, tarief: 21 }],
+    check3begrip: [
+      { verkoper: "Meubelfabriek", koper: "Meubelwinkel", lijn: "1 kast", nr: "2026-124", datum: "5 november 2026", excl: 30000, tarief: 21 },
+      { verkoper: "Uitgeverij", koper: "Boekhandel", lijn: "20 kinderboeken", nr: "2026-0474", datum: "16 november 2026", excl: 35000, tarief: 6 },
+      { verkoper: "Kledingfabriek", koper: "Kledingwinkel", lijn: "6 jassen", nr: "2026-260", datum: "24 november 2026", excl: 60000, tarief: 21 }],
     check3fout: [
       { verkoper: "Meubelfabriek", koper: "Meubelwinkel", lijn: "5 stoelen", nr: "2026-131", datum: "9 november 2026", excl: 50000, tarief: 21, fouteBtw: 2100, foutTotaal: 52100, mis: "Het tarief staat er als bedrag. 21% is niet € 21." },
       { verkoper: "Uitgeverij", koper: "Boekhandel", lijn: "20 stripverhalen", nr: "2026-0482", datum: "18 november 2026", excl: 20000, tarief: 6, fouteBtw: 1272, foutTotaal: 21272, mis: "De btw is berekend op het totaal, in plaats van op de maatstaf van heffing." },
@@ -248,7 +252,7 @@
     /* Test jezelf van stap 5: versie A, B en C */
     check5: [{ een: "Een speelgoedwinkel", wie: "de speelgoedwinkel", betaald: 900, ontvangen: 2400 }, { een: "Een meubelwinkel", wie: "de meubelwinkel", betaald: 1600, ontvangen: 4000 }, { een: "Een fietsenmaker", wie: "de fietsenmaker", betaald: 500, ontvangen: 1800 }],
     fris2: { verkoop: 10000, aankoop: 4500, jas: 5000, totaal: 10890, factuur: [8000, 1680, 9680] },
-    fiets: { aankoop: 20000, verkoop: 30000, tarief: 21, helm: 3630, kassa: 50000 },
+    fiets: { aankoop: 20000, verkoop: 30000, tarief: 21, foutTotaal: 23200, helm: 5445, kassa: 50000 },
     week: { sleutelhanger: 1210, betaald: 1000, ontvangen: 2500, factuur: [5000, 1050, 6050] },
   };
 

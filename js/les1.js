@@ -29,9 +29,9 @@ const UITLEGKEUZE = "stap2a.vorm";
 /* Voor iedereen, welke vorm de leerling ook koos. Ook bij een fout in het opfrissen van les 2. */
 const indirectUitleg = () => kaart({ titel: "Een indirecte belasting", klas: "uitleg" }, p("Jij betaalt btw niet rechtstreeks aan de overheid, maar via de winkel. Daarom is btw een **[[indirecte belasting]]**."), p("De personenbelasting betaal je wel rechtstreeks aan de overheid. Dat is een **[[directe belasting]]**."));
 function uitlegOfFilmpje() {
-  const doos = h("div", { role: "status" }), lees = () => kaart({ titel: "Wat betekent btw?", klas: "uitleg" }, p("Btw betekent **belasting op de [[toegevoegde waarde]]**."),
+  const doos = h("div", { role: "status" }), lees = () => kaart({ titel: "Wat betekent btw?", klas: "uitleg" }, p("Btw betekent **belasting over de [[toegevoegde waarde]]**."),
     p("Je betaalt btw op bijna alles wat je koopt: een reep chocolade, een smartphone, appels, een fiets, een busticket ..."), p("Dat geld is voor de overheid. Die betaalt er scholen, wegen en ziekenhuizen mee."),
-    p("Het gewone tarief is 21%. Voor sommige producten en diensten is het 0%, 6% of 12%. In deze stap leer je welk tarief waarvoor geldt. Daarna leer je de btw berekenen."), p("Waarom heet het een belasting op de toegevoegde waarde? Dat ontdek je in stap 4."));
+    p("Het gewone tarief is 21%. Voor sommige producten en diensten is het 0%, 6% of 12%. In deze stap leer je welk tarief waarvoor geldt. Daarna leer je de btw berekenen."), p("Waarom heet het een belasting over de toegevoegde waarde? Dat ontdek je in stap 4."));
   const toon = () => { const v = S().antw[UITLEGKEUZE]?.v; leeg(doos, KIJK ? [lees(), filmpje()] : v === "film" ? filmpje() : v === "lees" ? lees() : ""); };
   const kies = kaart({}, opties("vorm", "Wat is btw? Kies hoe je het wilt ontdekken.", [["lees", "Ik lees de uitleg"], ["film", "Ik bekijk het filmpje"]], S().antw[UITLEGKEUZE]?.v, (v) => { S().antw[UITLEGKEUZE] = { v, stil: true }; toon(); meld(kies); }));
   toon();
@@ -47,11 +47,11 @@ const zoekOplossing = (f) => { const t = inclVan(f.excl, f.tarief); return [`Bed
 const herstelOplossing = (x) => { const b = btwVan(x.excl, x.tarief); return [x.mis, `Btw = ${euro(x.excl)} * ${Reken.getal(x.tarief)} = **${euro(b)}**`, `Te betalen = ${euro(x.excl)} + ${euro(b)} = **${euro(x.excl + b)}**`]; };
 /* Wat zag de leerling over het hoofd? */
 const herstelFout = (x) => (r) => herstelMis(x).includes("btw") && r?.btw === undefined ? `Reken de btw na. Hoeveel is ${x.tarief}% van ${euro(x.excl)}?` : r?.btw !== undefined ? Reken.fouten.btwbedrag(Reken.leesBedrag(r.btw), x) || (r.incl === undefined && x.fouteBtw ? "De btw verandert. Klopt het bedrag bij Te betalen dan nog?" : null) : null;
-/* Stapcheck van 3a en 3b samen. Vraag 1 en 2 gaan over dezelfde factuur. */
+/* Stapcheck van 3a en 3b samen. Elke vraag heeft een eigen factuur. */
 const checkStap3 = () => schermCheck("stap3b", () => [
   { k: "bedragen", versies: G.check3.map((f) => ({ vraag: "Vul de ontbrekende bedragen in.", velden: zoekVelden(f), opmaak: (e) => factuur(f, { cel: (k) => e[k] }), uitwerking: () => schema(zoekOplossing(f)) })) },
-  { k: "begrippen", versies: G.check3.map((f) => ({ vraag: "Zet de vier begrippen op de juiste plaats.", velden: [mk.begrippen(f)], opmaak: (e) => e.plaats, uitwerking: () => factuurMetUitleg(f) })) },
-  { k: "fout", versies: G.check3fout.map((x) => ({ vraag: "In deze tweede factuur zit een fout. Duid ze aan en verbeter ze.", velden: [{ k: "her", soort: "herstel", factuur: x, fout: herstelFout(x) }], opmaak: (e) => e.her, uitwerking: () => lijst(herstelOplossing(x), "ol") })) }],
+  { k: "begrippen", versies: G.check3begrip.map((f) => ({ vraag: "Zet de vier begrippen op de juiste plaats.", velden: [mk.begrippen(f)], opmaak: (e) => e.plaats, uitwerking: () => factuurMetUitleg(f) })) },
+  { k: "fout", versies: G.check3fout.map((x) => ({ vraag: "In deze factuur zit een fout. Duid ze aan en verbeter ze.", velden: [{ k: "her", soort: "herstel", factuur: x, fout: herstelFout(x) }], opmaak: (e) => e.her, uitwerking: () => lijst(herstelOplossing(x), "ol") })) }],
   (beurt) => [beurt.bedragen?.uit === "fout" ? "stap3a" : "stap3b", "oefenen"]);
 
 /* ---------- Stap 3b: oefenen op facturen ---------- */
@@ -80,8 +80,7 @@ function factuurStukken() {
   const reeks2 = [vlekOefening("stap3b.o2", v, route, `Op deze factuur is een vlek gekomen. Je leest enkel nog: te betalen ${euro(inclVan(v.excl, v.tarief))}, btw ${v.tarief}%. Welke bedragen stonden er?`), ...G.extra4.map((e, i) => vlekOefening("stap3b.o2extra" + i, e, route))], af2 = () => reeksKlaar(reeks2.map((o) => o.id));
   const btwPer = Object.fromEntries(tt.lijnen.map(([, e, t]) => [t, btwVan(e, t)])), som = tt.lijnen.reduce((s, [, e, t]) => s + e + btwVan(e, t), 0);
   return [
-    kaartStuk({ id: o1, plan: 4, titel: "Oefening 1: lezen", q: "Zet de vier begrippen op de factuur", vraag: "Zet de vier begrippen op de juiste plaats.", velden: [mk.begrippen(f)], opmaak: (e) => e.plaats,
-      oplossing: [`Bedrag excl. btw en maatstaf van heffing: allebei bij **${euro(f.excl)}**`, `Btw-bedrag: bij **${euro(btwVan(f.excl, f.tarief))}**`, `Bedrag incl. btw: bij **${euro(inclVan(f.excl, f.tarief))}**`] }),
+    kaartStuk(mk.lezen(o1, f, { titel: "Oefening 1: lezen", planTekst: "Zoek eerst het bedrag zonder btw. Op dat bedrag bereken je de btw. Dat is de maatstaf van heffing." })),
     openStuk({ id: "stap3b.waarom21", q: C().vraag21, model: C().waarom21 }),
     voorstelStuk(1, () => af(o1) && !juist(o1) && MEERHULP[route], altijd),
     ((s) => ({ klaar: s.klaar, maak: () => [h("h2", { class: "na-voorstel", tabindex: "-1" }, "Oefening 2: aanvullen"), s.maak()] }))(reeksOnderStuk(reeks2[0], reeks2.slice(1), "stap3b")),
@@ -95,7 +94,7 @@ function factuurStukken() {
 
 const LES1 = [
   { id: "stap1", schermen: () => [
-    denkScherm("stap1.denk", () => ({ q: C().denk1, opties: [["waarde", C().denkwaarde], ["btw", "Omdat er btw op zit"], ["zomaar", "Omdat een onderneming zomaar elke prijs vraagt"]], juist: "waarde", na: "Klanten betalen meer als een onderneming iets toevoegt. Hoe dat heet, lees je op het volgende scherm." })),
+    denkScherm("stap1.denk", () => ({ intro: "Alle prijzen in deze stap zijn zonder btw.", q: C().denk1, opties: [["waarde", C().denkwaarde], ["btw", "Omdat er btw op zit"], ["zomaar", "Omdat een onderneming zomaar elke prijs vraagt"]], juist: "waarde", na: "Klanten betalen meer als een onderneming iets toevoegt. Hoe dat heet, lees je op het volgende scherm." })),
     { id: "uitleg", soort: "Uitleg", titel: "Uitleg", klaar: altijd, maak: () => kaart({ titel: "Waarom betaal je meer?", klas: "uitleg" }, p("De onderneming doet iets waardoor het product meer waard wordt voor jou. " + C().doet), p("Die extra waarde heet de **toegevoegde waarde**."),
       h("h2", {}, "Zo bereken je dat"), p("**Toegevoegde waarde = verkoopprijs − aankoopprijs**"), waardeSom(C().stap1, C().som), h("p", { class: "klein tussenkop" }, `Dit is een vereenvoudigd voorbeeld. We doen alsof ${C().alsof}.`)) },
     schermStart("stap1", G.start1.vraag, [{ k: "w", label: "Toegevoegde waarde", kleur: "groen", antw: G.start1.verkoop - G.start1.aankoop }], `toegevoegde waarde = verkoopprijs − aankoopprijs = ${euro(G.start1.verkoop)} − ${euro(G.start1.aankoop)} = ${euro(G.start1.verkoop - G.start1.aankoop)}`),
@@ -149,7 +148,7 @@ const LES1 = [
         velden: Object.entries(G.tabel3).flatMap(([q, prijs]) => [{ k: "d" + q, label: `Delen door, bij ${q}%`, eenheid: "/", kort: true, antw: 100 + Number(q), fout: (w) => w === (100 + Number(q)) * 100 ? `De prijs incl. btw is ${100 + Number(q)}%. Hoe schrijf je dat als kommagetal?` : null }, { k: "x" + q, label: `Prijs excl. ${q}% btw`, kort: true, antw: exclVan(prijs, Number(q)) }]),
         opmaak: terugTabel,
         oplossing: Object.entries(G.tabel3).map(([q, prijs]) => `${q}%: ${euro(prijs)} / ${Reken.getal(100 + Number(q))} = **${euro(exclVan(prijs, Number(q)))}**`) }),
-      (() => { const controle = (o) => ({ ...o, opmaak: (e) => h("div", {}, o.opmaak(e), p("**Controleer jezelf.** Tel de btw weer op bij je antwoord. Kom je opnieuw uit op de prijs inclusief btw?")) }), hints = r === "duwtje" ? ["Hoeveel procent is de prijs mét btw?", () => terugTabel()] : null;
+      (() => { const controle = (o) => ({ ...o, opmaak: (e) => h("div", {}, o.opmaak(e), p("**Controleer jezelf.** Bereken de btw op jouw prijs excl. btw en tel die erbij op. Kom je opnieuw uit op de prijs incl. btw?")) }), hints = r === "duwtje" ? ["Hoeveel procent is de prijs mét btw?", () => terugTabel()] : null;
         return reeksOnderStuk(controle(mk.terug(`stap3a.zelf.${id}`, x.zelf, t, { titel: C().naam, vraag: zinTerug(x.zelf), hints })), x.extra.map((e, i) => controle(mk.terug(`stap3a.extra${i || ""}.${id}`, e, t, { vraag: zinTerug(e) }))), "stap3a"); })()].filter(Boolean); }, { volgende: "Verder naar de facturen" })]; } },
 
   { id: "stap3b", schermen: () => [

@@ -93,8 +93,16 @@ const factuurTwee = (f, e) => h("div", { class: "factuur" }, h("div", { class: "
   f.lijnen.map(([naam, excl, t]) => [h("div", { class: "rij" }, h("div", { class: "vak w" }, h("span", {}, `Bedrag: ${naam.toLowerCase()}`), vet(euro(excl, true)))), h("div", { class: "rij" }, h("div", { class: "vak w" }, h("span", {}, `Btw ${t}%`), e["b" + t]))]),
   h("div", { class: "rij" }, h("div", { class: "vak w" }, h("span", {}, "Te betalen"), e.t)));
 
+/* Het voorbeeldticket van stap 2b. Op een kasticket staan de prijzen per product met btw. */
+function voorbeeldTicket(t) {
+  const b = Reken.btw(t.excl, t.tarief), rij = ([naam, cent], klas) => h("div", { class: "ticketrij" + (klas || "") }, h("span", {}, naam), h("span", {}, euro(cent, true)));
+  const onder = [["Totaal excl. btw", t.excl], [`Btw ${t.tarief}%`, b]], totaal = ["Totaal incl. btw", t.excl + b];
+  return h("div", { class: "kasticket", role: "img", "aria-label": `Kasticket van ${t.naam}, ${t.datum.toLowerCase()}. ${[...t.producten, totaal, ...onder].map(([naam, cent]) => `${naam}: ${euro(cent, true)}`).join(". ")}.` },
+    h("strong", {}, t.naam), h("p", {}, t.datum), t.producten.map((x) => rij(x)), rij(totaal, " totaal"), onder.map((x) => rij(x)));
+}
+
 function tariefTabel() {
-  return h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Tarief", "Voor", "Voorbeelden"].map((t) => h("th", {}, t)))),
+  return h("div", { class: "tabel tarieven" }, h("table", {}, h("thead", {}, h("tr", {}, ["Tarief", "Voor", "Voorbeelden"].map((t) => h("th", {}, t)))),
     h("tbody", {}, Inhoud.tarieven.map(([t, voor, vb]) => h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", {}, voor), h("td", {}, vb))))));
 }
 function wijzerTabel() {

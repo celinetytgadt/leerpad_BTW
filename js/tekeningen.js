@@ -4,15 +4,14 @@ const TEKENING = {
   kassa: ["", "0 0 64 52", `<g stroke="#000791" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M34 12V5h20v11H40" fill="#fff"/><path d="M14 16h36l6 20H8z" fill="#00d183"/><path d="M5 36h54v13H5z" fill="#fff"/><path d="M27 42h10"/></g><g fill="#000791"><circle cx="22" cy="23" r="2.2"/><circle cx="32" cy="23" r="2.2"/><circle cx="42" cy="23" r="2.2"/><circle cx="20" cy="30" r="2.2"/><circle cx="32" cy="30" r="2.2"/><circle cx="44" cy="30" r="2.2"/></g>`],
   portemonnee: ["", "0 0 64 52", `<g stroke="#000791" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M10 14L44 4l4 10" fill="#fff"/><rect x="6" y="14" width="50" height="34" rx="5" fill="#00d183"/><path d="M40 25h20v12H40a6 6 0 0 1 0-12z" fill="#fff"/></g><circle cx="43" cy="31" r="2.4" fill="#000791"/>`],
   overheid: ["", "0 0 64 52", `<g stroke="#000791" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M6 20L32 4l26 16z" fill="#ff4435"/><path d="M14 20v22M26 20v22M38 20v22M50 20v22"/><path d="M6 42h52v7H6z" fill="#fff"/></g>`],
-  hotel: ["Een tent onder de sterren", "0 0 240 150", `
+  hotel: ["Een hotel onder de sterren, met een kleine tent ernaast", "0 0 240 150", `
     <circle cx="120" cy="78" r="66" fill="#e9eaf7"/>
-    <path d="M164 24a17 17 0 1 0 14 27 15 15 0 0 1-14-27z" fill="#fff" stroke="#000791" stroke-width="3" stroke-linejoin="round"/>
-    <g fill="#000791"><path d="M66 38l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><path d="M100 18l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><circle cx="140" cy="26" r="2.5"/><circle cx="48" cy="66" r="2.5"/><circle cx="196" cy="72" r="2.5"/></g>
-    <path d="M20 128h200" stroke="#000791" stroke-width="3" stroke-linecap="round"/>
-    <path d="M120 46l62 82H58z" fill="#00d183" stroke="#000791" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M120 46l26 82H94z" fill="#fff" stroke="#000791" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M120 46v82l-12 0q10-30 12-82z" fill="#000791"/>
-    <path d="M120 46l-5-11M120 46l5-11M58 128l-16 6M182 128l16 6" stroke="#000791" stroke-width="3" stroke-linecap="round"/>`],
+    <path d="M200 16a15 15 0 1 0 13 24 13 13 0 0 1-13-24z" fill="#fff" stroke="#000791" stroke-width="3" stroke-linejoin="round"/>
+    <g fill="#000791"><path d="M44 34l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><circle cx="60" cy="18" r="2.5"/><circle cx="30" cy="66" r="2.5"/><circle cx="212" cy="66" r="2.5"/></g>
+    <g stroke="#000791" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M68 128V40h104v88z" fill="#fff"/><path d="M62 40h116" /><rect x="84" y="14" width="72" height="20" rx="3" fill="#000791"/><path d="M96 34v6M144 34v6"/></g>
+    <text x="120" y="29" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="1.5" fill="#fff">HOTEL</text>
+    <g stroke="#000791" stroke-width="2.5" stroke-linejoin="round"><rect x="78" y="50" width="13" height="14" rx="1.5" fill="#fff"/><rect x="101" y="50" width="13" height="14" rx="1.5" fill="#00d183"/><rect x="126" y="50" width="13" height="14" rx="1.5" fill="#00d183"/><rect x="149" y="50" width="13" height="14" rx="1.5" fill="#fff"/><rect x="78" y="73" width="13" height="14" rx="1.5" fill="#00d183"/><rect x="101" y="73" width="13" height="14" rx="1.5" fill="#fff"/><rect x="126" y="73" width="13" height="14" rx="1.5" fill="#00d183"/><rect x="149" y="73" width="13" height="14" rx="1.5" fill="#00d183"/><rect x="78" y="98" width="13" height="14" rx="1.5" fill="#00d183"/><rect x="149" y="98" width="13" height="14" rx="1.5" fill="#fff"/></g>
+    <g stroke="#000791" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"><path d="M106 128v-25h28v25z" fill="#e9eaf7"/><path d="M120 103v25"/><path d="M99 103l5-9h32l5 9z" fill="#ff4435"/><path d="M184 128l18-27 18 27z" fill="#00d183"/><path d="M202 101l7 27h-14z" fill="#fff"/><path d="M16 128h212"/></g>`],
   pukkelpop: ["Een zanger op het hoofdpodium van een festival", "0 0 240 150", `
     <path d="M22 122V22h196v100z" fill="#e9eaf7" stroke="#000791" stroke-width="3" stroke-linejoin="round"/>
     <path d="M22 22h196v13H22z" fill="#000791"/><path d="M28 34l8-11 8 11 8-11 8 11 8-11 8 11 8-11 8 11 8-11 8 11 8-11 8 11 8-11 8 11 8-11 8 11 8-11 8 11 8-11 8 11 8-11 8 11 8-11" fill="none" stroke="#fff" stroke-width="1.5"/>

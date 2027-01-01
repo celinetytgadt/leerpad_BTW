@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "2.2.0";
+const VERSIE = "2.3.0";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -219,9 +219,8 @@ const Instel = {
     const t = ruw.tariefwijzer;
     if (isObj(t) && isObj(t.tarieven) && ["0", "6", "12", "21"].every((k) => Array.isArray(t.tarieven[k]))) {
       if (typeof t.standVanZaken === "string") uit.tariefwijzer.standVanZaken = t.standVanZaken;
-      for (const k of ["0", "6", "12", "21"]) uit.tariefwijzer.tarieven[k] = t.tarieven[k].filter((x) => typeof x === "string" && x.trim());
+      for (const k of ["0", "6", "12", "21"]) uit.tariefwijzer.tarieven[k] = t.tarieven[k].filter((x) => typeof x === "string" && x.trim()).map((x) => x.replace(/^Nieuwsweekblad (?=\()/, "Weekblad ")); // de naam van voor 2.3.0
     } else fout.push("De tariefwijzer ontbreekt of is niet volledig.");
-    if (isObj(ruw.terzake)) uit.terzake.link = Instel.linkOk(ruw.terzake.link) ? ruw.terzake.link : "";
     return { uit, fout };
   },
   /* Oefeningen steunen op de tariefwijzer. Verdwijnt of verhuist zo'n product, dan klopt de oplossing niet meer. */
@@ -252,8 +251,8 @@ function nieuwsbeeld(id) {
     i > 0 && h("div", { class: "tussen", "aria-hidden": tussen === "→" ? "true" : null }, tussen),
     h("div", { class: "vak " + (v.prijs ? "" : "r") + (v.plan ? " plan" : "") }, h("span", {}, v.boven, v.plan && ":"), " ", h("strong", {}, v.prijs ? euro(v.prijs) : v.groot), v.onder && [" ", h("span", {}, v.onder)])])));
 }
-/* De knop naar het artikel of filmpje. Zonder geldige link vraagt de leerling het aan de leerkracht. */
-const nieuwslink = (a) => Instel.linkOk(a.link) ? h("p", {}, h("a", { class: "knop tweede", ...naarBuiten(a.link) }, a.filmpje ? "Naar het filmpje" : "Naar het artikel", nieuwTabblad())) : h("p", {}, h("strong", {}, `Vraag dit ${a.filmpje ? "filmpje" : "artikel"} aan je leerkracht.`));
+/* De knop naar het artikel of filmpje. Zonder geldige link vraagt de leerling het aan de expert. */
+const nieuwslink = (a) => Instel.linkOk(a.link) ? h("p", {}, h("a", { class: "knop tweede", ...naarBuiten(a.link) }, a.filmpje ? "Naar het filmpje" : "Naar het artikel", nieuwTabblad())) : h("p", {}, h("strong", {}, `Vraag dit ${a.filmpje ? "filmpje" : "artikel"} aan je expert.`));
 /* Titel, tekening, artikel, moeilijke woorden. Ook gebruikt voor het voorbeeld op de instellingenpagina. */
 function nieuwskaart(id, a) {
   const ok = Instel.linkOk(a.link), woorden = Object.entries(a.woorden);

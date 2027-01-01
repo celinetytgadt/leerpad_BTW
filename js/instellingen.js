@@ -13,7 +13,7 @@
   const artikel = (id) => {
     const a = x.artikels[id], melding = h("p", { class: "melding", role: "status" });
     const [vinkje, vakje] = vink("Leerlingen moeten zich aanmelden (Mijn Bibliotheek-profiel)", a.aanmelden, (v) => { a.aanmelden = v; });
-    const keur = () => { melding.textContent = !a.link ? "Zonder link ziet de leerling: “Vraag dit " + (a.filmpje ? "filmpje" : "artikel") + " aan je leerkracht.”" : Instel.linkOk(a.link) ? "" : "Een link moet met https:// beginnen."; if (Instel.isKrantenarchief(a.link)) { a.aanmelden = true; vakje.checked = true; } };
+    const keur = () => { melding.textContent = !a.link ? "Zonder link ziet de leerling: “Vraag dit " + (a.filmpje ? "filmpje" : "artikel") + " aan je expert.”" : Instel.linkOk(a.link) ? "" : "Een link moet met https:// beginnen."; if (Instel.isKrantenarchief(a.link)) { a.aanmelden = true; vakje.checked = true; } };
     woorden[id] = Object.entries(a.woorden).map(([w, u]) => `${w}: ${u}`).join("\n");
     return h("section", { class: "kaart" }, h("h2", {}, Inhoud.contexten[id].naam),
       veld("Titel", a.titel, (v) => { a.titel = v; }),
@@ -32,7 +32,6 @@
   };
   const problemen = (u) => [...Object.entries(u.artikels).filter(([, a]) => a.link && !Instel.linkOk(a.link)).map(([id]) => `${Inhoud.contexten[id].naam}: de link moet met https:// beginnen.`),
     ...Object.entries(u.artikels).flatMap(([id, a]) => [...Object.entries(a.woorden).map(([w, t]) => !t && `bij het moeilijke woord “${w}” ontbreekt de uitleg. Schrijf: woord: uitleg.`)].filter(Boolean).map((t) => `${Inhoud.contexten[id].naam}: ${t}`)),
-    ...(u.terzake.link && !Instel.linkOk(u.terzake.link) ? ["Terzake: de link moet met https:// beginnen."] : []),
     ...Instel.controleerWijzer(u)];
   const toonProblemen = (u) => { const l = problemen(u); return l.length ? h("div", { class: "feedback" }, h("div", {}, icoon("info"), "Kijk dit na"), h("ul", {}, l.map((t) => h("li", {}, t)))) : ""; };
   const toonVoorbeeld = () => { const u = lees(); leeg(voorbeeld, toonProblemen(u), h("h2", { style: "margin-top:1rem" }, "Zo ziet de leerling het"), Object.entries(u.artikels).map(([id, a]) => h("section", {}, nieuwskaart(id, a), a.label && h("p", {}, h("strong", {}, "Label: "), a.label), h("p", {}, h("strong", {}, "Stap 6: "), a.afloop)))); voorbeeld.scrollIntoView(); };
@@ -76,6 +75,5 @@
     h("section", { class: "kaart uitleg" }, h("h2", {}, "Zo bewaar je een wijziging"), h("ol", {}, ["Vul de velden in en klik op “Bekijk voorbeeld”.", "Klik op “Download instellingen”. Je krijgt het bestand instellingen.json.", "Zet dat bestand op GitHub in de map van de app, in de plaats van het oude. Na een paar minuten zien alle leerlingen de nieuwe links."].map((t) => h("li", {}, t))), p("Een wijziging op deze pagina is enkel op jouw scherm te zien, tot het bestand op GitHub staat. Verandert een tarief zelf, dan moeten ook de oefeningen mee veranderen. Dat kan niet hier.")),
     Object.keys(x.artikels).map(artikel),
     h("section", { class: "kaart" }, h("h2", {}, "Tariefwijzer"), veld("Stand van zaken", x.tariefwijzer.standVanZaken, (v) => { x.tariefwijzer.standVanZaken = v; }), ["0", "6", "12", "21"].map((t) => { lijsten[t] = x.tariefwijzer.tarieven[t].join("\n"); return veld(`${t}%, één product per lijn`, lijsten[t], (v) => { lijsten[t] = v; }, "groot"); })),
-    h("section", { class: "kaart" }, h("h2", {}, "Fragment van Terzake (stap 6, opdracht B)"), veld("Link naar het fragment. Leeg? Dan zien de leerlingen enkel de sketch.", x.terzake.link, (v) => { x.terzake.link = v.trim(); }, "url")),
     h("div", { class: "knoppen" }, maakKnop("knop tweede", toonVoorbeeld, "Bekijk voorbeeld"), maakKnop("knop", bewaar, "Download instellingen")), voorbeeld);
 })();

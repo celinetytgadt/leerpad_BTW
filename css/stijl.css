@@ -23,7 +23,12 @@ ul, ol { margin: 0 0 .75rem; padding-left: 1.4rem; }
 li { margin-bottom: .3rem; }
 .klein { font-size: .92rem; }
 .mini { font-size: .8rem; line-height: 1.45; }
-.kasticket { display: block; width: 100%; max-width: 21rem; height: auto; border: 1px solid var(--rand); border-radius: 10px; margin-bottom: 1rem; }
+.kasticket { max-width: 21rem; border: 1px solid var(--rand); border-radius: 10px; background: #fff; padding: 1.1rem 1.2rem; margin-bottom: 1rem; }
+.kasticket > strong, .kasticket > p { display: block; text-align: center; }
+.kasticket > p { border-bottom: 1px dashed var(--blauw); padding-bottom: .7rem; }
+.ticketrij { display: flex; justify-content: space-between; gap: 1rem; padding: .15rem 0; }
+.ticketrij > :last-child { white-space: nowrap; }
+.ticketrij.totaal { border-block: 1px dashed var(--blauw); font-weight: 700; margin: .6rem 0; padding: .5rem 0; }
 .andereroutes { margin-top: 1.4rem; border-top: 1px solid var(--rand); padding-top: 1rem; }
 .routeoptie { display: block; width: 100%; text-align: left; padding: .7rem 1rem; margin-bottom: .6rem; }
 .routeoptie > * { display: block; }
@@ -304,6 +309,7 @@ dl { margin: 0 0 .75rem; }
 
 /* Tabellen */
 .tabel { overflow-x: auto; margin: 0 0 .9rem; }
+.tarieven td { hyphens: manual; overflow-wrap: break-word; }
 table { border-collapse: collapse; width: 100%; background: #fff; }
 th, td { border: 1px solid var(--rand); padding: .45rem .6rem; text-align: left; vertical-align: top; }
 thead th { background: var(--licht-blauw); }
@@ -514,4 +520,8 @@ main:has(.kassabord) { max-width: 64rem; }
 .naast th[scope=row] { text-align: left; }
 .naast .tekening { display: block; width: 3.6rem; margin: 0 auto .2rem; }
 .chat.hint-dicht mark { background: none; color: inherit; text-decoration: none; border: 0; }
+.somveld input.getal { width: 4.1rem; }
+.somveld > p { margin: .3rem 0 .5rem; }
+.somveld > .somrij + p { margin-top: .6rem; }
+.deelb { margin-top: 1.2rem; }
 .vinkregel { display: flex; gap: .6rem; align-items: center; }

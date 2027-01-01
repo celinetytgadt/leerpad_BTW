@@ -14,7 +14,7 @@ const mijnTicket = (nieuw, dezeLes) => {
   const af = alle.filter((r, i) => (KIJK ? i <= tot : S().klaar[r.stap])), rest = alle.filter((r) => !r.geenDoel && !af.includes(r)).length;
   return h("section", { class: "ticket", "aria-label": "Mijn ticket" }, h("h2", {}, `Mijn ticket les ${les}`),
     af.length ? h("ul", {}, af.map((r) => h("li", { class: r.stap === nieuw ? "nieuweregel" : "" }, h("span", {}, "Stap " + r.nr), h("div", {}, h("strong", {}, r.tekst), r.details && h("ul", { class: "details" }, r.details.map((t) => h("li", {}, t))), S().nog[r.stap] && nogTeHerhalen())))) : h("p", {}, "Nog leeg. Na elke stap komen je doelen erbij."),
-    h("p", { class: "ticketvoet" }, rest ? `Nog ${rest} ${rest === 1 ? "doel" : "doelen"} te gaan in les ${les}` : `Alle doelen van les ${les} staan erop!${les === LESSEN && af.length === alle.length ? " Bedankt en tot ziens!" : ""}`));
+    h("p", { class: "ticketvoet" }, rest ? `Nog ${rest} ${rest === 1 ? "doel" : "doelen"} te gaan in les ${les}` : `Alle doelen van les ${les} staan erop!${les === LESSEN && af.length === alle.length ? (KIJK ? !nieuw : S().klaar.quiz) ? " Bedankt en tot ziens!" : " Nu volgt nog de eindquiz." : ""}`));
 };
 const lesKlaar = (les) => ONDERDELEN.filter((o) => o.les === les).every((o) => S().klaar[o.id]);
 const eersteVan = (les) => ONDERDELEN.find((o) => o.les === les);
@@ -59,7 +59,7 @@ const App = {
     const bezig = Werk.heeftWerk();
     leeg(App.hoofd, h("h1", {}, "Leerpad btw"),
       kaart({ klas: "welkom" }, tekening("start"), h("div", { class: "gedicht" }, GEDICHT.map((s) => h("p", {}, s.flatMap((r, i) => (i ? [h("br"), r] : [r])))), h("p", { class: "belofte" }, "In dit leerpad volg je het geld van een aankoop. Zo ontdek je wie de btw draagt."))),
-      kaart({ klas: "gekozen" }, h("p", {}, "In dit pad zit een filmpje op het ", h("a", naarBuiten(FILMPJE), "Archief van Onderwijs", nieuwTabblad()), ". Lukt inloggen niet? Contacteer dan het secretariaat.")),
+      kaart({ klas: "gekozen" }, h("p", {}, "In dit pad zit een filmpje op ", h("a", naarBuiten(FILMPJE), "Het Archief voor Onderwijs", nieuwTabblad()), ". Lukt inloggen niet? Contacteer dan het secretariaat.")),
       h("div", { class: "knoppen" }, maakKnop("knop", () => (bezig ? App.verder() : App.naar("start")), bezig ? "Ga verder" : "Begin"), bezig && maakKnop("knop tweede", () => App.ga("pad"), "Bekijk het pad"), maakKnop("knop tweede", App.kiesBestand, "Open mijn werk")));
   },
 
@@ -72,11 +72,11 @@ const App = {
         h("span", {}, o.nr && h("b", {}, o.nr + " "), o.titel), h("span", {}, `${o.min} min`), h("span", { class: "stand" }, s === "klaar" && Object.values(S().nog).includes(o.id) ? icoon("vraag") : s === "klaar" ? icoon("juist") : s === "dicht" ? icoon("slot") : "", { klaar: "Klaar", bezig: "Bezig", "nog niet": "Nog niet begonnen", dicht: "Nog niet open" }[s], s === "klaar" && Object.values(S().nog).includes(o.id) && [" · ", nogTeHerhalen()])));
     };
     leeg(App.hoofd, h("h1", {}, "Jouw pad"), p("Een onderdeel gaat open als het vorige klaar is. Teruggaan kan altijd. De minuten zijn een richtlijn."),
-      nu && h("div", { class: "knoppen verder" }, maakKnop("knop", App.verder, `Ga verder met ${naamVan(nu)}`)),
+      nu && nu.id !== "week" && h("div", { class: "knoppen verder" }, maakKnop("knop", App.verder, `Ga verder met ${naamVan(nu)}`)),
       (S().klaar.quiz || KIJK) && kaart({ titel: "Alles is klaar", klas: "gekozen" }, p("Knap gedaan! Bewaar je werk nu een laatste keer en stuur het door in Classroom."), lijst(["Klik op **Bewaar mijn werk**.", "Open de opdracht in Google Classroom.", "Voeg het bestand **leerpad-btw.json** toe en lever het in."], "ol"), maakKnop("knop", () => App.download(), "Bewaar mijn werk")),
       nogUitleggen(),
       h("div", { class: "padvak" }, h("div", {}, [1, 2].map((l) => h("details", { class: "les", open: KIJK || l === (nu ? Math.min(nu.les, LESSEN) : LESSEN) }, h("summary", { class: "leskop" }, h("h2", {}, "Les " + l), h("span", {}, `${lesKlaar(l) ? "Klaar · " : ""}${ONDERDELEN.reduce((t, o) => t + (o.les === l ? o.min : 0), 0)} min`)), eerstHerhalen(l), h("ul", { class: "padlijst" }, ONDERDELEN.filter((o) => o.les === l).map(kaartje))))), KIJK ? h("div", {}, [1, 2].map((l) => mijnTicket(null, l))) : mijnTicket()),
-      (S().klaar.quiz || KIJK) && h("section", { class: "kaart" }, h("h2", {}, "Een week later"), h("ul", { class: "padlijst" }, kaartje(deel("week")))));
+      (S().klaar.quiz || KIJK) && h("section", { class: "kaart" }, h("h2", {}, "Een week later"), p("Kom over een week terug voor vijf vragen."), h("ul", { class: "padlijst" }, kaartje(deel("week")))));
   },
 
   onderdeel(o, schermId) {
@@ -112,6 +112,8 @@ const App = {
       if (opTicket(o.id).length) App.ga("klaar/" + o.id); else App.verderNa(o);
     };
     const wat = () => {
+      const mist = s.mist?.();
+      if (mist) { melding.textContent = mist; inhoud.querySelector(".verteld input:not(:checked)")?.focus(); return; }
       const zin = (typeof s.als === "function" ? s.als(snel) : s.als) || "";
       if (wijsLeeg(inhoud)) { melding.textContent = "Vul dit nog in. " + zin; return; }
       const knop = [".knop:not(.tweede)", ".knop"].map((k) => [...inhoud.querySelectorAll(k)].find((x) => !x.disabled && x.checkVisibility() && !x.closest("[data-mag], details:not([open])"))).find(Boolean);
@@ -175,7 +177,8 @@ const App = {
 
   /* ---------- Balk: pad, hulp en meer ---------- */
   balk() {
-    const plan = document.getElementById("k-plan"); plan.disabled = App.hulpUit; plan.textContent = App.hulpUit ? "Stappenplan (even niet: hier werk je zonder hulp)" : "Stappenplan";
+    const plan = document.getElementById("k-plan"); plan.disabled = App.hulpUit; plan.textContent = App.hulpUit ? "Stappenplan (even niet: hier werk je zonder hints)" : "Stappenplan";
+    const woorden = document.getElementById("k-woorden"); woorden.disabled = App.hulpUit; woorden.textContent = App.hulpUit ? "Woordenlijst (even niet: hier werk je zonder hints)" : "Woordenlijst";
     const wijzer = document.getElementById("k-wijzer"); wijzer.disabled = App.wijzerUit; wijzer.textContent = App.wijzerUit ? "Tariefwijzer (even niet: haal het uit je hoofd)" : "Tariefwijzer";
     const k = document.getElementById("kijkbalk"); k.hidden = !KIJK;
     if (KIJK) leeg(k, h("span", {}, "Bekijk alles: je kijkt rond als docent. Niets wordt bewaard."), h("label", {}, "Context: ", h("select", { onchange: (e) => { S().context = e.target.value; App.teken(); } }, Object.entries(Inhoud.contexten).map(([id, c]) => h("option", { value: id, selected: id === S().context }, c.naam)))), h("a", { href: "instellingen.html" }, "Stop met rondkijken"));
