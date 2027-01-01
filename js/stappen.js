@@ -18,40 +18,40 @@ const mk = {
   btw(id, prijs, t, meer = {}, vorm = {}) {
     const x = { prijs, tarief: t, wat: meer.wat }, b = btwVan(prijs, t), som = `${euro(prijs)} * ${Reken.getal(t)} =`;
     return { id, plan: 2, ...mk.rijen([
-      { k: "h", label: "Prijs excl. btw", kort: true, antw: prijs, fout: () => Inhoud.plannen[2].stappen[0] },
+      { k: "h", label: "Bedrag excl. btw", kort: true, antw: prijs, fout: () => Inhoud.plannen[2].stappen[0] },
       { k: "btw", label: "Btw-bedrag", kort: true, antw: b, fout: (w) => w === t * 100 ? Reken.fouten.totaal(prijs + t * 100, x) : null },
-      { k: "incl", label: "Prijs incl. btw", kort: true, antw: prijs + b, fout: (w) => Reken.fouten.totaal(w, x) }],
-      [`Prijs excl. btw = ${euro(prijs)}`, `Btw-bedrag = ${som} **${euro(b)}**`, `Prijs incl. btw = ${euro(prijs)} + ${euro(b)} = **${euro(prijs + b)}**`],
+      { k: "incl", label: "Bedrag incl. btw", kort: true, antw: prijs + b, fout: (w) => Reken.fouten.totaal(w, x) }],
+      [`Bedrag excl. btw = ${euro(prijs)}`, `Btw-bedrag = ${som} **${euro(b)}**`, `Bedrag incl. btw = ${euro(prijs)} + ${euro(b)} = **${euro(prijs + b)}**`],
       ["", som, `${euro(prijs)} + btw-bedrag =`], vorm), ...meer };
   },
   terug(id, totaal, t, meer = {}, vorm = {}) {
     const e = exclVan(totaal, t), x = { totaal, tarief: t }, som = `${euro(totaal)} / ${Reken.getal(100 + t)} =`;
     return { id, plan: 3, ...mk.rijen([
-      { k: "h", label: "Prijs incl. btw", kort: true, antw: totaal, fout: () => Inhoud.plannen[3].stappen[0] },
-      { k: "excl", label: "Prijs excl. btw", kort: true, antw: e, fout: (w) => Reken.fouten.terug(w, x) },
+      { k: "h", label: "Bedrag incl. btw", kort: true, antw: totaal, fout: () => Inhoud.plannen[3].stappen[0] },
+      { k: "excl", label: "Bedrag excl. btw", kort: true, antw: e, fout: (w) => Reken.fouten.terug(w, x) },
       { k: "btw", label: "Btw-bedrag", kort: true, antw: totaal - e, fout: (w) => Reken.fouten.terugbtw(w, x) }],
-      [`Prijs incl. btw = ${euro(totaal)}`, `Prijs excl. btw = ${som} **${euro(e)}**`, `Btw-bedrag = ${euro(totaal)} − ${euro(e)} = **${euro(totaal - e)}**`],
-      ["", som, `${euro(totaal)} − prijs excl. btw =`], vorm), ...meer };
+      [`Bedrag incl. btw = ${euro(totaal)}`, `Bedrag excl. btw = ${som} **${euro(e)}**`, `Btw-bedrag = ${euro(totaal)} − ${euro(e)} = **${euro(totaal - e)}**`],
+      ["", som, `${euro(totaal)} − bedrag excl. btw =`], vorm), ...meer };
   },
   factuur(id, f, meer) {
     const b = btwVan(f.excl, f.tarief), t = f.excl + b;
-    return { id, plan: 4, vraag: `Een factuur van ${f.verkoper.toLowerCase()} aan ${f.koper.toLowerCase()}. Vul het btw-bedrag en het totaal in.`, velden: mk.factuurvelden(f), opmaak: (e) => factuur(f, { cel: (k) => e[k] }),
-      oplossing: [`Maatstaf van heffing: ${euro(f.excl)}`, `Btw: ${f.tarief}% van ${euro(f.excl)} = **${euro(b)}**`, `Totaal: ${euro(f.excl)} + ${euro(b)} = **${euro(t)}**`], ...meer };
+    return { id, plan: 4, vraag: `Een factuur van een ${f.verkoper.toLowerCase()} aan een ${f.koper.toLowerCase()}. Vul het btw-bedrag en het bedrag incl. btw (bij Te betalen) in.`, velden: mk.factuurvelden(f), opmaak: (e) => factuur(f, { cel: (k) => e[k] }),
+      oplossing: [`Maatstaf van heffing: ${euro(f.excl)}`, `Btw-bedrag: ${f.tarief}% van ${euro(f.excl)} = **${euro(b)}**`, `Bedrag incl. btw: ${euro(f.excl)} + ${euro(b)} = **${euro(t)}**`], ...meer };
   },
   /* De vier begrippen op een ingevulde factuur zetten. */
   lezen: (id, f, meer) => ({ id, plan: 4, q: "Zet de vier begrippen op de factuur", vraag: "Zet de vier begrippen op de juiste plaats.", velden: [mk.begrippen(f)], opmaak: (e) => e.plaats,
     oplossing: [`Bedrag excl. btw en maatstaf van heffing: allebei bij **${euro(f.excl)}**`, `Btw-bedrag: bij **${euro(btwVan(f.excl, f.tarief))}**`, `Bedrag incl. btw: bij **${euro(inclVan(f.excl, f.tarief))}**`], ...meer }),
   factuurvelden: (f) => [
     { k: "btw", label: "Btw-bedrag", kort: true, antw: btwVan(f.excl, f.tarief), fout: (w) => Reken.fouten.btwbedrag(w, f) },
-    { k: "incl", label: "Totaal incl. btw", kort: true, antw: inclVan(f.excl, f.tarief), fout: (w) => Reken.fouten.totaal(w, { prijs: f.excl, tarief: f.tarief }) }],
+    { k: "incl", label: "Bedrag incl. btw", kort: true, antw: inclVan(f.excl, f.tarief), fout: (w) => Reken.fouten.totaal(w, { prijs: f.excl, tarief: f.tarief }) }],
   begrippen: (f, begrippen = ["maatstaf", "incl", "excl", "btw"]) => ({ k: "plaats", soort: "plaats", begrippen, factuur: f, fout: (v) => v.maatstaf === "incl" ? "Op welk bedrag is de btw berekend?" : null }),
 };
 const uitgewerkt = (vraag, inhoud) => kaart({ titel: "Uitgewerkt voorbeeld", klas: "uitleg" }, p(vraag), inhoud);
-const zinPrijs = (cent) => `${C().wat2} ${euro(cent)} excl. ${C().tarief}% btw.\nBereken de btw en de prijs incl. btw.`;
-const zinTerug = (cent) => `${C().wat2} ${euro(cent)} incl. ${C().tarief}% btw.\nBereken de prijs excl. btw en het btw-bedrag.`;
+const zinPrijs = (cent) => `${C().wat2} ${euro(cent)} excl. ${C().tarief}% btw.\nBereken het btw-bedrag en het bedrag incl. btw.`;
+const zinTerug = (cent) => `${C().wat2} ${euro(cent)} incl. ${C().tarief}% btw.\nBereken het bedrag excl. btw en het btw-bedrag.`;
 const productNaam = () => S().context || "hotel";
 /* e = de invulvelden. Zonder e staat alles ingevuld. */
-const terugTabel = (e) => h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Tarief", "Prijs incl. btw", e ? "Prijs excl. btw" : "Prijs excl. btw = prijs incl. btw / (1 + btw-tarief)"].map((t) => h("th", {}, t)))),
+const terugTabel = (e) => h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Tarief", "Bedrag incl. btw", e ? "Bedrag excl. btw" : "Bedrag excl. btw = bedrag incl. btw / (1 + btw-tarief)"].map((t) => h("th", {}, t)))),
   h("tbody", {}, Object.entries(G.tabel3).map(([t, prijs]) => h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", {}, euro(prijs)), h("td", {}, e ? h("span", { class: "bewerking" }, euro(prijs), e["d" + t], " = ", e["x" + t]) : rijk(`${euro(prijs)} / ${Reken.getal(100 + Number(t))} = **${euro(exclVan(prijs, Number(t)))}**`)))))));
 
 const openStuk = (o) => ({ maak: () => kaart({}, open(o)), klaar: openKlaar(o.id, !!o.model) });
@@ -62,9 +62,9 @@ const maatstafVraag = ([excl, btw, incl]) => ({ vraag: `Op een factuur staat: ${
 /* Schermen die in de stappen gelijk zijn. Elk scherm heeft een soort (Denk, Lees, Oefen of Test). Die staat bovenaan, tenzij er een kop is. als = wat de knop "Wat moet ik nog doen?" zegt. */
 const stapNaam = (n) => deel("stap" + n)?.nr || n;
 const denkScherm = (id, o, titel = "Wat denk jij?") => ({ id: "denk", soort: "Denk", titel, als: "Klaar als je iets hebt gekozen.", klaar: () => !!S().antw[id]?.v, maak: () => denkvraag({ id, ...(typeof o === "function" ? o() : o) }) });
-/* id = "stap1", formule = "de formule = de berekening", vorige = de stap waarvan de route telt voor de tip om hoger te mikken. */
-const schermStart = (id, vraag, velden, formule, vorige, boven) => ({ id: "route", soort: "Kies je route", titel: "Kies je route", kiestRoute: true, als: "Klaar als je een route start. Zo krijg je oefeningen die bij je passen.", klaar: routeKlaar(id),
-  maak: () => achtereen({ maak: () => kaart({}, startvraag(id, { vraag, velden, formule })), klaar: startKlaar(id) }, () => [boven?.(S().toets["start." + id]?.uit === "fout"), routekeuze(id, vorige)]) });
+/* id = "stap1", formule = "de formule = de berekening", boven(fout) = wat er boven de routekeuze staat. */
+const schermStart = (id, vraag, velden, formule, boven) => ({ id: "route", soort: "Kies je route", titel: "Kies je route", kiestRoute: true, als: "Klaar als je een route start. Zo krijg je oefeningen die bij je passen.", klaar: routeKlaar(id),
+  maak: () => achtereen({ maak: () => kaart({}, startvraag(id, { vraag, velden, formule })), klaar: startKlaar(id) }, () => [boven?.(S().toets["start." + id]?.uit === "fout"), routekeuze(id)]) });
 /* Eén oefening tegelijk. Een stuk zonder klaar is een voorbeeld: dat lees je, en daarna klik je verder. Het blijft staan bij de volgende oefening. */
 const alsStap = (s) => (typeof s === "function" ? { maak: s, klaar: altijd, blijft: true } : { klaar: altijd, ...s });
 const schermOefenen = (id, stukken) => ({ id: "oefenen", soort: "Oefen", titel: "Jouw oefeningen", als: "Klaar als alle oefeningen af zijn.", klaar: () => stukken().map(alsStap).every((s) => s.klaar()),
@@ -91,11 +91,13 @@ const voorbeelden = {
 function stapper(sleutel, stappen, woord = "Vraag") {
   const el = h("div", { class: "kaart" }), eerste = stappen.findIndex((s) => !s.klaar()), klein = woord.toLowerCase();
   let n = Math.min(S().scherm[sleutel] || 0, KIJK || eerste < 0 ? stappen.length - 1 : eerste);
+  /* Een uitgewerkt voorbeeld (blijft) telt niet mee. */
+  const oefs = stappen.filter((s) => !s.blijft), kop = () => (stappen[n].blijft ? "Voorbeeld" : oefs.length > 1 ? `${woord} ${oefs.indexOf(stappen[n]) + 1} van ${oefs.length}` : woord);
   const ga = (d) => { n += d; S().scherm[sleutel] = n; teken(); el.querySelector("h2[tabindex]").focus(); meld(el); };
   const vorige = maakKnop("tekstknop", () => ga(-1), `Vorige ${klein}`), volgende = maakKnop("knop", () => ga(1), `Volgende ${klein}`);
   /* data-bezig: er komen nog vragen. Zolang verbergt het scherm zijn eigen knop "Volgende". */
   const knoppen = () => { vorige.hidden = n === 0; volgende.hidden = n === stappen.length - 1 || !(KIJK || stappen[n].klaar()); el.toggleAttribute("data-bezig", n < stappen.length - 1); };
-  const teken = () => { leeg(el, leesKnop(() => el), stappen[n - 1]?.blijft && stappen[n - 1].maak(), h("h2", { class: "teller", tabindex: "-1" }, stappen.length > 1 ? stappen[n].teller || `${woord} ${n + 1} van ${stappen.length}` : woord), stappen[n].maak(), h("div", { class: "knoppen wissel" }, vorige, volgende)); knoppen(); };
+  const teken = () => { leeg(el, leesKnop(() => el), stappen[n - 1]?.blijft && stappen[n - 1].maak(), h("h2", { class: "teller", tabindex: "-1" }, kop()), stappen[n].maak(), h("div", { class: "knoppen wissel" }, vorige, volgende)); knoppen(); };
   el.addEventListener("voortgang", knoppen);
   teken();
   return el;
@@ -119,7 +121,7 @@ const herhaalKeuzes = { 1: [["waarde", "Toegevoegde waarde"], ["tarieven", "Tari
 const HERHAALSTAP = { waarde: "1", tarieven: "2a", btw: "2b", terug: "3a", factuur: "3b" };
 /* Wat de leerling koos om te herhalen: [[sleutel, naam], ...]. Bewaard als "waarde,btw". */
 const herhaalGekozen = (les) => { const g = (S().herhaal["les" + les] || "").split(","); return herhaalKeuzes[les].filter(([k]) => g.includes(k)); };
-const naarStap = (nr, tekst) => [p(tekst), maakKnop("knop tweede", () => App.naar("stap" + nr), `Naar stap ${stapNaam(nr)} in het pad`)];
+const naarStap = (nr, tekst) => [p(tekst), maakKnop("knop tweede", () => naarUitleg(nr), `Naar stap ${stapNaam(nr)} in het pad`)];
 /* Oefeningen onder elkaar. Vanaf drie foute pogingen verwijst de app terug naar het pad. */
 function herhaalBlok(stap, oefs) {
   const slot = h("div", {}), el = h("div", {}, oefs.map((o) => kaart({}, oefening(o))), slot);
@@ -130,7 +132,7 @@ function herhaalBlok(stap, oefs) {
 /* Bij een foute opfrisvraag: eerst oefenen, daarna pas terug naar het pad. */
 function opfrisOefeningen(basis, k, oefs = herhaalOefeningen(basis, k)) {
   const [eerste, ...rest] = oefs, nr = HERHAALSTAP[k];
-  return [p("Oefen dit hieronder nog eens. Daarna mag je de vraag hierboven opnieuw proberen."), reeks(eerste, rest, null, () => naarStap(nr, "Dit is nog lastig. Bekijk dit onderdeel nog eens in het pad van les 1."))];
+  return [p("Oefen dit hieronder nog eens. Daarna mag je de vraag hierboven opnieuw proberen."), reeks(eerste, rest, null, (gelukt) => naarStap(nr, (gelukt ? "Het is gelukt." : "Dit is nog lastig.") + " Bekijk dit onderdeel nog eens in het pad van les 1."))];
 }
 function herhaalOefeningen(basis, keuzeId) {
   const i = (n) => `${basis}.${productNaam()}.${n}`, t = C().tarief;
@@ -173,24 +175,24 @@ const ONDERDELEN = [
     { id: "vragen", soort: "Terugblik", titel: "Zonder terug te kijken", als: "Klaar als de vier vragen een antwoord hebben.", zonderHulp: true, klaar: () => ["tb1.1", "tb1.3", "tb1.4", "tb1.5"].every(toetsGedaan), maak: () => toetsgroep([
       { id: "tb1.1", nr: 1, tweedeKans: true, terug: "2a", vraag: "Som de vier btw-tarieven op.", velden: VIER_TARIEVEN },
       { id: "tb1.3", nr: 2, tweedeKans: true, terug: "2b", vraag: "Een lamp kost € 70 excl. btw, het tarief is 21%. Hoeveel betaal je?", velden: [{ k: "i", label: "Je betaalt", kleur: "blauw", antw: inclVan(G.lamp.prijs, 21) }] },
-      { id: "tb1.4", nr: 3, tweedeKans: true, terug: "3a", vraag: `Een strip kost ${euro(G.strip.totaal)} incl. ${G.strip.tarief}% btw. Wat is de prijs excl. btw?`, velden: [{ k: "e", label: "Prijs excl. btw", kleur: "groen", antw: exclVan(G.strip.totaal, G.strip.tarief) }] },
+      { id: "tb1.4", nr: 3, tweedeKans: true, terug: "3a", vraag: `Een strip kost ${euro(G.strip.totaal)} incl. ${G.strip.tarief}% btw. Wat is het bedrag excl. btw?`, velden: [{ k: "e", label: "Bedrag excl. btw", kleur: "groen", antw: exclVan(G.strip.totaal, G.strip.tarief) }] },
       { id: "tb1.5", nr: 4, tweedeKans: true, terug: "3b", ...maatstafVraag(G.terugfactuur) }], { blijft: true }) },
     { id: "kijk", soort: "Denk", titel: "Kijk terug", klaar: altijd, maak: () => [kaart({ titel: "Kijk terug" }, open({ id: "tb1.zeker", q: "Welke vraag was moeilijker dan je dacht? Wat dacht je eerst?", rijen: 2, optioneel: true }), keuze({ id: "tb1.route", q: "Paste de route die je koos?", opties: [["gemakkelijk", "Te gemakkelijk"], ["goed", "Juist goed"], ["moeilijk", "Te moeilijk"]] })), herhaalScherm(1),
-      kaart({ titel: "Slim leren", klas: "uitleg" }, p("Test jezelf morgen nog eens, zonder te spieken. Dat werkt beter dan herlezen.")), bewaarKaart()] }] },
+      kaart({ titel: "Slim leren", klas: "uitleg" }, p("Maak morgen de oefeningen bij Herhalen. Start over een week met les 2.")), bewaarKaart()] }] },
 
   { id: "fris2", schermen: () => [
     { id: "vragen", soort: "Opfrissen", titel: "Zes vragen", als: "Klaar als de zes vragen een antwoord hebben.", zonderHulp: true, klaar: () => ["fr2.1", "fr2.2", "fr2.3", "fr2.4", "fr2.5", "fr2.6"].every(toetsGedaan), maak: () => { const x = G.fris2; return [
       toetsvraag({ id: "fr2.1", nr: 1, bijFout: () => opfrisOefeningen("fris2.waarde", "waarde"), vraag: `Een onderneming koopt voor ${euro(x.aankoop)} en verkoopt voor ${euro(x.verkoop)}. Hoeveel waarde voegt de onderneming toe?`, velden: [{ k: "w", label: "Toegevoegde waarde", kleur: "groen", antw: x.verkoop - x.aankoop }] }),
       toetsvraag({ id: "fr2.2", nr: 2, bijFout: () => [tariefwijzer(true), opfrisOefeningen("fris2.tarieven", "tarieven")], vraag: "Welk tarief hoort bij: een boek, een jas, een maaltijd op restaurant?", velden: [["boek", "Een boek", "6%"], ["jas", "Een jas", "21%"], ["resto", "Een maaltijd op restaurant", "12%"]].map(([k, label, antw]) => ({ k, label, antw, soort: "keuze", lijst: true, opties: ["0%", "6%", "12%", "21%"] })) }),
-      toetsvraag({ id: "fr2.3", nr: 3, bijFout: () => opfrisOefeningen("fris2.btw", "btw"), vraag: `Een jas kost ${euro(x.jas)} excl. 21% btw. Hoeveel betaal je?`, velden: [{ k: "i", label: "Je betaalt", kleur: "blauw", antw: inclVan(x.jas, 21) }] }),
+      toetsvraag({ id: "fr2.3", nr: 3, bijFout: () => opfrisOefeningen("fris2.btw", "btw"), vraag: `Een lamp kost ${euro(x.lamp)} excl. 21% btw. Hoeveel betaal je?`, velden: [{ k: "i", label: "Je betaalt", kleur: "blauw", antw: inclVan(x.lamp, 21) }] }),
       toetsvraag({ id: "fr2.4", nr: 4, bijFout: () => opfrisOefeningen("fris2.begrippen", "factuur", G.herhaal4.map((f, n) => mk.lezen(`fris2.begrippen.${n}`, f, { plan: null, algemeen: Inhoud.plannen[4].vraag }))), ...maatstafVraag(x.factuur) }),
-      toetsvraag({ id: "fr2.5", nr: 5, bijFout: () => opfrisOefeningen("fris2.terug", "terug"), vraag: `Een prijs is ${euro(x.totaal)} inclusief 21% btw. Wat is de prijs exclusief btw?`, velden: [{ k: "e", label: "Prijs excl. btw", kleur: "groen", antw: exclVan(x.totaal, 21) }] }),
+      toetsvraag({ id: "fr2.5", nr: 5, bijFout: () => opfrisOefeningen("fris2.terug", "terug"), vraag: `Een product kost ${euro(x.totaal)} incl. 21% btw. Wat is het bedrag excl. btw?`, velden: [{ k: "e", label: "Bedrag excl. btw", kleur: "groen", antw: exclVan(x.totaal, 21) }] }),
       toetsvraag({ id: "fr2.6", nr: 6, bijFout: indirectUitleg, vraag: "Waarom is btw een indirecte belasting? Antwoord in één zin.", model: "Je betaalt de btw aan de winkel, en niet rechtstreeks aan de overheid." })]; } }] },
 
   ...LES2,
 
   { id: "stap6", schermen: () => [
-    { id: "artikel", soort: "Uitleg", titel: "Je nieuws", klaar: altijd, maak: () => [kaart({ titel: "Kijk opnieuw naar je nieuws" }, p("Lees je drie antwoorden van bij de start opnieuw. Vul aan of verbeter wat je nu beter weet."), nieuwslink(A()), NIEUWSVRAGEN.map((q, i) => h("div", { style: "margin-bottom:1rem" }, h("h3", {}, q), h("p", {}, "Bij de start schreef je: ", vet(antwoord("nieuws" + i) || "nog niets")), open({ id: "stap6.nieuws" + i, q: `Nu zeg ik: ${q}`, rijen: 2, toonVraag: false, optioneel: true })))),
+    { id: "artikel", soort: "Uitleg", titel: "Je nieuws", klaar: altijd, maak: () => [kaart({ titel: "Kijk opnieuw naar je nieuws" }, p("Lees je drie antwoorden van bij de start opnieuw. Vul aan of verbeter wat je nu beter weet."), nieuwslink(A()), NIEUWSVRAGEN.map((q, i) => h("div", { style: "margin-bottom:1rem" }, h("h3", {}, q), h("p", {}, "Bij de start schreef je: ", vet(antwoord("nieuws" + i) || "nog niets")), open({ id: "stap6.nieuws" + i, q: `Nu zeg ik: ${q}`, kop: "Wat zeg je nu?", rijen: 2, optioneel: true })))),
       kaart({ titel: "Wat is er van het plan geworden?", klas: "uitleg" }, h("p", {}, A().afloop))] },
     { id: "opdracht", soort: "Oefen", titel: "Kies één opdracht", als: "Klaar als die ene opdracht af is.", klaar: () => { const k = S().antw["stap6.keuze"]?.v; return !!k && OPDRACHT[k].klaar(); }, maak: () => { const el = h("div", {}), doos = h("div", {}), toon = () => { const k = S().antw["stap6.keuze"]?.v; leeg(doos, KIJK ? Object.values(OPDRACHT).map((o) => o.maak()) : k ? OPDRACHT[k].maak() : ""); };
       const kz = kaart({ titel: "Kies één opdracht" }, keuze({ id: "stap6.keuze", q: "Welke opdracht maak jij?", opties: [["A", "A. Wat doet de ondernemer met de prijs?"], ["B", "B. Bekijk een filmpje over de tarieven"], ["C", "C. Jij bent minister"]], onder: true })); kz.addEventListener("voortgang", toon); toon(); el.append(kz, doos); return el; } },
@@ -198,7 +200,7 @@ const ONDERDELEN = [
 
   { id: "quiz", schermen: () => { const af = (n) => QUIZ[n].every((q) => toetsGedaan(q.id)); return [
     { id: "begin", soort: "Uitleg", titel: "Begin", klaar: altijd, maak: () => kaart({ titel: "Eindquiz: een fietsenwinkel" }, p("11 vragen. Fout? Dan mag je opnieuw."),
-      p("Iedereen krijgt dezelfde vragen. Je krijgt hier geen hulp. Vraag 1 kijk je apart na. De andere antwoorden kijkt de app pas na als je alle vragen van een niveau hebt beantwoord. Lukt een vraag niet? Dan zie je naar welke stap je teruggaat."), h("h3", {}, "Wanneer haal je een niveau?"), lijst(Inhoud.quizniveaus.map(([n, v, t]) => `**${n}** (${v}): ${t}`)), p("Een niveau is gehaald als al je antwoorden van dat niveau juist zijn. Je mag een vraag opnieuw proberen."), p("Deze niveaus gaan over het hele leerpad.")) },
+      p("Iedereen krijgt dezelfde vragen. Je krijgt hier geen hulp. Vraag 1 kijk je apart na. De andere antwoorden kijkt de app pas na als je alle vragen van een niveau hebt beantwoord. Lukt een vraag niet? Dan zie je naar welke stap je teruggaat."), h("h3", {}, "Wanneer haal je een niveau?"), h("div", { class: "niveaus" }, Inhoud.quizniveaus.map(([n, v, t]) => h("section", {}, h("h4", {}, n), h("p", { class: "klein" }, hoofd(v)), h("p", {}, hoofd(t))))), p("Een niveau is gehaald als al je antwoorden van dat niveau juist zijn. Je mag een vraag opnieuw proberen."), p("Deze niveaus gaan over het hele leerpad.")) },
     { ...quizScherm("starter", "Starter", "Vraag 1 tot 6", () => af("Starter")), wijzer: vraag1Nagekeken, wijzerStreng: true },
     quizScherm("ontwikkeling", "In ontwikkeling", "Vraag 7 tot 9", () => af("In ontwikkeling")),
     quizScherm("competent", "Competent", "Vraag 10 en 11", () => af("Competent")),
@@ -207,9 +209,9 @@ const ONDERDELEN = [
   { id: "week", schermen: () => { const x = G.week; return [
     { id: "vragen", soort: "Test jezelf", titel: "Vijf vragen", als: "Klaar als je alles hebt nagekeken.", zonderHulp: true, klaar: () => [1, 2, 3, 4, 5].every((n) => toetsGedaan("week." + n)), maak: () => toetsgroep([
       { id: "week.1", nr: 1, terug: "2a", vraag: "Som de vier btw-tarieven op.", velden: VIER_TARIEVEN },
-      { id: "week.2", nr: 2, terug: "3a", vraag: `Een sleutelhanger kost ${euro(x.sleutelhanger)} incl. 21% btw. Wat is de prijs excl. btw?`, velden: [{ k: "e", label: "Prijs excl. btw", kleur: "groen", antw: exclVan(x.sleutelhanger, 21) }] },
+      { id: "week.2", nr: 2, terug: "3a", vraag: `Een sleutelhanger kost ${euro(x.sleutelhanger)} incl. 21% btw. Wat is het bedrag excl. btw?`, velden: [{ k: "e", label: "Bedrag excl. btw", kleur: "groen", antw: exclVan(x.sleutelhanger, 21) }] },
       { id: "week.3", nr: 3, terug: 4, vraag: `Een winkel betaalt ${euro(x.betaald)} btw en ontvangt ${euro(x.ontvangen)} btw. Hoeveel btw betaalt de winkel aan de overheid?`, velden: [{ k: "d", label: "Te betalen aan de overheid", kleur: "rood", antw: x.ontvangen - x.betaald }] },
-      { id: "week.4", nr: 4, terug: 4, vraag: "Wie draagt de btw?", velden: [{ k: "w", soort: "keuze", label: "Kies", opties: ["De fabriek", "De winkel", "De consument"], antw: "De consument" }] },
+      { id: "week.4", nr: 4, terug: 4, vraag: "Wie draagt de btw?", velden: [{ k: "w", soort: "keuze", stil: true, label: "Wie draagt de btw?", opties: ["De fabriek", "De winkel", "De consument"], antw: "De consument" }] },
       { id: "week.5", nr: 5, terug: "3b", ...maatstafVraag(x.factuur) }]) }]; } },
 ].map((o) => ({ ...Inhoud.pad.find((x) => x.id === o.id), ...o }));
 
@@ -259,7 +261,7 @@ const filmpje = () => {
   const naar = naarBuiten(FILMPJE);
   return kaart({ titel: "Bekijk het filmpje", klas: "film" },
     p("Je hebt je leerID nodig. Heb je die niet meer? Contacteer het secretariaat."),
-    p("Let bij het kijken op deze vraag: **Waar heeft Yousri voor gezorgd door het kopen van een zakje chips?**"),
+    p("Let bij het kijken op deze vraag: **Yousri koopt een zakje chips. Waar zorgt hij zo voor?**"),
     h("p", {}, h("a", { ...naar, class: "knop" }, "Bekijk het filmpje (2m12)", nieuwTabblad())),
     h("a", naar, h("img", { src: "afbeeldingen/filmpje-btw.png", width: 910, height: 504, alt: "Filmpje van VRT: belastingen over de toegevoegde waarde" }), nieuwTabblad()));
 };
@@ -273,13 +275,13 @@ const waardeSom = (x, [koop, verkoop]) => h("table", { class: "som" }, h("tbody"
 const bijna = (w, juist) => Math.abs(w - juist) <= 5 && "Je berekening klopt bijna. Kijk je afronding nog eens na.";
 const OPDRACHT = {
   A: { klaar: () => oefAf("stap6.a." + productNaam()) && openKlaar("stap6.a1", true)() && !!antwoord("stap6.a2"), maak: () => { const a = C().opdrachtA, id = "stap6.a." + productNaam();
-    const o = a.echt ? { vraag: `Pukkelpop gaf echte prijzen voor een dagticket: ${euro(a.echt[0].incl)} met 6% btw en ${euro(a.echt[1].incl)} met 12% btw. Bereken bij allebei de prijs excl. btw. Rond af op de cent.`, velden: a.echt.map((e, i) => ({ k: "e" + i, label: `Excl. btw, bij ${e.tarief}%`, kleur: "groen", antw: e.excl, fout: (w) => bijna(w, e.excl) || Reken.fouten.terug(w, { totaal: e.incl, tarief: e.tarief }) })), oplossing: a.echt.map((e) => `${euro(e.incl)} / ${Reken.getal(100 + e.tarief)} = **${euro(e.excl)}**`) }
-      : { vraag: `De prijs was ${euro(a.nu)} incl. ${a.van}% btw (${a.noot}). ${a.sinds ? `Op ${a.sinds} steeg het tarief` : "Stel dat het tarief stijgt"} naar ${a.naar}%. Rond af op de cent.`, velden: [{ k: "s", label: `Prijs incl. ${a.naar}% btw, als de prijs stijgt`, kleur: "blauw", antw: a.straks, fout: (w) => bijna(w, a.straks) || Reken.fouten.totaal(w, { prijs: a.was, tarief: a.naar }) }, { k: "z", label: "Prijs excl. btw, als de klant evenveel blijft betalen", kleur: "groen", antw: a.zelfdeExcl, fout: (w) => bijna(w, a.zelfdeExcl) || Reken.fouten.terug(w, { totaal: a.nu, tarief: a.naar }) }],
-        oplossing: [`Prijs excl. btw nu: ${euro(a.nu)} / ${Reken.getal(100 + a.van)} = ${euro(a.was)}`, `Prijs stijgt: ${euro(a.was)} + ${a.naar}% = ${euro(a.was)} + ${euro(btwVan(a.was, a.naar))} = **${euro(a.straks)}**`, `Klant betaalt evenveel: ${euro(a.nu)} / ${Reken.getal(100 + a.naar)} = **${euro(a.zelfdeExcl)}**, in plaats van ${euro(a.was)}`] };
-    return [kaart({ titel: "A. Wat doet de ondernemer met de prijs?" }, p(`Het tarief ${a.sinds ? "steeg" : "stijgt"} van ${a.van}% naar ${a.naar}%. De ondernemer kan de prijs verhogen, of de prijs gelijk houden.`), oefening({ id, plan: 3, ...o })),
-      kaart({}, open({ id: "stap6.a1", q: "Wie voelt de verhoging als de prijs stijgt? En als de prijs gelijk blijft?", model: "Als de prijs stijgt: de klant. Als de prijs gelijk blijft: de ondernemer, want die houdt minder over." }), open({ id: "stap6.a2", q: "Wat zou jij doen als ondernemer? Waarom?" }))]; } },
+    const o = a.echt ? { vraag: `Pukkelpop gaf echte prijzen voor een dagticket: ${euro(a.echt[0].incl)} met 6% btw en ${euro(a.echt[1].incl)} met 12% btw. Bereken bij allebei het bedrag excl. btw. Rond af op de cent.`, velden: a.echt.map((e, i) => ({ k: "e" + i, label: `Bedrag excl. btw, bij ${e.tarief}%`, kleur: "groen", antw: e.excl, fout: (w) => bijna(w, e.excl) || Reken.fouten.terug(w, { totaal: e.incl, tarief: e.tarief }) })), oplossing: a.echt.map((e) => `${euro(e.incl)} / ${Reken.getal(100 + e.tarief)} = **${euro(e.excl)}**`) }
+      : { vraag: `Het bedrag incl. ${a.van}% btw was ${euro(a.nu)} (${a.noot}). ${a.sinds ? `Op ${a.sinds} steeg het tarief` : "Stel dat het tarief stijgt"} naar ${a.naar}%. Rond af op de cent.`, velden: [{ k: "s", label: `Bedrag incl. ${a.naar}% btw, als de prijs stijgt`, kleur: "blauw", antw: a.straks, fout: (w) => bijna(w, a.straks) || Reken.fouten.totaal(w, { prijs: a.was, tarief: a.naar }) }, { k: "z", label: "Bedrag excl. btw, als de consument evenveel blijft betalen", kleur: "groen", antw: a.zelfdeExcl, fout: (w) => bijna(w, a.zelfdeExcl) || Reken.fouten.terug(w, { totaal: a.nu, tarief: a.naar }) }],
+        oplossing: [`Bedrag excl. btw nu: ${euro(a.nu)} / ${Reken.getal(100 + a.van)} = ${euro(a.was)}`, `De prijs stijgt: ${euro(a.was)} + ${a.naar}% = ${euro(a.was)} + ${euro(btwVan(a.was, a.naar))} = **${euro(a.straks)}**`, `De consument betaalt evenveel: ${euro(a.nu)} / ${Reken.getal(100 + a.naar)} = **${euro(a.zelfdeExcl)}**, in plaats van ${euro(a.was)}`] };
+    return [kaart({ titel: "A. Wat doet de ondernemer met de prijs?" }, p(a.sinds ? `Het tarief steeg van ${a.van}% naar ${a.naar}%. De ondernemer kan de prijs verhogen, of de prijs gelijk houden.` : `Stel dat het tarief stijgt van ${a.van}% naar ${a.naar}%. De ondernemer kan de prijs verhogen of gelijk houden.`), oefening({ id, plan: 3, ...o })),
+      kaart({}, open({ id: "stap6.a1", q: "Wie voelt de verhoging als de prijs stijgt? En als de prijs gelijk blijft?", model: "Als de prijs stijgt: de consument. Als de prijs gelijk blijft: de ondernemer, want die houdt minder over." }), open({ id: "stap6.a2", q: "Wat zou jij doen als ondernemer? Waarom?" }))]; } },
   B: { klaar: () => [1, 2, 3].every((n) => antwoord("stap6.b" + n)), maak: () => [
-    kaart({ titel: "B. Bekijk een filmpje over de tarieven" }, p("De sketch gaat over een plan dat niet doorging: vers en kort houdbaar zou 12% worden, langer houdbaar bleef 6%."), h("p", {}, h("a", { class: "knop tweede", ...naarBuiten(INSTAGRAM) }, "Bekijk de sketch op Instagram", nieuwTabblad())), p("Vraagt Instagram om aan te melden? Klik op het kruisje.", "klein")),
+    kaart({ titel: "B. Bekijk een filmpje over de tarieven" }, p("De sketch gaat over een plan dat niet doorging. Verse afhaalmaaltijden zouden naar 12% gaan. Eten dat langer houdbaar is, bleef op 6%."), h("p", {}, h("a", { class: "knop tweede", ...naarBuiten(INSTAGRAM) }, "Bekijk de sketch op Instagram", nieuwTabblad())), p("Vraagt Instagram om aan te melden? Klik op het kruisje.", "klein")),
     kaart({}, ["Welk probleem zie je in de sketch?", "Wat is lastig voor de ondernemer als er veel verschillende tarieven zijn?", "Bedenk zelf een absurd voorbeeld uit jouw nieuws."].map((q, i) => open({ id: "stap6.b" + (i + 1), q, rijen: 2 })))] },
   C: { klaar: () => gekozen("stap6.c")() && !!antwoord("stap6.c1") && !!antwoord("stap6.c2"), maak: () => kaart({ titel: "C. Jij bent minister" }, p("Kies één hervorming en verdedig ze tegenover een medeleerling. Dit zijn voorstellen, geen beslissingen."), keuze({ id: "stap6.c", q: "Welke hervorming kies je?", onder: true, opties: [["9", "6% en 12% samenvoegen tot één tarief van 9%"], ["22", "21% verhogen naar 22%"], ["0", "Basisproducten zoals groenten en fruit naar 0%"]] }),
     open({ id: "stap6.c1", q: "Wie merkt ze het meest?", hulp: "Ik kies voor …, omdat …" }), open({ id: "stap6.c2", q: "Wat antwoord je aan iemand die het niet eens is?", hulp: "Iemand kan zeggen dat …, maar …" })) },
@@ -302,21 +304,21 @@ const QUIZ = (() => { const f = G.fiets, t = f.tarief, vb = btwVan(f.verkoop, t)
   return {
     Starter: [
       { id: "quiz.1", nr: 1, apart: true, terug: "2a", vraag: "Som de vier btw-tarieven op.", velden: VIER_TARIEVEN },
-      { id: "quiz.2", nr: 2, terug: "2a", vraag: "Zoek op in de tariefwijzer: welk tarief geldt voor een nieuwe fiets? En voor een fietsherstelling (werkuren)?", beeld: quizWijzer, velden: [{ k: "n", soort: "keuze", lijst: true, dicht, label: "Nieuwe fiets", opties: tar, antw: "21%" }, { k: "h", soort: "keuze", lijst: true, dicht, label: "Fietsherstelling", opties: tar, antw: "6%" }] },
+      { id: "quiz.2", nr: 2, terug: "2a", vraag: "Zoek op in de tariefwijzer: welk tarief geldt voor een fietshelm? En voor een fietsherstelling (werkuren)?", beeld: quizWijzer, velden: [{ k: "n", soort: "keuze", lijst: true, dicht, label: "Fietshelm", opties: tar, antw: "21%" }, { k: "h", soort: "keuze", lijst: true, dicht, label: "Fietsherstelling", opties: tar, antw: "6%" }] },
       { id: "quiz.3", nr: 3, terug: 1, vraag: `${verhaal} Bereken de toegevoegde waarde.`, velden: [{ k: "w", label: "Toegevoegde waarde", kleur: "groen", antw: f.verkoop - f.aankoop }] },
-      { id: "quiz.4", nr: 4, terug: "2b", vraag: `${verhaal} Bereken de btw op de verkoop en de prijs incl. btw.`, velden: [{ k: "b", label: "Btw op de verkoop", kleur: "rood", antw: vb }, { k: "i", label: "Prijs incl. btw", kleur: "blauw", antw: f.verkoop + vb }] },
+      { id: "quiz.4", nr: 4, terug: "2b", vraag: `${verhaal} Bereken het btw-bedrag op de verkoop en het bedrag incl. btw.`, velden: [{ k: "b", label: "Btw-bedrag op de verkoop", kleur: "rood", antw: vb }, { k: "i", label: "Bedrag incl. btw", kleur: "blauw", antw: f.verkoop + vb }] },
       { id: "quiz.5", nr: 5, terug: "3b", vraag: "Dit is de aankoopfactuur van de fiets.", velden: [mk.begrippen(inkoop, ["incl", "maatstaf", "btw"]), { k: "her", soort: "herstel", factuur: metFout, een: true }],
         /* Wie deze vraag voor 2.3.0 al juist had, krijgt vraag b niet meer: dan staat enkel de juiste factuur er. */
         beeld: () => toetsJuist("quiz.5") && !S().toets["quiz.5"].v.her && factuur(inkoop),
         opmaak: (e) => h("div", {}, p("**a.** Duid de maatstaf van heffing, het btw-bedrag en het bedrag incl. btw aan."), e.plaats, p("**b.** Eén bedrag klopt niet. Duid het aan en verbeter het.", "deelb"), e.her) },
-      { id: "quiz.6", nr: 6, terug: 5, vraag: "Voor wie is de btw een kost? Leg uit in één zin.", velden: [{ k: "w", soort: "keuze", label: "De btw is een kost voor", opties: ["De winkel", "De klant", "Allebei"], antw: "De klant" }], model: "Voor de klant. Die kan de btw niet aftrekken." }],
+      { id: "quiz.6", nr: 6, terug: 5, vraag: "Voor wie is de btw een kost? Leg uit in één zin.", velden: [{ k: "w", soort: "keuze", label: "De btw is een kost voor", opties: ["De winkel", "De consument", "Allebei"], antw: "De consument" }], model: "Voor de consument. Die kan de btw niet aftrekken." }],
     "In ontwikkeling": [
-      { id: "quiz.7", nr: 7, terug: 1, vraag: "Geef twee voorbeelden van hoe een fietsenwinkel waarde toevoegt. Waarom betalen klanten daarvoor?", model: "Bijvoorbeeld: de winkel geeft advies en stelt de fiets af. Klanten betalen daarvoor omdat ze zo een fiets krijgen die bij hen past en meteen klaar is." },
-      { id: "quiz.8", nr: 8, terug: "3a", vraag: `Een helm kost ${euro(f.helm)} incl. 21% btw. Wat is de prijs excl. btw?`, velden: [{ k: "e", label: "Prijs excl. btw", kleur: "groen", antw: exclVan(f.helm, t) }] },
+      { id: "quiz.7", nr: 7, terug: 1, vraag: "Geef twee voorbeelden van hoe een fietsenwinkel waarde toevoegt. Waarom betalen consumenten daarvoor?", model: "Bijvoorbeeld: de winkel geeft advies en stelt de fiets af. Consumenten betalen daarvoor omdat ze zo een fiets krijgen die bij hen past en meteen klaar is." },
+      { id: "quiz.8", nr: 8, terug: "3a", vraag: `Een helm kost ${euro(f.helm)} incl. 21% btw. Wat is het bedrag excl. btw?`, velden: [{ k: "e", label: "Bedrag excl. btw", kleur: "groen", antw: exclVan(f.helm, t) }] },
       { id: "quiz.9", nr: 9, terug: 4, vraag: `${verhaal} Hoeveel btw betaalt de winkel aan de overheid voor deze fiets?`, velden: [{ k: "d", label: "Te betalen aan de overheid", kleur: "rood", antw: vb - ab }] }],
     Competent: [
       { id: "quiz.10", nr: 10, terug: 5, vraag: `${verhaal} De kassa start met ${euro(f.kassa)}. Hoeveel zit erin na de aankoop, de verkoop en de betaling aan de overheid? Hoeveel van dat geld is dan nog btw?`, velden: [{ k: "k", label: "In de kassa", antw: f.kassa + f.verkoop - f.aankoop }, { k: "p", label: "Daarvan is nog btw", kleur: "rood", antw: 0 }] },
-      { id: "quiz.11", nr: 11, terug: 5, vraag: `“De btw kost de winkel ${euro(ab)} en de klant ${euro(vb)}.” Klopt dat? Leg uit met de bedragen.`, model: `Enkel voor de klant. De winkel trekt de ${euro(ab)} af en betaalt de rest (${euro(vb - ab)}) aan de overheid.` }],
+      { id: "quiz.11", nr: 11, terug: 5, vraag: `“De btw kost de winkel ${euro(ab)} en de consument ${euro(vb)}.” Klopt dat? Leg uit met de bedragen.`, model: `Nee, dat klopt enkel voor de consument. De winkel trekt de ${euro(ab)} af en betaalt de rest (${euro(vb - ab)}) aan de overheid.` }],
   }; })();
 const niveauGehaald = (n) => QUIZ[n].every((q) => toetsJuist(q.id));
 const quizScherm = (id, niveau, titel, klaar) => ({ id, soort: "Test jezelf", titel, als: "Klaar als je alle vragen hebt beantwoord en nagekeken.", zonderHulp: true, klaar,

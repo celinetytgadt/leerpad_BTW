@@ -58,29 +58,29 @@
   const fouten = {
     waarde: (w, { verkoop, aankoop, was }) =>
       w === verkoop + aankoop ? "Je telde de prijzen op. Zoek je het totaal, of wat er extra bijkwam?"
-      : w === verkoop ? `Dat betaalt de klant. Welk deel daarvan ${was} al waard?` : null,
+      : w === verkoop ? `Dat betaalt de consument. Welk deel daarvan ${was} al waard?` : null,
 
     totaal: (w, { prijs, tarief, wat }) =>
       w === prijs + tarief * 100 ? `Je telde ${tarief} euro op. Maar ${tarief}% is ${tarief} euro per 100 euro. Is ${wat || "de prijs"} meer of minder dan ${euro(10000)}?`
-      : w === btw(prijs, tarief) ? "Je hebt de btw juist. Wat betaalt de klant in totaal?"
+      : w === btw(prijs, tarief) ? "Je hebt de btw juist. Hoeveel is het bedrag incl. btw?"
       : w === prijs - btw(prijs, tarief) ? "Komt de btw boven op de prijs, of gaat ze eraf?" : null,
 
     btwbedrag: (w, { tarief }) =>
       w === tarief * 100 ? `${tarief}% is het tarief. Hoeveel euro is dat hier?` : null,
 
     terug: (w, { totaal, tarief }) =>
-      w === totaal - btw(totaal, tarief) ? "Van welke prijs is de btw berekend: die met of die zonder btw?"
-      : w === totaal - excl(totaal, tarief) ? "Dat is de btw. Welke prijs blijft er over als je die weghaalt?"
-      : w === totaal + btw(totaal, tarief) ? `Moet de prijs zonder btw hoger of lager zijn dan ${euro(totaal)}?` : null,
+      w === totaal - btw(totaal, tarief) ? "Op welk bedrag is de btw berekend: het bedrag excl. btw of het bedrag incl. btw?"
+      : w === totaal - excl(totaal, tarief) ? "Dat is de btw. Welk bedrag blijft er over als je die weghaalt?"
+      : w === totaal + btw(totaal, tarief) ? `Moet het bedrag excl. btw hoger of lager zijn dan ${euro(totaal)}?` : null,
 
     /* Bedrag of btw zoeken op een factuur waar enkel het totaal op staat. */
     factuurexcl: (w, { totaal, tarief }) =>
-      w === totaal - btw(totaal, tarief) ? "Van welk bedrag is de btw berekend: dat met of dat zonder btw?"
+      w === totaal - btw(totaal, tarief) ? "Op welk bedrag is de btw berekend: het bedrag excl. btw of het bedrag incl. btw?"
       : w === totaal - excl(totaal, tarief) ? "Dat is de btw. Welk bedrag blijft er over als je die weghaalt?"
-      : w === totaal + btw(totaal, tarief) ? "Moet het bedrag zonder btw hoger of lager zijn dan het totaal?" : null,
+      : w === totaal + btw(totaal, tarief) ? "Moet het bedrag excl. btw hoger of lager zijn dan het bedrag incl. btw (bij Te betalen)?" : null,
 
     factuurbtw: (w, { totaal, tarief }) =>
-      w === btw(totaal, tarief) ? "Van welk bedrag is de btw berekend: dat met of dat zonder btw?" : fouten.btwbedrag(w, { tarief }),
+      w === btw(totaal, tarief) ? "Op welk bedrag is de btw berekend: het bedrag excl. btw of het bedrag incl. btw?" : fouten.btwbedrag(w, { tarief }),
 
     /* Tarief en prijs samen, bij de stapcheck van stap 2. */
     tariefprijs: (t, w, { prijs, tarief, staat, is }) =>
@@ -89,7 +89,7 @@
       : fouten.totaal(w, { prijs, tarief }),
 
     terugbtw: (w, { totaal, tarief }) =>
-      w === btw(totaal, tarief) ? "Van welke prijs is de btw berekend: die met of die zonder btw?" : null,
+      w === btw(totaal, tarief) ? "Op welk bedrag is de btw berekend: het bedrag excl. btw of het bedrag incl. btw?" : null,
 
     doorstorten: (w, { ontvangen, betaald, wie }) =>
       !betaald ? null

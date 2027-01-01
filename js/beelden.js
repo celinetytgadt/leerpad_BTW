@@ -7,19 +7,19 @@ function strook(prijs, tarief) {
   const b = Reken.btw(prijs, tarief), t = prijs + b, e = (c) => vet(euro(c));
   const rij = (g, r, m) => h("div", { class: "strook" }, h("div", { class: "vak g" }, g), h("div", { class: "is" }, "+"), h("div", { class: "vak r" }, r), h("div", { class: "is" }, "="), h("div", { class: "vak" }, m));
   const deel = (naam, procent) => [h("strong", {}, naam + " ="), " ", h("strong", {}, procent + "%")];
-  return h("figure", { class: "percenten" }, rij(deel("Prijs zonder btw", 100), deel("Btw", tarief), deel("Prijs met btw", 100 + tarief)),
+  return h("figure", { class: "percenten" }, rij(deel("Bedrag excl. btw", 100), deel("Btw-bedrag", tarief), deel("Bedrag incl. btw", 100 + tarief)),
     rij(e(prijs), [`${euro(prijs)} * ${Reken.getal(tarief)} = `, e(b)], [`${euro(prijs)} + ${euro(b)} = `, e(t)]));
 }
 /* De prijs in drie blokken, in de vaste kleuren. maatstaf = een klein label bij het blok zonder btw. */
-const blokken = (excl, btw, maatstaf) => h("figure", {}, h("div", { class: "strook blokken" }, h("div", { class: "vak g" }, h("span", {}, "Zonder btw"), vet(euro(excl)), maatstaf && h("small", {}, rijk("[[maatstaf van heffing]]"))), h("div", { class: "is" }, "+"), h("div", { class: "vak r" }, h("span", {}, "Btw"), vet(euro(btw))), h("div", { class: "is" }, "="), h("div", { class: "vak" }, h("span", {}, "Met btw"), vet(euro(excl + btw)))));
-/* Vul een bedrag in en zie per tarief het btw-bedrag en de prijs incl. btw. */
+const blokken = (excl, btw, maatstaf) => h("figure", {}, h("div", { class: "strook blokken" }, h("div", { class: "vak g" }, h("span", {}, "Bedrag excl. btw"), vet(euro(excl)), maatstaf && h("small", {}, rijk("[[maatstaf van heffing]]"))), h("div", { class: "is" }, "+"), h("div", { class: "vak r" }, h("span", {}, "Btw-bedrag"), vet(euro(btw))), h("div", { class: "is" }, "="), h("div", { class: "vak" }, h("span", {}, "Bedrag incl. btw"), vet(euro(excl + btw)))));
+/* Vul een bedrag in en zie per tarief het btw-bedrag en het bedrag incl. btw. */
 function tariefVergelijker() {
   const id = "vergelijk" + Math.random().toString(36).slice(2), rijen = h("tbody", { "aria-live": "polite" });
   const teken = () => { const c = Reken.leesBedrag(inp.value), ok = c !== null && c >= 0; leeg(rijen, [0, 6, 12, 21].map((t) => { const b = ok && Reken.btw(c, t);
     return h("tr", {}, h("th", { scope: "row" }, t + "%"), h("td", { class: "g" }, ok ? euro(c) : "…"), h("td", { class: "r" }, ok ? euro(b) : "…"), h("td", { class: "b" }, ok ? vet(euro(c + b)) : "…")); })); };
   const inp = h("input", { id, type: "text", class: "getal", inputmode: "decimal", autocomplete: "off", value: "100", oninput: () => teken() }); teken();
-  return h("div", { "data-mag": "" }, h("div", { class: "veld vergelijkveld" }, h("label", { for: id }, "Kies zelf een prijs excl. btw:"), h("span", { class: "met" }, h("span", { "aria-hidden": "true" }, "€"), inp)),
-    h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Btw-tarief", "De winkel ontvangt", "Btw", "Jij betaalt"].map((x) => h("th", { scope: "col" }, x)))), rijen)));
+  return h("div", { "data-mag": "" }, h("div", { class: "veld vergelijkveld" }, h("label", { for: id }, "Kies zelf een bedrag excl. btw:"), h("span", { class: "met" }, h("span", { "aria-hidden": "true" }, "€"), inp)),
+    h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Btw-tarief", "Bedrag excl. btw", "Btw-bedrag", "Jij betaalt"].map((x) => h("th", { scope: "col" }, x)))), rijen)));
 }
 /* Het geld in twee vakken: van de onderneming, en btw voor de overheid. */
 const tweeVakken = (wie, eigen, btw, noot) => h("div", { class: "tweevak" },
@@ -45,8 +45,8 @@ function kassaBord(schakels, n, nu = null, vers = false) {
 }
 /* Hoe product, geld en btw bewegen in een bedrijfskolom. Zonder bedragen. Op een gsm staan de vakjes onder elkaar. */
 function kolomSchema() {
-  const vakken = ["Eerste onderneming", "Volgende onderneming", "Winkel", "Klant"], pijl = (soort, tekst) => h("div", { class: "kpijl " + soort }, h("span", {}, tekst));
-  return h("figure", { class: "kolomschema", role: "img", "aria-label": "Schema met vier vakjes na elkaar: eerste onderneming, volgende onderneming, winkel en klant. Het product gaat telkens naar het volgende vakje, tot bij de klant. Het geld, met btw, gaat telkens terug naar het vorige vakje. Vanuit de drie ondernemingen gaat er btw naar de overheid. Vanuit de klant gaat er geen pijl naar de overheid." },
+  const vakken = ["Eerste onderneming", "Volgende onderneming", "Winkel", "Consument"], pijl = (soort, tekst) => h("div", { class: "kpijl " + soort }, h("span", {}, tekst));
+  return h("figure", { class: "kolomschema", role: "img", "aria-label": "Schema met vier vakjes na elkaar: eerste onderneming, volgende onderneming, winkel en consument. Het product gaat telkens naar het volgende vakje, tot bij de consument. Het geld, met btw, gaat telkens terug naar het vorige vakje. Vanuit de drie ondernemingen gaat er btw naar de overheid. Vanuit de consument gaat er geen pijl naar de overheid." },
     vakken.map((naam, i) => [h("div", { class: "kvak", style: `--i:${i}` }, tekening(i === 3 ? "portemonnee" : "kassa"), h("strong", {}, naam)),
       i < 3 && h("div", { class: "ktussen", style: `--i:${i}` }, pijl("product", "product"), pijl("geld", "geld, met btw")), i < 3 && h("div", { class: "kneer", style: `--i:${i}` }, pijl("btw", "btw"))]),
     h("div", { class: "kstaat" }, tekening("overheid"), h("strong", {}, "De overheid")));
@@ -84,7 +84,7 @@ function factuur(f, { cel, naast, kleur, doorstreept } = {}) {
 function factuurMetUitleg(f) {
   const el = factuur(f, { kleur: true, naast: (k) => ({ excl: ["← bedrag excl. btw", h("br"), "= maatstaf van heffing"], btw: "← btw-bedrag", incl: "← bedrag incl. btw" })[k] }), b = Reken.btw(f.excl, f.tarief);
   el.setAttribute("role", "img");
-  el.setAttribute("aria-label", `Factuur van ${f.verkoper.toLowerCase()} aan ${f.koper.toLowerCase()}. Bedrag ${euro(f.excl)}: dat is het bedrag excl. btw en ook de maatstaf van heffing. Btw ${f.tarief}%, ${euro(b)}: dat is het btw-bedrag. Te betalen ${euro(f.excl + b)}: dat is het bedrag incl. btw.`);
+  el.setAttribute("aria-label", `Factuur van een ${f.verkoper.toLowerCase()} aan een ${f.koper.toLowerCase()}. Bedrag ${euro(f.excl)}: dat is het bedrag excl. btw en ook de maatstaf van heffing. Btw ${f.tarief}%, ${euro(b)}: dat is het btw-bedrag. Te betalen ${euro(f.excl + b)}: dat is het bedrag incl. btw.`);
   return el;
 }
 const vlek = () => h("span", { class: "vlek" }, h("span", { class: "vh" }, "onleesbaar"));
@@ -96,7 +96,7 @@ const factuurTwee = (f, e) => h("div", { class: "factuur" }, h("div", { class: "
 /* Het voorbeeldticket van stap 2b. Op een kasticket staan de prijzen per product met btw. */
 function voorbeeldTicket(t) {
   const b = Reken.btw(t.excl, t.tarief), rij = ([naam, cent], klas) => h("div", { class: "ticketrij" + (klas || "") }, h("span", {}, naam), h("span", {}, euro(cent, true)));
-  const onder = [["Totaal excl. btw", t.excl], [`Btw ${t.tarief}%`, b]], totaal = ["Totaal incl. btw", t.excl + b];
+  const onder = [["Bedrag excl. btw", t.excl], [`Btw ${t.tarief}%`, b]], totaal = ["Bedrag incl. btw", t.excl + b];
   return h("div", { class: "kasticket", role: "img", "aria-label": `Kasticket van ${t.naam}, ${t.datum.toLowerCase()}. ${[...t.producten, totaal, ...onder].map(([naam, cent]) => `${naam}: ${euro(cent, true)}`).join(". ")}.` },
     h("strong", {}, t.naam), h("p", {}, t.datum), t.producten.map((x) => rij(x)), rij(totaal, " totaal"), onder.map((x) => rij(x)));
 }

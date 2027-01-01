@@ -527,3 +527,10 @@ main:has(.kassabord) { max-width: 64rem; }
 .bewijs textarea { min-height: 4rem; }
 .deelb { margin-top: 1.2rem; }
 .vinkregel { display: flex; gap: .6rem; align-items: center; }
+
+/* De drie niveaus bij het begin van de eindquiz: Starter staat rechts, zoals in de voortgangsmonitor */
+.niveaus { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem; margin: .4rem 0 1rem; }
+.niveaus > section { border: 2px solid var(--blauw); border-radius: var(--rond); padding: .6rem .8rem; }
+.niveaus h4 { margin: 0; }
+.niveaus p { margin: .2rem 0 0; }
+@media (max-width: 40rem) { .niveaus { grid-template-columns: 1fr; } }

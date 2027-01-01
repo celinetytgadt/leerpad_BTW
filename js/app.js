@@ -73,7 +73,7 @@ const App = {
     };
     leeg(App.hoofd, h("h1", {}, "Jouw pad"), p("Een onderdeel gaat open als het vorige klaar is. Teruggaan kan altijd. De minuten zijn een richtlijn."),
       nu && nu.id !== "week" && h("div", { class: "knoppen verder" }, maakKnop("knop", App.verder, `Ga verder met ${naamVan(nu)}`)),
-      (S().klaar.quiz || KIJK) && kaart({ titel: "Alles is klaar", klas: "gekozen" }, p("Knap gedaan! Bewaar je werk nu een laatste keer en stuur het door in Classroom."), lijst(["Klik op **Bewaar mijn werk**.", "Open de opdracht in Google Classroom.", "Voeg het bestand **leerpad-btw.json** toe en lever het in."], "ol"), maakKnop("knop", () => App.download(), "Bewaar mijn werk")),
+      (S().klaar.quiz || KIJK) && kaart({ titel: S().antw["stap5.uitgelegd"]?.v === "later" ? "Bijna klaar: leg het nog uit aan iemand." : "Alles is klaar", klas: "gekozen" }, p("Knap gedaan! Bewaar je werk nu een laatste keer en stuur het door in Classroom."), lijst(["Klik op **Bewaar mijn werk**.", "Open de opdracht in Google Classroom.", "Voeg het bestand **leerpad-btw.json** toe en lever het in."], "ol"), maakKnop("knop", () => App.download(), "Bewaar mijn werk")),
       nogUitleggen(),
       h("div", { class: "padvak" }, h("div", {}, [1, 2].map((l) => h("details", { class: "les", open: KIJK || l === (nu ? Math.min(nu.les, LESSEN) : LESSEN) }, h("summary", { class: "leskop" }, h("h2", {}, "Les " + l), h("span", {}, `${lesKlaar(l) ? "Klaar · " : ""}${ONDERDELEN.reduce((t, o) => t + (o.les === l ? o.min : 0), 0)} min`)), eerstHerhalen(l), h("ul", { class: "padlijst" }, ONDERDELEN.filter((o) => o.les === l).map(kaartje))))), KIJK ? h("div", {}, [1, 2].map((l) => mijnTicket(null, l))) : mijnTicket()),
       (S().klaar.quiz || KIJK) && h("section", { class: "kaart" }, h("h2", {}, "Een week later"), p("Kom over een week terug voor vijf vragen."), h("ul", { class: "padlijst" }, kaartje(deel("week")))));
@@ -136,7 +136,11 @@ const App = {
   },
 
   /* Bij het begin van een stap: enkel het doel van deze stap. */
-  doelballon(o) { const d = Inhoud.doelen.find((x) => x.stappen.includes(o.id)); return d && mascotte([p("**Dit kun je na deze stap:**"), doelTekst(d)]); },
+  doelballon(o) {
+    const d = Inhoud.doelen.find((x) => x.stappen.includes(o.id)); if (!d) return d;
+    /* Hoort het doel bij twee stappen, dan is het pas na de tweede gehaald. */
+    return mascotte([p(o.id === d.stappen.at(-1) ? "**Dit kun je na deze stap:**" : `**Dit kun je na stap ${d.stappen.map((x) => deel(x).nr).join(" en ")}:**`), doelTekst(d)]);
+  },
   verderNa(o) { const k = ONDERDELEN[ONDERDELEN.indexOf(o) + 1]; if (k && k.les === o.les) App.naar(k.id, k.schermen()[0].id); else App.ga(o.les <= LESSEN ? "lesklaar/" + o.les : "pad"); },
   klaar(o) {
     const n = opTicket(o.id).length;
@@ -221,7 +225,7 @@ const App = {
   /* Eén stappenplan tegelijk: dat van de stap waar je zit, of het plan dat je kiest. */
   stappenplan() {
     const doos = h("div", {}), toon = (n, focus) => {
-      const x = Inhoud.plannen[n];
+      const x = planVan(n);
       leeg(doos, x ? [h("h3", { tabindex: "-1" }, x.titel), x.intro && p(x.intro), h("ol", { class: "grootplan" }, x.stappen.map((t) => h("li", {}, h("span", {}, rijk(t))))), x.slot && p(x.slot), maakKnop("knop tweede", () => toon(null, true), "Kies een ander stappenplan")]
         : [h("h3", { tabindex: "-1" }, "Wat wil je doen?"), h("div", { class: "plankeuze" }, Object.entries(Inhoud.plannen).map(([k, pl]) => maakKnop("knop tweede", () => toon(k, true), pl.titel)))]);
       if (focus) doos.querySelector("h3").focus();

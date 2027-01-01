@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "2.3.1";
+const VERSIE = "2.4.0";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -140,6 +140,7 @@ const Werk = {
   FORMAAT: "leerpad-btw",
   kanBewaren: true,
   s: null,
+  voor240: (v) => { const [a, b] = String(v || "0.0").split(".").map(Number); return a < 2 || (a === 2 && b < 4); },
   nieuw: () => ({ formaat: Werk.FORMAAT, schema: 2, appVersie: VERSIE, datum: null, context: null, plek: null,
     klaar: {}, scherm: {}, antw: {}, oef: {}, toets: {}, check: {}, route: {}, zeker: {}, herhaal: {}, nog: {}, eerder: {}, een: {} }),
   /* Neemt enkel over wat klopt. Geeft null als het geen bestand van dit leerpad is. */
@@ -170,6 +171,17 @@ const Werk = {
     if (s.klaar.stap4a && s.klaar.stap4b) { s.klaar.stap4 = true; if (s.nog.stap4a) s.nog.stap4 = "stap4"; }
     if (/^stap4[ab]$/.test(s.plek)) s.plek = "stap4";
     for (const x of ["stap4a", "stap4b"]) for (const k of ["klaar", "nog", "check", "scherm", "route"]) delete s[k][x];
+    /* Voor 2.4.0 heette de consument "De klant". */
+    const nieuweNaam = (v, k) => { if (v?.[k] === "De klant") v[k] = "De consument"; };
+    const q6 = s.toets["quiz.6"], wie = s.check.stap4, verteld = s.antw["stap5.verteld.uitleg"];
+    if (q6) { nieuweNaam(q6.v, "w"); nieuweNaam(q6.klad, "w"); if (typeof q6.t === "string") q6.t = q6.t.replace(/^De klant\b/, "De consument"); }
+    if (wie) {
+      nieuweNaam(wie.beurt.echt?.v, "wie"); nieuweNaam(wie.klad.echt, "wie");
+      if (typeof wie.beurt.echt?.t === "string") wie.beurt.echt.t = wie.beurt.echt.t.replace("De klant", "De consument");
+      /* Toen was deze vraag in elke versie dezelfde. Een antwoord dat nog niet nagekeken was, hoort in versie B en C bij de oude vraag. */
+      if (wie.versie > 0 && Werk.voor240(ruw.appVersie)) delete wie.klad.echt;
+    }
+    if (typeof verteld?.t === "string") verteld.t = verteld.t.replace("voor de klant", "voor de consument");
     return s;
   },
   laad() {
@@ -226,7 +238,7 @@ const Instel = {
   /* Oefeningen steunen op de tariefwijzer. Verdwijnt of verhuist zo'n product, dan klopt de oplossing niet meer. */
   controleerWijzer(inst) {
     const nodig = Object.values(Inhoud.contexten).flatMap((c) => c.opzoeken.map(([, t, item]) => [t, item]));
-    nodig.push(...Inhoud.samen.mandjes2.map(([, t, item]) => [t, item]), ...Inhoud.samen.check2.map((x) => [x.tarief, x.wijzer]), [21, "Fiets"], [6, "Fiets of schoenen laten herstellen (werkuren)"]);
+    nodig.push(...Inhoud.samen.mandjes2.map(([, t, item]) => [t, item]), ...Inhoud.samen.check2.map((x) => [x.tarief, x.wijzer]), [21, "Fiets"], [21, "Fietshelm"], [6, "Fiets of schoenen laten herstellen (werkuren)"]);
     return [...new Set(nodig.filter(([t, item]) => !inst.tariefwijzer.tarieven[t].includes(item)).map(([t, item]) => `“${item}” staat niet meer bij ${t}%, maar een oefening rekent daarop.`))];
   },
   async laad() {
