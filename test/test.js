@@ -190,9 +190,11 @@ const klant = (appVersie, versie) => kopie(U.Werk.keur({ ...kopie(werk), appVers
 gelijk("werkbestand uit 2.3.1: De klant wordt De consument", (({ toets, check }) => [toets["quiz.6"].v, toets["quiz.6"].t, check.stap4.beurt.echt.v.wie, check.stap4.beurt.echt.t, check.stap4.klad])(klant("2.3.1", 0)), [{ w: "De consument", tekst: "De klant betaalt." }, "De consument. De klant betaalt.", "De consument", "Wie draagt de btw?: De consument", { echt: { wie: "De consument" } }]);
 gelijk("werkbestand uit 2.3.1: een oude keuze zonder nakijken valt weg in versie B, niet in nieuw werk", [klant("2.3.1", 1).check.stap4.klad, klant("2.4.0", 1).check.stap4.klad], [{}, { echt: { wie: "De consument" } }]);
 /* Teksten voor leerlingen: altijd "consument" en "bedrag excl. btw" of "bedrag incl. btw". "De klant" staat enkel nog in ui.js, om oud werk te lezen. */
+/* Bewuste uitzondering op vraag van Céline: opdracht A van stap 6 bij Game spreekt over de prijs incl. en excl. btw. */
+const GAME6 = ["kan de ondernemer de prijs incl. btw verhogen", "Wat is de prijs incl. btw als het tarief verhoogt", "Wat wordt de prijs excl. btw als de prijs incl. btw gelijk blijft?"];
 for (const b of ["inhoud", "les1", "les2", "stappen", "onderdelen", "beelden", "app", "reken"]) {
   const t = fs.readFileSync(path.join(map, "js", b + ".js"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\bklant(?=[:"`}]|\b *\))|\.klant\b/g, "");
-  gelijk(b + ".js: geen klant of prijs excl. btw", t.match(/\bklant(en)?\b|(?<!koop)prijs (excl|incl|exclusief|inclusief|zonder btw|met btw|mét)|totaal (excl|incl)|verhuurder geluid/gi), null);
+  gelijk(b + ".js: geen klant of prijs excl. btw", GAME6.reduce((x, zin) => x.replace(zin, ""), t).match(/\bklant(en)?\b|(?<!koop)prijs (excl|incl|exclusief|inclusief|zonder btw|met btw|mét)|totaal (excl|incl)|verhuurder geluid/gi), null);
 }
 const metJa = kopie(werk); delete metJa.antw["stap1.eigen1.vink"]; Object.assign(metJa.antw, { "stap1.eigen1.crit0": { v: "ja", stil: true }, "stap1.eigen1.crit1": { v: "nee", stil: true }, "stap1.eigen1.crit2": { v: "ja", stil: true } });
 gelijk("werkbestand uit 2.0.0: ja wordt een vinkje", kopie(U.Werk.keur(metJa)).antw, werk.antw);

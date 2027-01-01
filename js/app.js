@@ -149,9 +149,9 @@ const App = {
   },
   /* Het einde van een les: een beeld en de raad om te pauzeren. */
   lesklaar(les) {
-    const slot = les === LESSEN;
-    leeg(App.hoofd, h("h1", {}, slot ? "Het leerpad is klaar!" : `Les ${les} is klaar!`), kaart({ klas: "welkom" }, tekening("pauze"), h("div", { class: "gedicht" }, p(slot ? "**Knap gedaan, je hebt het hele leerpad afgewerkt!**" : "**Knap gedaan, dit deel is af!**"),
-        p(!slot ? `Neem nu een pauze. Start best pas over een week met les ${les + 1}: zo onthoud je het beter.` : "Klik op “Volgende” om je werk te bewaren en in te leveren. Test jezelf over een week nog eens met vijf vragen."))),
+    const slot = les === LESSEN, later = slot && S().antw["stap5.uitgelegd"]?.v === "later";
+    leeg(App.hoofd, h("h1", {}, later ? "Bijna klaar: leg het nog uit aan iemand." : slot ? "Het leerpad is klaar!" : `Les ${les} is klaar!`), kaart({ klas: "welkom" }, tekening("pauze"), h("div", { class: "gedicht" }, p(later ? "**Knap gedaan, je hebt alle oefeningen afgewerkt!**" : slot ? "**Knap gedaan, je hebt het hele leerpad afgewerkt!**" : "**Knap gedaan, dit deel is af!**"),
+        p(!slot ? `Neem nu een pauze. Start best pas over een week met les ${les + 1}: zo onthoud je het beter.` : later ? "Leg het nog uit aan iemand in het vragenmoment. Klik op “Volgende”: op je pad staat wat je nog moet vertellen. Bewaar daarna je werk en lever het in. Test jezelf over een week nog eens met vijf vragen." : "Klik op “Volgende” om je werk te bewaren en in te leveren. Test jezelf over een week nog eens met vijf vragen."))),
       h("div", { class: "navigatie" }, h("span"), maakKnop("knop", () => (!slot ? App.naar(eersteVan(les + 1).id) : App.ga("pad")), !slot ? `Start les ${les + 1}` : "Volgende")));
   },
 

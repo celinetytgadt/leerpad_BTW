@@ -21,7 +21,7 @@
       stap2: { voorbeeld: 10000, half: 20000, zelf: 15000, extra: [9000, 25000] },
       stap3: { zelf: 8960, extra: [13440, 33600] },
       factuur: { verkoper: "Linnenverhuurder", koper: "Hotel", lijn: "Huur van linnen", nr: "2026-214", datum: "14 september 2026", excl: 4000, tarief: 21 },
-      keten: [{ naam: "Linnen\u00adfabri\u00adkant", wie: "de linnenfabrikant", tarief: 21, verkoop: 2000 }, { naam: "Linnen\u00adver\u00adhuur\u00adder", wie: "de linnenverhuurder", tarief: 21, verkoop: 4000 }, { naam: "Hotel", wie: "het hotel", tarief: 12, verkoop: 10000 }],
+      keten: [{ naam: "Linnen\u00adfabri\u00adkant", wie: "de linnenfabrikant", tarief: 21, verkoop: 2000 }, { naam: "Linnen\u00adver\u00adhuur\u00adder", wie: "de linnenverhuurder", zin: "De linnenverhuurder rekent huur aan het hotel.", tarief: 21, verkoop: 4000 }, { naam: "Hotel", wie: "het hotel", tarief: 12, verkoop: 10000 }],
       ketenTitel: "Hotel: 1 nacht",
       extra5: { vraag: "Het hotel voegt de meeste waarde toe, maar betaalt de minste btw aan de overheid. Hoe komt dat?", model: "Het hotel betaalde 21% btw op de aankoop, maar rekent zelf een lager tarief aan. Het totaal klopt nog altijd met wat de consument betaalt." },
       vraag21: "Waarom staat er 21% op de factuur van de linnenverhuurder, terwijl de consument voor de overnachting een ander tarief betaalt?",
