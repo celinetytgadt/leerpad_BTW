@@ -177,8 +177,8 @@ const App = {
 
   /* ---------- Balk: pad, hulp en meer ---------- */
   balk() {
-    const plan = document.getElementById("k-plan"); plan.disabled = App.hulpUit; plan.textContent = App.hulpUit ? "Stappenplan (even niet: hier werk je zonder hints)" : "Stappenplan";
-    const woorden = document.getElementById("k-woorden"); woorden.disabled = App.hulpUit; woorden.textContent = App.hulpUit ? "Woordenlijst (even niet: hier werk je zonder hints)" : "Woordenlijst";
+    const plan = document.getElementById("k-plan"); plan.disabled = App.hulpUit; plan.textContent = App.hulpUit ? "Stappenplan (even niet: hier werk je zonder hulp)" : "Stappenplan";
+    const woorden = document.getElementById("k-woorden"); woorden.disabled = App.hulpUit; woorden.textContent = App.hulpUit ? "Woordenlijst (even niet: hier werk je zonder hulp)" : "Woordenlijst";
     const wijzer = document.getElementById("k-wijzer"); wijzer.disabled = App.wijzerUit; wijzer.textContent = App.wijzerUit ? "Tariefwijzer (even niet: haal het uit je hoofd)" : "Tariefwijzer";
     const k = document.getElementById("kijkbalk"); k.hidden = !KIJK;
     if (KIJK) leeg(k, h("span", {}, "Bekijk alles: je kijkt rond als docent. Niets wordt bewaard."), h("label", {}, "Context: ", h("select", { onchange: (e) => { S().context = e.target.value; App.teken(); } }, Object.entries(Inhoud.contexten).map(([id, c]) => h("option", { value: id, selected: id === S().context }, c.naam)))), h("a", { href: "instellingen.html" }, "Stop met rondkijken"));

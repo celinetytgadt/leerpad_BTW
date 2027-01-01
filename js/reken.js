@@ -143,5 +143,33 @@
     try { const v = som(); return i === t.length && Number.isFinite(v) ? Number(v.toPrecision(12)) : null; } catch { return null; }
   }
 
-  return { btw, incl, excl, euro, getal, leesBedrag, zijnVierTarieven, fouten, keten, testketen, bereken };
+  /* Kijkt een vrij getypte berekening na die op nul moet uitkomen, bv. "24 − 9 − 15 = 0" of "24 − 9 = 15, 15 − 15 = 0".
+     Juist als elke gelijkheid klopt, elk bedrag erin staat en de uitkomst 0 er staat. Woorden tellen niet mee.
+     "24 − 9 = 15 − 15 = 0" mag ook: wie zo verder rekent, begint met de vorige uitkomst. */
+  function bewijstNul(tekst, bedragen) {
+    const t = String(tekst ?? "").toLowerCase().replace(/[−–—]/g, "-").replace(/[a-zà-ÿ]+(?:-[a-zà-ÿ]+)*/g, " ").replace(/[^\d.,+\-=()\s]/g, " ");
+    const delen = t.match(/\d+(?:[.,]\d+)*|[-+=()]|\n/g) || [], sommen = [[]];
+    for (const d of delen) {
+      const nu = sommen.at(-1), vorig = nu.at(-1);
+      if (d === "\n") continue;
+      if (/^\d/.test(d) && vorig && /^[\d)]/.test(vorig)) sommen.push([d]); else nu.push(d);
+    }
+    const getallen = delen.filter((d) => /^\d/.test(d)).map(leesBedrag);
+    if (!bedragen.every((b) => getallen.includes(b)) || !getallen.includes(0)) return false;
+    let gerekend = false;
+    for (const som of sommen) {
+      const kanten = som.join(" ").split("=").map((k) => k.trim()).filter(Boolean);
+      let vorige = null;
+      for (const k of kanten) {
+        const w = bereken(k); if (w === null) return false;
+        const cent = rond(w * 100) + 0, eerste = leesBedrag((/\d[\d.,]*/.exec(k) || [""])[0]);
+        if (vorige !== null && cent !== vorige && eerste !== vorige) return false;
+        if (/\d.*[-+]/.test(k) && kanten.length > 1) gerekend = true;
+        vorige = cent;
+      }
+    }
+    return gerekend;
+  }
+
+  return { btw, incl, excl, euro, getal, leesBedrag, zijnVierTarieven, fouten, keten, testketen, bereken, bewijstNul };
 });

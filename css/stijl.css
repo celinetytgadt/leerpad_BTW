@@ -523,5 +523,7 @@ main:has(.kassabord) { max-width: 64rem; }
 .somveld input.getal { width: 4.1rem; }
 .somveld > p { margin: .3rem 0 .5rem; }
 .somveld > .somrij + p { margin-top: .6rem; }
+.bewijs .tekstvak { margin-top: .3rem; }
+.bewijs textarea { min-height: 4rem; }
 .deelb { margin-top: 1.2rem; }
 .vinkregel { display: flex; gap: .6rem; align-items: center; }

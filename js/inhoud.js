@@ -87,7 +87,7 @@
 
   const routes = {
     samen: { naam: "Samen op weg", wie: "Ik wil hier nog meer uitleg over", wat: "Een uitgewerkt voorbeeld, daarna een half ingevulde oefening, daarna zelf" },
-    duwtje: { naam: "Met een duwtje", wie: "Ik snap het ongeveer", wat: "Meteen oefenen, met hints die je zelf openklikt" },
+    duwtje: { naam: "Met een duwtje", wie: "Ik snap het ongeveer", wat: "Meteen oefenen, met hulp die je zelf openklikt" },
     kracht: { naam: "Op eigen kracht", wie: "Ik wil het zelf uitzoeken", wat: "Een probleem zonder stappenplan, met een extra denkvraag" },
   };
 

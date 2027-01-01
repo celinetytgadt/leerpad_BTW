@@ -198,7 +198,7 @@ const ONDERDELEN = [
 
   { id: "quiz", schermen: () => { const af = (n) => QUIZ[n].every((q) => toetsGedaan(q.id)); return [
     { id: "begin", soort: "Uitleg", titel: "Begin", klaar: altijd, maak: () => kaart({ titel: "Eindquiz: een fietsenwinkel" }, p("11 vragen. Fout? Dan mag je opnieuw."),
-      p("Iedereen krijgt dezelfde vragen. Er zijn geen hints. Vraag 1 kijk je apart na. De andere antwoorden kijkt de app pas na als je alle vragen van een niveau hebt beantwoord. Lukt een vraag niet? Dan zie je naar welke stap je teruggaat."), h("h3", {}, "Wanneer haal je een niveau?"), lijst(Inhoud.quizniveaus.map(([n, v, t]) => `**${n}** (${v}): ${t}`)), p("Een niveau is gehaald als al je antwoorden van dat niveau juist zijn. Je mag een vraag opnieuw proberen."), p("Deze niveaus gaan over het hele leerpad.")) },
+      p("Iedereen krijgt dezelfde vragen. Je krijgt hier geen hulp. Vraag 1 kijk je apart na. De andere antwoorden kijkt de app pas na als je alle vragen van een niveau hebt beantwoord. Lukt een vraag niet? Dan zie je naar welke stap je teruggaat."), h("h3", {}, "Wanneer haal je een niveau?"), lijst(Inhoud.quizniveaus.map(([n, v, t]) => `**${n}** (${v}): ${t}`)), p("Een niveau is gehaald als al je antwoorden van dat niveau juist zijn. Je mag een vraag opnieuw proberen."), p("Deze niveaus gaan over het hele leerpad.")) },
     { ...quizScherm("starter", "Starter", "Vraag 1 tot 6", () => af("Starter")), wijzer: vraag1Nagekeken, wijzerStreng: true },
     quizScherm("ontwikkeling", "In ontwikkeling", "Vraag 7 tot 9", () => af("In ontwikkeling")),
     quizScherm("competent", "Competent", "Vraag 10 en 11", () => af("Competent")),

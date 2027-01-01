@@ -110,18 +110,21 @@ function denkvraag({ id, intro, q, opties: lijstje, juist, na }) {
 /* Een berekening met vier vakken telt als één veld. f.vakken = [{ k, naam, antw, vast }], vast = staat er al. Voor 2.3.0 was dit veld één bedrag: dat is nu het laatste vak. */
 const somStand = (r) => (typeof r === "string" ? { over: r } : r || {});
 const somTeken = (f, i) => (i === 0 ? "" : i === f.vakken.length - 1 ? "=" : "−");
+/* Een open berekening: de leerling typt ze zelf helemaal. f.bedragen = wat er zeker in moet staan. Oud werk met vier vakken wordt één zin. */
+const bewijsTekst = (r) => (r && typeof r === "object" ? `${r.ontvangen || "…"} − ${r.betaald || "…"} − ${r.door || "…"} = ${r.over || "…"}` : r || "");
 const Veld = {
-  geldig: (f, r) => f.soort === "som" ? !!r && typeof r === "object" && f.vakken.every((x) => x.vast || Reken.leesBedrag(r[x.k]) !== null) : f.soort === "keuze" ? !!r : f.soort === "manden" ? f.items.every(([n]) => r?.[n]) : f.soort === "plaats" ? !!r && f.begrippen.every((b) => r[b]) : f.soort === "zin" ? !!r?.trim() : f.soort === "vier" ? /\d/.test(r || "") : f.soort === "herstel" ? !!r && Object.keys(r).length > 0 && Object.values(r).every((x) => Reken.leesBedrag(x) !== null) : Reken.leesBedrag(r) !== null,
-  juist: (f, r) => f.soort === "som" ? (typeof r === "string" ? Reken.leesBedrag(r) === f.vakken.at(-1).antw : f.vakken.every((x) => x.vast || Reken.leesBedrag(r?.[x.k]) === x.antw)) : f.soort === "manden" ? f.items.every(([n, t]) => r?.[n] === t + "%") : f.soort === "keuze" ? r === f.antw || (!!f.ook && r === f.ook) : f.soort === "plaats" ? f.begrippen.every((b) => r[b] === (b === "maatstaf" ? "excl" : b)) : f.soort === "zin" ? true : f.soort === "vier" ? Reken.zijnVierTarieven(r) : f.soort === "herstel" ? ["excl", "btw", "incl"].every((k) => herstelMis(f.factuur).includes(k) ? Reken.leesBedrag(r?.[k]) === factuurJuist(f.factuur)[k] : r?.[k] === undefined) : Reken.leesBedrag(r) === f.antw,
-  leegZin: (f) => f.soort === "manden" ? "Leg elk product in een mandje." : f.soort === "keuze" ? "Kies bij elke vraag een antwoord." : f.soort === "plaats" ? "Zet elk begrip op de factuur." : f.soort === "zin" ? "Vul de zin aan." : f.soort === "vier" ? "Vul de tarieven in." : f.soort === "herstel" ? "Duid aan welk bedrag niet klopt en vul het juiste in." : f.eenheid && f.eenheid !== "€" ? "Vul een getal in." : "Vul een bedrag in.",
+  geldig: (f, r) => f.soort === "bewijs" ? /\d.*[-+−\u2013\u2014=]/s.test(bewijsTekst(r)) : f.soort === "som" ? !!r && typeof r === "object" && f.vakken.every((x) => x.vast || Reken.leesBedrag(r[x.k]) !== null) : f.soort === "keuze" ? !!r : f.soort === "manden" ? f.items.every(([n]) => r?.[n]) : f.soort === "plaats" ? !!r && f.begrippen.every((b) => r[b]) : f.soort === "zin" ? !!r?.trim() : f.soort === "vier" ? /\d/.test(r || "") : f.soort === "herstel" ? !!r && Object.keys(r).length > 0 && Object.values(r).every((x) => Reken.leesBedrag(x) !== null) : Reken.leesBedrag(r) !== null,
+  juist: (f, r) => f.soort === "bewijs" ? Reken.leesBedrag(r) === 0 || Reken.bewijstNul(bewijsTekst(r), f.bedragen) : f.soort === "som" ? (typeof r === "string" ? Reken.leesBedrag(r) === f.vakken.at(-1).antw : f.vakken.every((x) => x.vast || Reken.leesBedrag(r?.[x.k]) === x.antw)) : f.soort === "manden" ? f.items.every(([n, t]) => r?.[n] === t + "%") : f.soort === "keuze" ? r === f.antw || (!!f.ook && r === f.ook) : f.soort === "plaats" ? f.begrippen.every((b) => r[b] === (b === "maatstaf" ? "excl" : b)) : f.soort === "zin" ? true : f.soort === "vier" ? Reken.zijnVierTarieven(r) : f.soort === "herstel" ? ["excl", "btw", "incl"].every((k) => herstelMis(f.factuur).includes(k) ? Reken.leesBedrag(r?.[k]) === factuurJuist(f.factuur)[k] : r?.[k] === undefined) : Reken.leesBedrag(r) === f.antw,
+  leegZin: (f) => f.soort === "bewijs" ? "Schrijf je berekening." : f.soort === "manden" ? "Leg elk product in een mandje." : f.soort === "keuze" ? "Kies bij elke vraag een antwoord." : f.soort === "plaats" ? "Zet elk begrip op de factuur." : f.soort === "zin" ? "Vul de zin aan." : f.soort === "vier" ? "Vul de tarieven in." : f.soort === "herstel" ? "Duid aan welk bedrag niet klopt en vul het juiste in." : f.eenheid && f.eenheid !== "€" ? "Vul een getal in." : "Vul een bedrag in.",
   waarde: (f, r) => f.soort || (f.eenheid && f.eenheid !== "€") ? r + (f.eenheid === "%" ? "%" : "") : euro(Reken.leesBedrag(r)),
-  tekst: (f, r) => f.soort === "som" ? plat(f.label) + " " + f.vakken.map((x, i) => `${somTeken(f, i)} ${euro(x.vast ? x.antw : Reken.leesBedrag(r[x.k]))}`).join(" ").trim() : f.soort === "manden" ? f.items.map(([n]) => `${n}: ${r[n]}`).join(", ") : f.soort === "plaats" ? "begrippen op de factuur gezet" : f.soort === "herstel" ? Object.entries(r).map(([k, x]) => `${{ excl: "Bedrag", btw: "Btw", incl: "Te betalen" }[k]} verbeterd naar ${euro(Reken.leesBedrag(x))}`).join(", ") : (f.label ? plat(f.label) + ": " : "") + Veld.waarde(f, r),
+  tekst: (f, r) => f.soort === "bewijs" ? plat(f.label) + " " + bewijsTekst(r) : f.soort === "som" ? plat(f.label) + " " + f.vakken.map((x, i) => `${somTeken(f, i)} ${euro(x.vast ? x.antw : Reken.leesBedrag(r[x.k]))}`).join(" ").trim() : f.soort === "manden" ? f.items.map(([n]) => `${n}: ${r[n]}`).join(", ") : f.soort === "plaats" ? "begrippen op de factuur gezet" : f.soort === "herstel" ? Object.entries(r).map(([k, x]) => `${{ excl: "Bedrag", btw: "Btw", incl: "Te betalen" }[k]} verbeterd naar ${euro(Reken.leesBedrag(x))}`).join(", ") : (f.label ? plat(f.label) + ": " : "") + Veld.waarde(f, r),
   maak(f, v, bij, eerder, merk, laatst) {
     const zet = (x) => { v[f.k] = x; bij(f.k); }, teken = merk && merk(f);
     if (f.soort === "plaats") return plaats(f, v, bij, eerder, laatst);
     if (f.soort === "herstel") return herstel(f, v, bij, laatst);
     if (f.soort === "manden") return manden(f, v, bij, laatst);
     if (f.soort === "som") return som(f, v, bij, laatst);
+    if (f.soort === "bewijs") { const id = uniek("bewijs"), ta = h("textarea", { id, rows: 2, value: bewijsTekst(v[f.k]), oninput: () => zet(ta.value) }); return h("div", { class: "bewijs" }, h("label", { for: id }, h("strong", {}, f.label)), tekstvak(ta), laatst && merkje(Veld.juist(f, laatst[f.k]))); }
     if (f.soort === "keuze" && f.lijst) {
       const id = uniek("kies");
       return h("div", { class: "veld" }, h("label", { for: id }, f.label), h("span", { class: "met" }, h("select", { id, disabled: !!f.dicht?.(), onchange: (e) => zet(e.target.value) }, h("option", { value: "" }, "Kies"), f.opties.map((o) => h("option", { value: o, selected: v[f.k] === o }, o))), teken));
@@ -136,13 +139,13 @@ const Veld = {
   },
 };
 
-/* woorden: de naam staat voor elk vak. formule: de berekening in woorden, erboven. na: wat er staat zodra de berekening juist is. */
+/* formule: de berekening in woorden, erboven. na: wat er staat zodra de berekening juist is. */
 function som(f, v, bij, laatst) {
   v[f.k] = somStand(v[f.k]);
   const lag = laatst && somStand(laatst[f.k]);
   return h("div", { class: "somveld", role: "group", "aria-label": plat(f.label) }, h("strong", {}, f.label), f.formule && p(f.formule), h("div", { class: "somrij" }, f.vakken.map((x, i) => {
     const inp = !x.vast && h("input", { type: "text", class: "getal", inputmode: "decimal", autocomplete: "off", value: v[f.k][x.k] || "", "aria-label": x.naam, oninput: () => { v[f.k][x.k] = inp.value; bij(f.k); } });
-    return h("span", { class: "met" }, i > 0 && h("span", {}, somTeken(f, i)), f.woorden && x.woord, inp ? [h("span", { "aria-hidden": "true" }, "€"), inp, lag && merkje(Reken.leesBedrag(lag[x.k]) === x.antw)] : euro(x.antw));
+    return h("span", { class: "met" }, i > 0 && h("span", {}, somTeken(f, i)), inp ? [h("span", { "aria-hidden": "true" }, "€"), inp, lag && merkje(Reken.leesBedrag(lag[x.k]) === x.antw)] : euro(x.antw));
   })), f.na && lag && Veld.juist(f, lag) && p(f.na));
 }
 
@@ -219,7 +222,7 @@ const volledigJuist = (velden, v) => velden.every((f) => Veld.juist(f, v[f.k]));
 const volledig = (velden, v) => velden.every((f) => Veld.geldig(f, v?.[f.k]));
 /* Na het nakijken: het juiste antwoord naast een fout antwoord. */
 const antwoordMerk = (v) => (f) => Veld.juist(f, v[f.k]) || (f.soort === "keuze" && !f.lijst) ? merkje(Veld.juist(f, v[f.k])) : h("span", { class: "merk fout" }, icoon("vraag"), "Juist antwoord: " + (f.soort ? f.antw : f.eenheid === "%" ? Reken.getal(f.antw) + "%" : euro(f.antw)));
-const metGetal = (velden) => velden.some((f) => !f.soort || f.soort === "som");
+const metGetal = (velden) => velden.some((f) => !f.soort || f.soort === "som" || f.soort === "bewijs");
 const rekenKnop = () => h("button", { type: "button", class: "rekenknop geenlees", title: "Open de rekenmachine", "aria-label": "Open de rekenmachine", onclick: () => App.rekenmachine() }, icoon("reken"));
 
 /* Vraag bij een foute poging: eerst een typische fout, anders de algemene vraag van de stap. */
@@ -248,7 +251,7 @@ function oefening(o) {
     const gevuld = () => Object.values(v).some((x) => (typeof x === "string" ? x.trim() : Object.keys(x).length));
     const hints = !af && (o.hints || []).map((t, i) => {
       const vak = h("div", { hidden: !KIJK }, typeof t === "string" ? p(t) : t());
-      return h("div", {}, maakKnop("tekstknop", () => { if (gevuld()) vak.hidden = !vak.hidden; else melding.textContent = "Probeer eerst zelf en vul al iets in. Daarna kun je een hint openen."; }, o.hints.length > 1 ? `Hint ${i + 1}` : "Hint"), vak);
+      return h("div", {}, maakKnop("tekstknop", () => { if (gevuld()) vak.hidden = !vak.hidden; else melding.textContent = "Probeer eerst zelf en vul al iets in. Daarna kun je hulp openen."; }, o.hints.length > 1 ? `Hulp ${i + 1}` : "Hulp"), vak);
     });
     const regeltip = h("div", {}), regelTip = () => leeg(regeltip, st().regel === -1 && tipje(p("Geen probleem. Vergelijk je antwoord regel per regel met de oplossing. Stop bij de eerste regel die anders is."), p("Vind je het niet? Toon dit aan de expert. Je mag ondertussen verder werken.")));
     if (af === "getoond" && s.regel === -1) regelTip();
@@ -452,7 +455,7 @@ function stapcheck(id, delen, herhaal, snel, slotBeeld) {
       }, "Oefen opnieuw"))]
       : S().klaar[id] ? h("div", { class: "knoppen" }, maakKnop("knop tweede", () => ga(() => volgendeVersie(id, 0)), "Doe de test opnieuw"))
       : p("**Spreek de expert aan. Je mag ondertussen verder werken.**");
-    leeg(el, S().een.geenhulp === id && !c.hist.length && p("Je krijgt hier geen hints. Want wat je zelf uit je hoofd haalt, onthoud je langer."), kaart({ titel: "Test jezelf" }, stukken, c.uit && slotBeeld?.(c.versie), slot));
+    leeg(el, S().een.geenhulp === id && !c.hist.length && p("Je krijgt hier geen hulp. Want wat je zelf uit je hoofd haalt, onthoud je langer."), kaart({ titel: "Test jezelf" }, stukken, c.uit && slotBeeld?.(c.versie), slot));
     if (focus) el.querySelector(".feedback")?.focus();
   };
   teken();

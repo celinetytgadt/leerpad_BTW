@@ -138,8 +138,9 @@ const naastUitleg = () => {
 };
 
 /* De berekening die bewijst dat btw geen kost is. Ze telt als één veld. */
-const kostVeld = (nr, wie, { ontvangen, betaald, door }, vast, meer) => ({ k: "kost", soort: "som", label: `${nr}Hoeveel btw was een kost voor ${wie}? Bewijs het met een berekening.`, fout: () => kostTip, ...meer,
-  vakken: [["ontvangen", "Ontvangen btw", "Ontvangen btw", ontvangen], ["betaald", "Betaalde btw", "betaalde btw", betaald], ["door", "Btw naar de overheid", "btw naar de overheid", door], ["over", "Wat er overblijft", "", 0]].map(([k, naam, woord, antw]) => ({ k, naam, woord, antw, vast: vast.includes(k) })) });
+const kostVraag = (wie) => `Hoeveel btw was een kost voor ${wie}? Bewijs het met een berekening.`;
+const kostVeld = (nr, wie, { ontvangen, betaald, door }, vast, meer) => ({ k: "kost", soort: "som", label: nr + kostVraag(wie), fout: () => kostTip, ...meer,
+  vakken: [["ontvangen", "Ontvangen btw", ontvangen], ["betaald", "Betaalde btw", betaald], ["door", "Btw naar de overheid", door], ["over", "Wat er overblijft", 0]].map(([k, naam, antw]) => ({ k, naam, antw, vast: vast.includes(k) })) });
 
 /* Scherm 4: een oefening met het eigen nieuws. Na een foute versie B komt die leeg terug. */
 const NIEUWS5 = "stap5/nieuws";
@@ -155,7 +156,7 @@ const nieuwsOefening = () => {
 /* Scherm 5: de bedragen, en leg het uit aan iemand. */
 const check5Delen = () => [{ k: "bedragen", perVeld: true, versies: G.check5.map(({ een, wie, betaald, ontvangen }) => () => {
   const stand = S().check.stap5, al = (k) => !KIJK && !!stand?.goed?.bedragen?.includes(k), door = ontvangen - betaald;
-  const alle = [{ k: "door", label: `Hoeveel btw betaalt ${wie} aan de overheid?`, antw: door, fout: (w) => Reken.fouten.doorstorten(w, { ontvangen, betaald, wie }) }, kostVeld("", wie, { ontvangen, betaald, door }, [], { woorden: true }), { k: "klant", label: "Hoeveel btw betaalden de klanten?", antw: ontvangen }];
+  const alle = [{ k: "door", label: `Hoeveel btw betaalt ${wie} aan de overheid?`, antw: door, fout: (w) => Reken.fouten.doorstorten(w, { ontvangen, betaald, wie }) }, { k: "kost", soort: "bewijs", label: kostVraag(wie), bedragen: [ontvangen, betaald, door], antw: 0, fout: () => kostTip }, { k: "klant", label: "Hoeveel btw betaalden de klanten?", antw: ontvangen }];
   const som = { door: `${euro(ontvangen)} − ${euro(betaald)}`, kost: `${euro(ontvangen)} − ${euro(betaald)} − ${euro(door)}` }, velden = alle.filter((f) => !al(f.k));
   return { q: `${een}: btw betaald ${euro(betaald)}, btw ontvangen ${euro(ontvangen)}`, vraag: `${een} betaalde ${euro(betaald)} btw en ontving ${euro(ontvangen)} btw.`, velden,
     opmaak: (e) => h("div", { class: "velden onder" }, alle.map((f) => e[f.k] || h("div", { class: "vast" }, h("strong", {}, f.label), " ", f.k === "kost" ? `${som.kost} = ${euro(0)}` : euro(f.antw), merkje(true)))),
@@ -174,10 +175,10 @@ function afvinklijst(k, open) {
 const legUitAf = () => { const k = opdracht5(), v = S().antw["stap5.uitgelegd"]?.v; return voorbereid(k) && (v === "later" || (v === "ja" && allesVerteld(k))); };
 const legUitMist = () => { const k = opdracht5(); return checkAf("stap5") && voorbereid(k) && S().antw["stap5.uitgelegd"]?.v !== "later" && !allesVerteld(k) && VERTELNOG; };
 const AANVUL = "Ontbreekt er iets in jouw antwoord? Vul het hierboven aan.";
-/* Verbeter de AI: een hint onderstreept de foute stukken. */
+/* Verbeter de AI: de hulp onderstreept de foute stukken. */
 function voorbereidAI() {
   const m = (t) => h("mark", {}, t), chat = h("div", { class: "chat hint-dicht" }, "“", m("Ja, btw is een kost voor de winkel."), " De winkel betaalt btw aan de leverancier ", m("en krijgt die nooit terug."), " ", m("De btw die klanten betalen, is een opbrengst, waardoor de winkel er meestal toch iets aan verdient."), "”");
-  const hint = maakKnop("tekstknop", () => { chat.classList.remove("hint-dicht"); hint.replaceWith(h("p", { role: "status" }, "De foute stukken zijn onderstreept.")); }, "Hint");
+  const hint = maakKnop("tekstknop", () => { chat.classList.remove("hint-dicht"); hint.replaceWith(h("p", { role: "status" }, "De foute stukken zijn onderstreept.")); }, "Hulp");
   return achtereen({ klaar: openKlaar("stap5.chat", true), maak: () => [p("Zoek de drie fouten in het antwoord van de AI, verbeter ze en vergelijk met de oplossing. Kies **één fout** om uit te leggen."), p("Een leerling vroeg aan AI of btw een kost is voor een winkel. Dit was het antwoord:"), chat, p("Er zitten drie fouten in."), h("div", { class: "knoppen" }, hint),
     open({ id: "stap5.chat", q: "Zoek de fouten en verbeter ze.", rijen: 5, model: [h("div", {}, lijst(FOUTEN_AI)), AANVUL], modelKnop: "Vergelijk met de oplossing" })] },
   () => keuze({ id: "stap5.fout", q: "Welke fout leg je uit?", opties: [["1", "Btw is een kost voor de winkel"], ["2", "De winkel krijgt de btw nooit terug"], ["3", "De btw is een opbrengst voor de winkel"]], onder: true }));

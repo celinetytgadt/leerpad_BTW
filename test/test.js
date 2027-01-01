@@ -192,6 +192,8 @@ gelijk("werkbestand uit 2.0.0: enkel 4a klaar = stap 4 opnieuw", oud4(false).kla
 gelijk("werkbestand: foute check valt weg", kopie(U.Werk.keur({ ...kopie(werk), check: { stap1: { versie: 5, v: {} } } })).check, {});
 gelijk("werkbestand: verkeerd bestand geweigerd", [U.Werk.keur({ hallo: 1 }), U.Werk.keur(null), U.Werk.keur({ ...werk, formaat: "x" })], [null, null, null]);
 gelijk("elk scherm heeft een gekende titel", ["les1", "les2", "stappen"].flatMap((f) => [...require("fs").readFileSync(__dirname + "/../js/" + f + ".js", "utf8").matchAll(/soort: "([A-Z][^"]*)"/g)].map((m) => m[1])).filter((x) => !["Denk", "Uitleg", "Oefen", "Test jezelf", "Kies je nieuws", "Kies je route", "Terugblik", "Opfrissen"].includes(x)), []);
+for (const [t, w] of [["24 − 9 − 15 = 0", true], ["24-9-15=0", true], ["€ 24 - € 9 - € 15 = € 0", true], ["24 - 9 = 15, 15 - 15 = 0", true], ["24-9=15\n15-15=0", true], ["24 - 9 = 15 - 15 = 0", true], ["24 - (9 + 15) = 0", true], ["9 + 15 = 24 dus 0", true], ["0 euro, want 24,00 - 9,00 - 15,00 = 0,00.", true], ["ontvangen btw 24 - betaalde btw 9 - btw-overheid 15 = 0", true], ["0 = 24 - 9 - 15", true],
+  ["24 - 9 = 15", false], ["24 - 9 - 15", false], ["0", false], ["", false], ["24 - 9 - 15 = 1", false], ["24 - 9 = 0", false], ["24 9 15 0", false], ["24 - 15 = 0", false], ["24 + 9 - 15 = 0", false], ["24 - 24 = 0", false], ["24 - 9 - 15 =", false]]) gelijk("bewijs " + t, R.bewijstNul(t, [2400, 900, 1500]), w);
 gelijk("minuten", [1, 2].map((l) => I.pad.filter((o) => o.les === l).reduce((t, o) => t + o.min, 0)), [60, 50]);
 
 // Taal: geen gedachtestreepjes in de teksten voor de leerling
