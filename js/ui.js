@@ -1,6 +1,6 @@
 /* Kleine hulpfuncties voor het scherm, opslag van het werk en laden van de instellingen. */
 "use strict";
-const VERSIE = "2.4.1";
+const VERSIE = "2.5.0";
 const { euro } = Reken;
 
 /* ---------- Elementen maken ---------- */
@@ -142,7 +142,7 @@ const Werk = {
   s: null,
   voor240: (v) => { const [a, b] = String(v || "0.0").split(".").map(Number); return a < 2 || (a === 2 && b < 4); },
   nieuw: () => ({ formaat: Werk.FORMAAT, schema: 2, appVersie: VERSIE, datum: null, context: null, plek: null,
-    klaar: {}, scherm: {}, antw: {}, oef: {}, toets: {}, check: {}, route: {}, zeker: {}, herhaal: {}, nog: {}, eerder: {}, een: {} }),
+    klaar: {}, scherm: {}, antw: {}, oef: {}, toets: {}, check: {}, route: {}, zeker: {}, herhaal: {}, nog: {}, eerder: {}, een: {}, tijd: {} }),
   /* Neemt enkel over wat klopt. Geeft null als het geen bestand van dit leerpad is. */
   keur(ruw) {
     if (!ruw || typeof ruw !== "object" || ruw.formaat !== Werk.FORMAAT || ruw.schema !== 2) return null;
@@ -151,7 +151,7 @@ const Werk = {
     for (const k of ["datum", "plek"]) if (typeof ruw[k] === "string") s[k] = ruw[k];
     const isObj = (x) => x && typeof x === "object" && !Array.isArray(x);
     const vorm = {
-      klaar: (x) => x === true, scherm: Number.isInteger, eerder: Number.isInteger, een: (x) => typeof x === "string", nog: (x) => typeof x === "string",
+      klaar: (x) => x === true, scherm: Number.isInteger, eerder: Number.isInteger, tijd: (x) => Number.isInteger(x) && x >= 0, een: (x) => typeof x === "string", nog: (x) => typeof x === "string",
       route: (x) => Object.hasOwn(Inhoud.routes, x), zeker: (x) => ["zeker", "twijfel", "gok"].includes(x), herhaal: (x) => typeof x === "string",
       antw: (x) => isObj(x) && typeof x.v === "string", oef: (x) => isObj(x) && isObj(x.v) && Number.isInteger(x.n),
       toets: (x) => isObj(x) && isObj(x.v), check: (x) => isObj(x) && [0, 1, 2].includes(x.versie) && ["beurt", "klad", "juist"].every((k) => isObj(x[k])) && Object.values(x.beurt).every((b) => isObj(b) && isObj(b.v)) && Array.isArray(x.hist) && x.hist.every((r) => isObj(r) && [0, 1, 2].includes(r.versie) && Array.isArray(r.goed) && Array.isArray(r.fout)),
@@ -196,6 +196,20 @@ const Werk = {
     const m = document.getElementById("bewaarmelding"); if (m) m.hidden = Werk.kanBewaren;
   },
   heeftWerk: () => !!Werk.s.context || Object.keys(Werk.s.antw).length > 0,
+};
+/* Hoe lang de leerling ongeveer met elk onderdeel bezig is, in milliseconden. Enkel de leerkracht ziet het.
+   De tijd tussen twee handelingen (muis, toets, scrollen) telt mee. Gebeurt er langer dan 5 minuten niets, dan was het een pauze en telt dat stuk niet. */
+const Tijd = {
+  PAUZE: 5 * 60000,
+  deel: null, sinds: 0,
+  tik(nu = Date.now()) {
+    const duur = nu - Tijd.sinds, t = Werk.s.tijd;
+    if (Tijd.deel && duur > 0 && duur <= Tijd.PAUZE) t[Tijd.deel] = (t[Tijd.deel] || 0) + duur;
+    Tijd.sinds = nu;
+  },
+  /* Naar een ander onderdeel, of null voor een scherm dat bij geen onderdeel hoort. */
+  naar(deel, nu = Date.now()) { Tijd.tik(nu); Tijd.deel = deel; },
+  tekst: (ms) => (ms < 60000 ? "minder dan 1 min" : `${Math.round(ms / 60000)} min`),
 };
 function download(naam, tekst) {
   const a = h("a", { href: URL.createObjectURL(new Blob([tekst], { type: "application/json" })), download: naam });

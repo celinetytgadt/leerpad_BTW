@@ -57,8 +57,14 @@
       if (!stukken.length && !s.klaar[o.id]) return null;
       return h("section", { class: "kaart" }, h("h2", {}, (o.nr ? `Stap ${o.nr}: ` : "") + o.titel), h("p", {}, h("strong", {}, s.klaar[o.id] ? "Klaar" : "Bezig"), Object.values(s.nog).includes(o.id) && [" · ", h("em", { class: "herhalen" }, "nog te herhalen")]), stukken);
     };
+    /* Werk van voor 2.5.0 heeft geen tijden. */
+    const gemeten = Inhoud.pad.filter((o) => s.tijd[o.id]), som = (f) => gemeten.reduce((t, o) => t + f(o), 0);
+    const tijden = h("section", { class: "kaart" }, h("h2", {}, "Tijd per deel"), gemeten.length ? [p("Dit is een schatting. Gebeurt er langer dan 5 minuten niets, dan telt die pauze niet mee. Later terugkeren naar een deel telt wel mee."),
+      h("div", { class: "tabel" }, h("table", {}, h("thead", {}, h("tr", {}, ["Deel", "Tijd", "Richttijd"].map((t) => h("th", { scope: "col" }, t)))),
+        h("tbody", {}, Inhoud.pad.filter((o) => s.tijd[o.id] || s.klaar[o.id]).map((o) => h("tr", {}, h("td", {}, (o.nr ? `Stap ${o.nr}: ` : "") + o.titel), h("td", {}, s.tijd[o.id] ? Tijd.tekst(s.tijd[o.id]) : "niet gemeten"), h("td", {}, `${o.min} min`))),
+          h("tr", {}, h("td", {}, h("strong", {}, "Samen (gemeten delen)")), h("td", {}, h("strong", {}, Tijd.tekst(som((o) => s.tijd[o.id])))), h("td", {}, `${som((o) => o.min)} min`)))))] : p("Niet gemeten: dit werk komt uit een versie van voor 2.5.0."));
     const herhaal = Object.values(s.herhaal).filter(Boolean).join(", ");
-    return [h("p", {}, "Gekozen nieuws: ", h("strong", {}, s.context ? Inhoud.contexten[s.context].naam : "nog niets"), s.datum && `. Laatst bewaard: ${new Date(s.datum).toLocaleString("nl-BE")}`, herhaal && `. Wil nog herhalen: ${herhaal}`), Inhoud.pad.map(rij).filter(Boolean)];
+    return [h("p", {}, "Gekozen nieuws: ", h("strong", {}, s.context ? Inhoud.contexten[s.context].naam : "nog niets"), s.datum && `. Laatst bewaard: ${new Date(s.datum).toLocaleString("nl-BE")}`, herhaal && `. Wil nog herhalen: ${herhaal}`), tijden, Inhoud.pad.map(rij).filter(Boolean)];
   };
   const werkvak = h("div", { "aria-live": "polite" }), kies = h("input", { type: "file", accept: ".json,application/json", hidden: true, "aria-label": "Kies het bestand van een leerling", onchange: async () => {
     const f = kies.files[0]; if (!f) return;
@@ -70,7 +76,7 @@
   const knop = maakKnop("knop", () => kies.click(), "Bekijk het werk van een leerling");
 
   leeg(hoofd, h("h1", {}, "Instellingen"),
-    h("section", { class: "kaart" }, h("h2", {}, "Werk van een leerling"), p("Kies het bestand **leerpad-btw.json** dat de leerling inleverde. Je ziet per stap de pogingen, de route, de stapcheck en de antwoorden. Er wordt niets bewaard."), h("div", { class: "knoppen" }, knop), kies), werkvak,
+    h("section", { class: "kaart" }, h("h2", {}, "Werk van een leerling"), p("Kies het bestand **leerpad-btw.json** dat de leerling inleverde. Je ziet per stap de tijd, de pogingen, de route, de stapcheck en de antwoorden. Er wordt niets bewaard."), h("div", { class: "knoppen" }, knop), kies), werkvak,
     Instel.meldingen.length > 0 && h("div", { class: "feedback", role: "alert", style: "margin-bottom:1rem" }, h("div", {}, icoon("info"), "Let op"), h("ul", {}, Instel.meldingen.map((t) => h("li", {}, t)))),
     h("section", { class: "kaart uitleg" }, h("h2", {}, "Zo bewaar je een wijziging"), h("ol", {}, ["Vul de velden in en klik op “Bekijk voorbeeld”.", "Klik op “Download instellingen”. Je krijgt het bestand instellingen.json.", "Zet dat bestand op GitHub in de map van de app, in de plaats van het oude. Na een paar minuten zien alle leerlingen de nieuwe links."].map((t) => h("li", {}, t))), p("Een wijziging op deze pagina is enkel op jouw scherm te zien, tot het bestand op GitHub staat. Verandert een tarief zelf, dan moeten ook de oefeningen mee veranderen. Dat kan niet hier.")),
     Object.keys(x.artikels).map(artikel),

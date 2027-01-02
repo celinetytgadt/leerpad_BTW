@@ -158,7 +158,7 @@ gelijk("beeld: woorden bij elk vlak", Object.values(I.contexten).every((x) => x.
 
 // Instellingen en werkbestand: ui.js draait hier met een lege pagina
 const niets = { classList: { toggle() {}, add() {} } }, venster = {};
-const U = require("vm").runInNewContext(fs.readFileSync(path.join(map, "js/ui.js"), "utf8") + "\n;({ Instel, Werk })", { Reken: R, Inhoud: I, STARTWAARDEN: START, window: venster, document: { documentElement: niets }, location: { search: "" }, structuredClone, URL });
+const U = require("vm").runInNewContext(fs.readFileSync(path.join(map, "js/ui.js"), "utf8") + "\n;({ Instel, Werk, Tijd })", { Reken: R, Inhoud: I, STARTWAARDEN: START, window: venster, document: { documentElement: niets }, location: { search: "" }, structuredClone, URL });
 const kopie = (x) => JSON.parse(JSON.stringify(x));
 const keur = (x) => kopie(U.Instel.keur(x));
 gelijk("instellingen: huidig bestand", keur(json), { uit: json, fout: [] });
@@ -179,7 +179,7 @@ gelijk("instellingen: foute velden gemeld", [na.fout.length, na.uit.artikels.puk
 const werk = { formaat: "leerpad-btw", schema: 2, appVersie: "2.0.0", datum: "2026-12-31T10:00:00.000Z", context: "hotel", plek: "stap3b", klaar: { start: true, stap1: true }, scherm: { start: 1 },
   antw: { nieuws0: { v: "Een nacht", q: "Wat wordt er duurder, of zou er duurder worden?" }, "stap1.eigen1.vink": { v: "0,2", stil: true } }, oef: { "stap1.hotel": { v: { w: "60" }, n: 1, s: "juist" } }, toets: { "quiz.1": { v: { v: "0 6 12 21" }, uit: "juist" } },
   check: { stap2b: { versie: 2, beurt: { prijs: { v: { t: "12", i: "28" }, uit: "juist" } }, klad: {}, juist: { tarieven: 0, prijs: 2 }, hist: [{ versie: 0, snel: true, goed: ["tarieven"], fout: ["prijs"] }], uit: "juist", her: "stap2b/oefenen" } },
-  route: { stap1: "kracht" }, zeker: { "start.stap1": "zeker" }, herhaal: { les1: "btw" }, nog: { stap3b: "stap3a" }, eerder: { "stap1.hotel": 3 }, een: { geenhulp: "stap1", "stap3b.voorstel1": "ja" } };
+  route: { stap1: "kracht" }, zeker: { "start.stap1": "zeker" }, herhaal: { les1: "btw" }, nog: { stap3b: "stap3a" }, eerder: { "stap1.hotel": 3 }, een: { geenhulp: "stap1", "stap3b.voorstel1": "ja" }, tijd: { start: 65000 } };
 gelijk("werkbestand verliest niets", { ...kopie(U.Werk.keur(kopie(werk))), appVersie: "2.0.0" }, werk);
 const w220 = { ...kopie(werk), appVersie: "2.2.0", klaar: { stap5: true }, antw: { "stap5.uitgelegd": { v: "ja", q: "Uitgelegd?", t: "Ik heb het uitgelegd" } }, oef: { "stap5.nieuws.hotel": { v: { door: "3,60", kost: "0", klant: "12" }, l: { door: "3,60", kost: "0", klant: "12" }, n: 1, s: "juist" } }, toets: { "quiz.5": { v: { plaats: { maatstaf: "excl", btw: "btw", incl: "incl" } }, uit: "juist" } },
   check: { stap5: { versie: 1, beurt: { bedragen: { v: { kost: "0", klant: "5" }, uit: "fout", goed: ["kost"] } }, klad: {}, juist: {}, hist: [], uit: "fout", goed: { bedragen: ["door"] } } } };
@@ -201,6 +201,14 @@ gelijk("werkbestand uit 2.0.0: ja wordt een vinkje", kopie(U.Werk.keur(metJa)).a
 const oud4 = (b) => kopie(U.Werk.keur({ ...kopie(werk), plek: "stap4b", klaar: { start: true, stap4a: true, ...(b && { stap4b: true }) }, route: { stap4b: "samen" }, nog: { stap4a: "stap4a" }, antw: { "stap4b.o3": { v: "Ik" } } }));
 gelijk("werkbestand uit 2.0.0: 4a en 4b klaar = stap 4 klaar", (({ klaar, nog, plek, route, antw }) => ({ klaar, nog, plek, route, antw }))(oud4(true)), { klaar: { start: true, stap4: true }, nog: { stap4: "stap4" }, plek: "stap4", route: {}, antw: { "stap4b.o3": { v: "Ik" } } });
 gelijk("werkbestand uit 2.0.0: enkel 4a klaar = stap 4 opnieuw", oud4(false).klaar, { start: true });
+/* Tijd per onderdeel, nieuw in 2.5.0 */
+const zonderTijd = kopie(werk); delete zonderTijd.tijd;
+gelijk("tijd: ouder werk blijft werken", { ...kopie(U.Werk.keur(zonderTijd)), appVersie: "2.0.0" }, { ...werk, tijd: {} });
+gelijk("tijd: foute waarden vallen weg", kopie(U.Werk.keur({ ...kopie(werk), tijd: { start: -1, stap1: "5", stap2a: 7 } })).tijd, { stap2a: 7 });
+U.Werk.s = U.Werk.nieuw();
+U.Tijd.naar("stap1", 1e6); U.Tijd.tik(1e6 + 60000); U.Tijd.tik(1e6 + 660000); U.Tijd.naar("stap2a", 1e6 + 690000); U.Tijd.naar(null, 1e6 + 700000); U.Tijd.tik(1e6 + 720000);
+gelijk("tijd: een lange pauze en het pad tellen niet mee", kopie(U.Werk.s.tijd), { stap1: 90000, stap2a: 10000 });
+gelijk("tijd: tekst", [20000, 60000, 400000].map(U.Tijd.tekst), ["minder dan 1 min", "1 min", "7 min"]);
 gelijk("werkbestand: foute check valt weg", kopie(U.Werk.keur({ ...kopie(werk), check: { stap1: { versie: 5, v: {} } } })).check, {});
 gelijk("werkbestand: verkeerd bestand geweigerd", [U.Werk.keur({ hallo: 1 }), U.Werk.keur(null), U.Werk.keur({ ...werk, formaat: "x" })], [null, null, null]);
 gelijk("elk scherm heeft een gekende titel", ["les1", "les2", "stappen"].flatMap((f) => [...require("fs").readFileSync(__dirname + "/../js/" + f + ".js", "utf8").matchAll(/soort: "([A-Z][^"]*)"/g)].map((m) => m[1])).filter((x) => !["Denk", "Uitleg", "Oefen", "Test jezelf", "Kies je nieuws", "Kies je route", "Terugblik", "Opfrissen"].includes(x)), []);

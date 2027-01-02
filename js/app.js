@@ -39,6 +39,7 @@ const App = {
     App.hulpUit = App.wijzerUit = false; App.bijWijzer = null;
     const m = App.hoofd; m.className = "";
     const o = soort === "o" && deel(a);
+    Tijd.naar((o && App.open(o)) || (soort === "klaar" && deel(a)) ? a : null);
     if (!S().context && !(o && o.id === "start") && soort !== "pad" && soort !== "overzicht" && soort !== "") return App.ga("");
     if (o && App.open(o)) App.onderdeel(o, b);
     else if (o || soort === "pad") App.pad();
@@ -248,7 +249,7 @@ const App = {
   bewaarplek: null,
   bewaarUitleg: () => "Al je werk van alle lessen zit in één bestand: **leerpad-btw.json**. " + (window.showSaveFilePicker ? "Bewaarde je al eerder? Kies dan hetzelfde bestand en vervang het." : "Je krijgt het in je map Downloads. Bewaarde je al eerder? Dan mag je het oude bestand weggooien.") + "\nDaarmee kun je later verder, ook op een andere computer.",
   async download() {
-    Werk.bewaar();
+    Tijd.tik(); Werk.bewaar();
     const naam = "leerpad-btw.json", tekst = JSON.stringify({ ...S(), appVersie: VERSIE, datum: new Date().toISOString() }, null, 1);
     if (!window.showSaveFilePicker) return download(naam, tekst);
     try {
@@ -264,7 +265,7 @@ const App = {
     let nieuw = null;
     try { if (bestand.size < 5e6) nieuw = Werk.keur(JSON.parse(await bestand.text())); } catch { /* geen geldig bestand */ }
     if (!nieuw) return App.zeg("Dit lukt niet", "Dit is geen bestand van dit leerpad. Zoek een bestand dat begint met leerpad-btw.");
-    const zet = () => { App.bewaarplek = null; Werk.s = nieuw; // ander werk: nooit over het vorige bestand schrijven
+    const zet = () => { Tijd.naar(null); App.bewaarplek = null; Werk.s = nieuw; // ander werk: nooit over het vorige bestand schrijven
       Werk.bewaar(); App.ga(nieuw.context ? "pad" : ""); };
     if (Werk.heeftWerk()) App.zeg("Wil je dit vervangen?", "Er staat al ander werk in deze browser. Als je dit bestand opent, verdwijnt dat werk.", [["Ja, open mijn bestand", zet], ["Nee, behoud wat er staat", () => {}]]); else zet();
   },
@@ -286,7 +287,8 @@ const App = {
   addEventListener("hashchange", () => App.teken());
   addEventListener("pagehide", Stem.stop);
   /* Zelfde leerpad in een ander tabblad gewijzigd: neem het nieuwste werk over. */
-  addEventListener("storage", (e) => { if (e.key === Werk.SLEUTEL && !KIJK) { Werk.laad(); App.teken(); } });
+  addEventListener("storage", (e) => { if (e.key === Werk.SLEUTEL && !KIJK) { Tijd.deel = null; Werk.laad(); App.teken(); } });
+  for (const soort of ["pointerdown", "pointermove", "keydown", "scroll"]) document.addEventListener(soort, () => Tijd.tik(), { capture: true, passive: true });
   App.teken();
   if (!KIJK && Werk.heeftWerk()) Werk.bewaar(); else if (!KIJK) { try { localStorage.setItem(Werk.SLEUTEL + ".test", "1"); localStorage.removeItem(Werk.SLEUTEL + ".test"); } catch { Werk.kanBewaren = false; } document.getElementById("bewaarmelding").hidden = Werk.kanBewaren; }
 })();
